@@ -3204,7 +3204,7 @@ const GameEngine = (() => {
       || (charObj.traits && charObj.traits.includes(name));
   }
 
-  // Build world male NPCs strictly from ALLOWED_CHARACTER_NAMES across all 197 portraits & 16 occupations
+  // Build world male NPCs strictly from ALLOWED_CHARACTER_NAMES across all 244 portraits & 16 occupations
   function buildInitialWorldNpcs() {
     const used = new Set();
     const npcs = [];
@@ -3219,7 +3219,7 @@ const GameEngine = (() => {
     const flawKeys = Object.keys(INNATE_FLAWS);
     const allOccIds = Object.keys(OCCUPATION_CATALOG);
 
-    // 1. Add all curated signature NPCs mapped 1-to-1 to npc_01..npc_197
+    // 1. Add all curated signature NPCs mapped 1-to-1 to npc_01..npc_244
     FEATURED_NPC_PROFILES.forEach((fp, idx) => {
       used.add(fp.name);
       const occId = fp.occId || "occ_noble";
@@ -3300,21 +3300,21 @@ const GameEngine = (() => {
       });
     });
 
-    // 2. Add 23 additional world male NPCs covering all 16 occupations & all 197 portraits (220 total initial NPCs)
+    // 2. Add 26 additional world male NPCs covering all 16 occupations & all 244 portraits (270 total initial NPCs)
     const remaining = ALLOWED_CHARACTER_NAMES.filter(n => !used.has(n));
     // Shuffle remaining pool so newly added whitelist names appear naturally across initial world NPCs & children
     for (let k = remaining.length - 1; k > 0; k--) {
       const j = Math.floor(Math.random() * (k + 1));
       [remaining[k], remaining[j]] = [remaining[j], remaining[k]];
     }
-    const spawnCount = Math.min(23, remaining.length - 120);
+    const spawnCount = Math.min(26, remaining.length - 120);
     const nobleClanIds = RIVAL_CLANS.filter(c => !["clan_bandit", "clan_blackmarket", "clan_market"].includes(c.id)).map(c => c.id);
     const nonNobleOccs = allOccIds.filter(o => !["occ_noble", "occ_official", "occ_general"].includes(o));
 
     for (let i = 0; i < spawnCount; i++) {
       const name = remaining[i];
       used.add(name);
-      const occId = i < 20 ? nonNobleOccs[i % nonNobleOccs.length] : allOccIds[i % allOccIds.length];
+      const occId = i < 23 ? nonNobleOccs[i % nonNobleOccs.length] : allOccIds[i % allOccIds.length];
       const isBandit = occId === "occ_bandit";
       const isUnderworld = occId === "occ_thug" || occId === "occ_gambler";
       const clanId = isBandit ? "clan_bandit" : (isUnderworld ? "clan_blackmarket" : (nonNobleOccs.includes(occId) ? "clan_market" : nobleClanIds[i % nobleClanIds.length]));
@@ -6394,7 +6394,7 @@ const GameEngine = (() => {
     for (const occId of allOccIds) {
       let cnt = st.npcs.filter(n => n.alive && n.occId === occId).length;
       const minOcc = (occId === "occ_bandit" && st.revenge?.resolved) ? 1 : 2;
-      while (cnt < minOcc && livingNow().length < 240) {
+      while (cnt < minOcc && livingNow().length < 290) {
         st.npcs.push(createGeneratedWorldNpc(st, { occId, prefId: leastPopPref(), ageMin: 17, ageMax: 29 }));
         cnt++;
         spawned++;
@@ -6405,7 +6405,7 @@ const GameEngine = (() => {
     for (const cl of RIVAL_CLANS) {
       let cnt = st.npcs.filter(n => n.alive && n.clanId === cl.id).length;
       const minClan = (cl.id === "clan_bandit" && st.revenge?.resolved) ? 1 : 2;
-      while (cnt < minClan && livingNow().length < 240) {
+      while (cnt < minClan && livingNow().length < 290) {
         const occId = cl.id === "clan_bandit"
           ? "occ_bandit"
           : (cl.id === "clan_blackmarket" ? pick(["occ_thug", "occ_gambler"]) : (cl.id === "clan_market" ? pick(["occ_peddler", "occ_graincloth", "occ_healer", "occ_storyteller", "occ_matchmaker", "occ_broker", "occ_pawnbroker", "occ_diviner", "occ_courtesan", "occ_beggar"]) : pick(["occ_noble", "occ_official", "occ_general"])));
