@@ -1,7 +1,7 @@
 // World data catalog inspired by House of Legacy (Wu Jin You Shi Jia)
 // Adapted for an all-male ancient Chinese aristocratic clan legacy RPG.
 // Includes 4 casual + 5 official/marshal/princely-robe heterochromatic beauty protagonists, 11 heterochromatic child growth portraits,
-// 9 non-heterochromatic NPC-descendant child portraits, 105 distinct multi-age / multi-hairstyle /
+// 9 non-heterochromatic NPC-descendant child portraits, 148 distinct multi-age / multi-hairstyle /
 // multi-temperament adult NPC portraits, 41 painterly scene CG banners (incl. mansion, officialdom, farm, banquet, tomb, canal, academy, hunt, teahouse, fief, Jingbao press, opera playhouse, steamer wharf, exam hall, apothecary, lantern festival, wedding banquet, sworn oath, full-moon feast, captive chamber, secret pavilion, night raid & NP silk chamber),
 // and 16 interactive occupations.
 
@@ -112,26 +112,26 @@ const TEMPERAMENT_GROUPS = [
   }
 ];
 
-// 105 Distinct NPC Portrait entries spanning all 13 hairstyles, diverse ages (19-52), bone structures & all 15 temperaments
+// 148 Distinct NPC Portrait entries spanning all 13 hairstyles, diverse ages (19-52), bone structures & all 15 temperaments
 const NPC_PORTRAIT_CATALOG = [
   { id: "npc_01", src: "assets/npc_01.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "俊秀公子" },
-  { id: "npc_02", src: "assets/npc_02.jpg", hairstyle: "幞頭", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "端方官員" },
+  { id: "npc_02", src: "assets/npc_02.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "灰青長髮翠冠書記" },
   { id: "npc_03", src: "assets/npc_03.jpg", hairstyle: "半披髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "風雅帥哥" },
-  { id: "npc_04", src: "assets/npc_04.jpg", hairstyle: "平髻", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "溫潤名士" },
+  { id: "npc_04", src: "assets/npc_04.jpg", hairstyle: "半披髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "琥珀金眸玄袍宗主" },
   { id: "npc_05", src: "assets/npc_05.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "清秀大美人" },
   { id: "npc_06", src: "assets/npc_06.jpg", hairstyle: "丸子束髮半散髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "書卷大美人" },
-  { id: "npc_07", src: "assets/npc_07.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "英俊帥哥" },
+  { id: "npc_07", src: "assets/npc_07.jpg", hairstyle: "半披髮", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "雪髮藍眸世子" },
   { id: "npc_08", src: "assets/npc_08.jpg", hairstyle: "幞頭", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "清正大帥哥" },
   { id: "npc_09", src: "assets/npc_09.jpg", hairstyle: "腦後扁束髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "溫潤醫者" },
   { id: "npc_10", src: "assets/npc_10.jpg", hairstyle: "平髻", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "俊雅商賈" },
-  { id: "npc_11", src: "assets/npc_11.jpg", hairstyle: "披髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "雅緻大美人" },
-  { id: "npc_12", src: "assets/npc_12.jpg", hairstyle: "偏椎髻", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "朗俊才子" },
+  { id: "npc_11", src: "assets/npc_11.jpg", hairstyle: "半披髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "金髮緋眸營造才子" },
+  { id: "npc_12", src: "assets/npc_12.jpg", hairstyle: "半披髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "藍髮碧眸行商" },
   { id: "npc_13", src: "assets/npc_13.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "儒雅玄師" },
 
   { id: "npc_14", src: "assets/npc_14.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "英武大帥哥" },
   { id: "npc_15", src: "assets/npc_15.jpg", hairstyle: "束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "威武將帥" },
-  { id: "npc_16", src: "assets/npc_16.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "硬朗大帥哥" },
-  { id: "npc_17", src: "assets/npc_17.jpg", hairstyle: "短髮長辮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "魁梧戰將" },
+  { id: "npc_16", src: "assets/npc_16.jpg", hairstyle: "短髮長辮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "金紅赤紋戰將" },
+  { id: "npc_17", src: "assets/npc_17.jpg", hairstyle: "半披髮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "玄狼黑毛領鐵公爵" },
   { id: "npc_18", src: "assets/npc_18.jpg", hairstyle: "腦後扁束髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "沉穩帥哥" },
   { id: "npc_19", src: "assets/npc_19.jpg", hairstyle: "幞頭", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "威嚴權臣" },
   { id: "npc_20", src: "assets/npc_20.jpg", hairstyle: "束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "霸氣大帥哥" },
@@ -142,40 +142,40 @@ const NPC_PORTRAIT_CATALOG = [
   { id: "npc_25", src: "assets/npc_25.jpg", hairstyle: "半披髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "凌厲少帥" },
 
   { id: "npc_26", src: "assets/npc_26.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "出塵大美人" },
-  { id: "npc_27", src: "assets/npc_27.jpg", hairstyle: "丸子束髮半散髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "仙姿道者" },
-  { id: "npc_28", src: "assets/npc_28.jpg", hairstyle: "後髻清冷風", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "清冷大美人" },
-  { id: "npc_29", src: "assets/npc_29.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "清俊美男" },
-  { id: "npc_30", src: "assets/npc_30.jpg", hairstyle: "後髻清冷風", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "霜雪大美人" },
+  { id: "npc_27", src: "assets/npc_27.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "粉髮狐耳藥士" },
+  { id: "npc_28", src: "assets/npc_28.jpg", hairstyle: "半披髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "白羽玉環貴公子" },
+  { id: "npc_29", src: "assets/npc_29.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "靛藍長髮金眸公子" },
+  { id: "npc_30", src: "assets/npc_30.jpg", hairstyle: "半披髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "青眸墨髮書劍士" },
   { id: "npc_31", src: "assets/npc_31.jpg", hairstyle: "束髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "孤傲帥哥" },
   { id: "npc_32", src: "assets/npc_32.jpg", hairstyle: "腦後扁束髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "隱世高人" },
   { id: "npc_33", src: "assets/npc_33.jpg", hairstyle: "辮束髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "清冷名醫" },
-  { id: "npc_34", src: "assets/npc_34.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "絕塵貴冑美人" },
-  { id: "npc_35", src: "assets/npc_35.jpg", hairstyle: "馬尾束髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "冷峻劍客" },
+  { id: "npc_34", src: "assets/npc_34.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "雪髮藍尾審判權臣" },
+  { id: "npc_35", src: "assets/npc_35.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "冰藍長髮雪袍道劍" },
   { id: "npc_36", src: "assets/npc_36.jpg", hairstyle: "偏椎髻", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "清幽玄士" },
-  { id: "npc_37", src: "assets/npc_37.jpg", hairstyle: "半披髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "雅韻樂師美人" },
+  { id: "npc_37", src: "assets/npc_37.jpg", hairstyle: "辮束髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "墨青雙辮翠眸樂師" },
 
   { id: "npc_38", src: "assets/npc_38.jpg", hairstyle: "半披髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "風流大帥哥" },
-  { id: "npc_39", src: "assets/npc_39.jpg", hairstyle: "短髮長辮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "不羈浪子" },
+  { id: "npc_39", src: "assets/npc_39.jpg", hairstyle: "馬尾束髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "橘紅長髮藍眸武癡" },
   { id: "npc_40", src: "assets/npc_40.jpg", hairstyle: "束髮", group: "邪魅、陰柔與複雜氣質", temperament: "斯文敗類、衣冠禽獸", beauty: "腹黑大帥哥" },
   { id: "npc_41", src: "assets/npc_41.jpg", hairstyle: "幞頭", group: "邪魅、陰柔與複雜氣質", temperament: "斯文敗類、衣冠禽獸", beauty: "陰狠權官" },
   { id: "npc_42", src: "assets/npc_42.jpg", hairstyle: "披髮", group: "邪魅、陰柔與複雜氣質", temperament: "陰柔俊美、妖冶邪魅", beauty: "妖冶絕世美人" },
   { id: "npc_43", src: "assets/npc_43.jpg", hairstyle: "丸子束髮半散髮", group: "邪魅、陰柔與複雜氣質", temperament: "陰柔俊美、妖冶邪魅", beauty: "傾國魅惑美人" },
-  { id: "npc_44", src: "assets/npc_44.jpg", hairstyle: "後髻清冷風", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "深沉美男策士" },
-  { id: "npc_45", src: "assets/npc_45.jpg", hairstyle: "平髻", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "笑面權貴" },
+  { id: "npc_44", src: "assets/npc_44.jpg", hairstyle: "馬尾束髮", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "白髮金眸大將軍" },
+  { id: "npc_45", src: "assets/npc_45.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "淺藍長髮素錦家主" },
   { id: "npc_46", src: "assets/npc_46.jpg", hairstyle: "辮束髮", group: "邪魅、陰柔與複雜氣質", temperament: "陰柔俊美、妖冶邪魅", beauty: "松竹絕色花魁" },
-  { id: "npc_47", src: "assets/npc_47.jpg", hairstyle: "偏椎髻", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "狡黠俊莊家" },
+  { id: "npc_47", src: "assets/npc_47.jpg", hairstyle: "半披髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "金髮重瞳貴莊家" },
   { id: "npc_48", src: "assets/npc_48.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "巧舌美媒官" },
   { id: "npc_49", src: "assets/npc_49.jpg", hairstyle: "腦後扁束髮", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "邪魅黑風軍師" },
-  { id: "npc_50", src: "assets/npc_50.jpg", hairstyle: "披髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "落魄神秘俊客" },
+  { id: "npc_50", src: "assets/npc_50.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "雪髮挑紅楓袍浪客" },
   { id: "npc_51", src: "assets/npc_51.jpg", hairstyle: "幞頭", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "翰林清流學士" },
   { id: "npc_52", src: "assets/npc_52.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "邊關鐵血將軍" },
-  { id: "npc_53", src: "assets/npc_53.jpg", hairstyle: "後髻清冷風", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "終南隱世道醫" },
+  { id: "npc_53", src: "assets/npc_53.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "翠髮金瞳靈蛇藥仙" },
   { id: "npc_54", src: "assets/npc_54.jpg", hairstyle: "偏椎髻", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "陰鷙朝堂權臣" },
   { id: "npc_55", src: "assets/npc_55.jpg", hairstyle: "平髻", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "江南巨賈當家" },
   { id: "npc_56", src: "assets/npc_56.jpg", hairstyle: "丸子束髮半散髮", group: "邪魅、陰柔與複雜氣質", temperament: "陰柔俊美、妖冶邪魅", beauty: "松竹絕色樂師" },
   { id: "npc_57", src: "assets/npc_57.jpg", hairstyle: "短髮長辮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "黑市金算莊家" },
   { id: "npc_58", src: "assets/npc_58.jpg", hairstyle: "辮束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "江湖鏢局總頭" },
-  { id: "npc_59", src: "assets/npc_59.jpg", hairstyle: "半披髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "落魄前朝王孫" },
+  { id: "npc_59", src: "assets/npc_59.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "青角龍尊王孫" },
   { id: "npc_60", src: "assets/npc_60.jpg", hairstyle: "腦後扁束髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "九州堪輿奇人" },
   { id: "npc_61", src: "assets/npc_61.jpg", hairstyle: "辮束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "朔漠胡商首領" },
   { id: "npc_62", src: "assets/npc_62.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "芝蘭玉樹、面如冠玉", beauty: "江南病弱美人" },
@@ -190,18 +190,18 @@ const NPC_PORTRAIT_CATALOG = [
   { id: "npc_71", src: "assets/npc_71.jpg", hairstyle: "丸子束髮半散髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "落拓山水畫師" },
   { id: "npc_72", src: "assets/npc_72.jpg", hairstyle: "束髮", group: "邪魅、陰柔與複雜氣質", temperament: "斯文敗類、衣冠禽獸", beauty: "錦衣暗探統領" },
   { id: "npc_73", src: "assets/npc_73.jpg", hairstyle: "平髻", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "豪爽酒樓東家" },
-  { id: "npc_74", src: "assets/npc_74.jpg", hairstyle: "半披髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "丐幫隱世宗師" },
+  { id: "npc_74", src: "assets/npc_74.jpg", hairstyle: "半披髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "胡茬葫蘆酒俠" },
   { id: "npc_75", src: "assets/npc_75.jpg", hairstyle: "束髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "京華驕矜王孫" },
-  { id: "npc_76", src: "assets/npc_76.jpg", hairstyle: "幞頭", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "當朝銀鬚老相" },
-  { id: "npc_77", src: "assets/npc_77.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "長街桀驁混混" },
+  { id: "npc_76", src: "assets/npc_76.jpg", hairstyle: "半披髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "霜鬢圓鏡大儒相" },
+  { id: "npc_77", src: "assets/npc_77.jpg", hairstyle: "披髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "白髮赤角豪邁鬼王" },
   { id: "npc_78", src: "assets/npc_78.jpg", hairstyle: "平髻", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "牙行精明經紀" },
-  { id: "npc_79", src: "assets/npc_79.jpg", hairstyle: "偏椎髻", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "山野機靈貨郎" },
+  { id: "npc_79", src: "assets/npc_79.jpg", hairstyle: "馬尾束髮", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "黑髮挑紅醒獅鏢郎" },
   { id: "npc_80", src: "assets/npc_80.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "斯文敗類、衣冠禽獸", beauty: "豪賭坊大莊家" },
   { id: "npc_81", src: "assets/npc_81.jpg", hairstyle: "辮束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "蒼山鐵血首領" },
-  { id: "npc_82", src: "assets/npc_82.jpg", hairstyle: "丸子束髮半散髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "南海海舶少東" },
+  { id: "npc_82", src: "assets/npc_82.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "淺金長髮淚痣幻師" },
   { id: "npc_83", src: "assets/npc_83.jpg", hairstyle: "短髮長辮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "京華風月媒官" },
-  { id: "npc_84", src: "assets/npc_84.jpg", hairstyle: "馬尾束髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "黑風夜刃暗探" },
-  { id: "npc_85", src: "assets/npc_85.jpg", hairstyle: "披髮", group: "邪魅、陰柔與複雜氣質", temperament: "陰柔俊美、妖冶邪魅", beauty: "秦淮名伶花旦" },
+  { id: "npc_84", src: "assets/npc_84.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "黑紅長髮夜刃客" },
+  { id: "npc_85", src: "assets/npc_85.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "芝蘭玉樹、面如冠玉", beauty: "淺金長髮海藍清倌" },
   { id: "npc_86", src: "assets/npc_86.jpg", hairstyle: "幞頭", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "鐵面清流御史" },
   { id: "npc_87", src: "assets/npc_87.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "翰林青年修撰" },
   { id: "npc_88", src: "assets/npc_88.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "禮部風雅侍郎" },
@@ -210,21 +210,157 @@ const NPC_PORTRAIT_CATALOG = [
   { id: "npc_91", src: "assets/npc_91.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "樞密院英武副使" },
   { id: "npc_92", src: "assets/npc_92.jpg", hairstyle: "平髻", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "九州商會大掌櫃" },
   { id: "npc_93", src: "assets/npc_93.jpg", hairstyle: "後髻清冷風", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "書院銀鬢大山長" },
-  { id: "npc_94", src: "assets/npc_94.jpg", hairstyle: "辮束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "邊鎮玄甲驃騎將" },
-  { id: "npc_95", src: "assets/npc_95.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "藥王谷出塵醫聖" },
-  { id: "npc_96", src: "assets/npc_96.jpg", hairstyle: "披髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "金陵書畫鑑藏雅士" },
-  { id: "npc_97", src: "assets/npc_97.jpg", hairstyle: "短髮長辮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "塞外馬場鹽商東家" },
+  { id: "npc_94", src: "assets/npc_94.jpg", hairstyle: "半束垂髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "玄紫鴉羽暗影將" },
+  { id: "npc_95", src: "assets/npc_95.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "金髮青玉杏林聖" },
+  { id: "npc_96", src: "assets/npc_96.jpg", hairstyle: "披髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "緋髮薔薇貴冑士" },
+  { id: "npc_97", src: "assets/npc_97.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "金髮狼甲北疆大帥" },
   { id: "npc_98", src: "assets/npc_98.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "江南酒肆御廚俊才" },
   { id: "npc_99", src: "assets/npc_99.jpg", hairstyle: "束髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "銀鬢老練典當東家" },
   { id: "npc_100", src: "assets/npc_100.jpg", hairstyle: "披髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "丁香雅韻調香名士" },
   { id: "npc_101", src: "assets/npc_101.jpg", hairstyle: "短髮長辮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "滄桑疤面江湖刀客" },
-  { id: "npc_102", src: "assets/npc_102.jpg", hairstyle: "馬尾束髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "玄衣銀紋暗衛統領" },
-  { id: "npc_103", src: "assets/npc_103.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "黛青錦袍御史清流" },
+  { id: "npc_102", src: "assets/npc_102.jpg", hairstyle: "馬尾束髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "墨青長髮金眸夜叉" },
+  { id: "npc_103", src: "assets/npc_103.jpg", hairstyle: "腦後扁束髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "青髮眼罩清流史" },
   { id: "npc_104", src: "assets/npc_104.jpg", hairstyle: "半披髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "玄裘銅甲山寨梟雄" },
-  { id: "npc_105", src: "assets/npc_105.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "天青竹影濟世藥仙" }
+  { id: "npc_105", src: "assets/npc_105.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "天青竹影濟世藥仙" },
+  { id: "npc_106", src: "assets/npc_106.jpg", hairstyle: "馬尾束髮", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "粗衣竹杖少年行乞" },
+  { id: "npc_107", src: "assets/npc_107.jpg", hairstyle: "束髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "破碗蓑衣滄桑乞丐" },
+  { id: "npc_108", src: "assets/npc_108.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "靛巾搖鼓市井貨郎" },
+  { id: "npc_109", src: "assets/npc_109.jpg", hairstyle: "平髻", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "瓜皮算盤牙行東家" },
+  { id: "npc_110", src: "assets/npc_110.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "青衫醒木茶樓說書" },
+  { id: "npc_111", src: "assets/npc_111.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "金馬尾少年劍將" },
+  { id: "npc_112", src: "assets/npc_112.jpg", hairstyle: "半披髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "銀甲貂領北疆將" },
+  { id: "npc_113", src: "assets/npc_113.jpg", hairstyle: "半披髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "金桂紫髮大儒臣" },
+  { id: "npc_114", src: "assets/npc_114.jpg", hairstyle: "披髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "黑白長髮銀甲俠" },
+  { id: "npc_115", src: "assets/npc_115.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "玄白雙月狼紋探" },
+  { id: "npc_116", src: "assets/npc_116.jpg", hairstyle: "平髻", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "銀鬚星晷鐘漏師" },
+  { id: "npc_117", src: "assets/npc_117.jpg", hairstyle: "短髮長辮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "異瞳銀髮海舶主" },
+  { id: "npc_118", src: "assets/npc_118.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "褐髮圓鏡淚痣大儒" },
+  { id: "npc_119", src: "assets/npc_119.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "金髮碧眸白金名士" },
+  { id: "npc_120", src: "assets/npc_120.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "銀髮冰眸衡平監察" },
+  { id: "npc_121", src: "assets/npc_121.jpg", hairstyle: "半披髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "金髮龍冠玄黑真王" },
+  { id: "npc_122", src: "assets/npc_122.jpg", hairstyle: "短髮長辮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "金髮赤瞳幻鏡公子" },
+  { id: "npc_123", src: "assets/npc_123.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "白髮金角月光仙君" },
+  { id: "npc_124", src: "assets/npc_124.jpg", hairstyle: "披髮", group: "邪魅、陰柔與複雜氣質", temperament: "陰柔俊美、妖冶邪魅", beauty: "墨髮尖耳粉眸玄氅" },
+  { id: "npc_125", src: "assets/npc_125.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "黑白長髮覆目無極" },
+  { id: "npc_126", src: "assets/npc_126.jpg", hairstyle: "半披髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "深藍獨眼白裘騎督" },
+  { id: "npc_127", src: "assets/npc_127.jpg", hairstyle: "馬尾束髮", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "銀白高尾碧眸俠少" },
+  { id: "npc_128", src: "assets/npc_128.jpg", hairstyle: "披髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "銀灰狂髮赤眸狼少" },
+  { id: "npc_129", src: "assets/npc_129.jpg", hairstyle: "馬尾束髮", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "金髮緋甲溫雅總管" },
+  { id: "npc_130", src: "assets/npc_130.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "橘棕犬耳青藍少將" },
+  { id: "npc_131", src: "assets/npc_131.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "酒紅長髮淚痣神探" },
+  { id: "npc_132", src: "assets/npc_132.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "深褐長髮翠眸漠使" },
+  { id: "npc_133", src: "assets/npc_133.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "靛藍蝠耳異瞳靈士" },
+  { id: "npc_134", src: "assets/npc_134.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "芝蘭玉樹、面如冠玉", beauty: "淺金長髮青眸丹士" },
+  { id: "npc_135", src: "assets/npc_135.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "墨綠狐耳本草名醫" },
+  { id: "npc_136", src: "assets/npc_136.jpg", hairstyle: "披髮", group: "邪魅、陰柔與複雜氣質", temperament: "冷若冰霜、孤高自許", beauty: "靛藍長髮丹眼孤客" },
+  { id: "npc_137", src: "assets/npc_137.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "墨翠高尾龍甲獵俠" },
+  { id: "npc_138", src: "assets/npc_138.jpg", hairstyle: "半披髮", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "銀髮青眸羽部落醫" },
+  { id: "npc_139", src: "assets/npc_139.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "陰柔俊美、妖冶邪魅", beauty: "粉捲長髮紫眸禮官" },
+  { id: "npc_140", src: "assets/npc_140.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "赤紅長髮黑裘莊主" },
+  { id: "npc_141", src: "assets/npc_141.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "霜藍長髮金眸守燈" },
+  { id: "npc_142", src: "assets/npc_142.jpg", hairstyle: "披髮", group: "邪魅、陰柔與複雜氣質", temperament: "陰柔俊美、妖冶邪魅", beauty: "薰紫長髮黑角龍子" },
+  { id: "npc_143", src: "assets/npc_143.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "川渟岳峙、沉穩內斂", beauty: "灰白長髮淚痣衛長" },
+  { id: "npc_144", src: "assets/npc_144.jpg", hairstyle: "半披髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "薄荷長髮紅瞳副尉" },
+  { id: "npc_145", src: "assets/npc_145.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "雪白長髮紫眸儒生" },
+  { id: "npc_146", src: "assets/npc_146.jpg", hairstyle: "半披髮", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "森綠長髮金眸獵官" },
+  { id: "npc_147", src: "assets/npc_147.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "玄髮紫眸暗甲護衛" },
+  { id: "npc_148", src: "assets/npc_148.jpg", hairstyle: "馬尾束髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "緋髮尖耳雪裘大公" }
 ];
 
 const NPC_PORTRAIT_MAP = Object.fromEntries(NPC_PORTRAIT_CATALOG.map(p => [p.id, p.src]));
+
+// Visually verified occupation-to-portrait pools preventing attire/role mismatches
+// (e.g., beggar rags npc_50/npc_74/npc_106/npc_107 strictly exclusive to occ_beggar; official hats exclusive to occ_official;
+// full battle armor exclusive to occ_general; monk robes exclusive to occ_healer/occ_diviner; one-eyed bandit/street punk exclusive to occ_bandit/occ_thug)
+const OCCUPATION_PORTRAIT_POOLS = {
+  occ_noble: [
+    "npc_01", "npc_03", "npc_04", "npc_05", "npc_06", "npc_07", "npc_10", "npc_11",
+    "npc_18", "npc_20", "npc_28", "npc_29", "npc_30", "npc_31", "npc_34", "npc_37",
+    "npc_38", "npc_40", "npc_44", "npc_45", "npc_48", "npc_59", "npc_62", "npc_75",
+    "npc_87", "npc_88", "npc_93", "npc_96", "npc_100", "npc_103", "npc_111", "npc_113",
+    "npc_117", "npc_119", "npc_121", "npc_122", "npc_123", "npc_124", "npc_126", "npc_129",
+    "npc_134", "npc_136", "npc_140", "npc_141", "npc_142", "npc_144", "npc_145", "npc_148"
+  ],
+  occ_official: [
+    "npc_01", "npc_02", "npc_03", "npc_04", "npc_07", "npc_08", "npc_18", "npc_19",
+    "npc_31", "npc_34", "npc_40", "npc_41", "npc_44", "npc_45", "npc_51", "npc_54",
+    "npc_69", "npc_72", "npc_76", "npc_86", "npc_87", "npc_88", "npc_89", "npc_90",
+    "npc_103", "npc_113", "npc_115", "npc_118", "npc_120", "npc_121", "npc_126", "npc_131",
+    "npc_135", "npc_141", "npc_143", "npc_145", "npc_148"
+  ],
+  occ_general: [
+    "npc_14", "npc_15", "npc_16", "npc_17", "npc_21", "npc_22", "npc_25", "npc_35",
+    "npc_52", "npc_58", "npc_72", "npc_81", "npc_89", "npc_91", "npc_94", "npc_101",
+    "npc_102", "npc_104", "npc_111", "npc_112", "npc_114", "npc_126", "npc_130", "npc_137",
+    "npc_143", "npc_144", "npc_147"
+  ],
+  occ_peddler: [
+    "npc_09", "npc_12", "npc_22", "npc_24", "npc_39", "npc_58", "npc_61", "npc_70",
+    "npc_73", "npc_78", "npc_79", "npc_82", "npc_97", "npc_98", "npc_108", "npc_127",
+    "npc_138", "npc_146"
+  ],
+  occ_pawnbroker: [
+    "npc_04", "npc_07", "npc_10", "npc_13", "npc_18", "npc_20", "npc_24", "npc_31",
+    "npc_40", "npc_44", "npc_47", "npc_55", "npc_60", "npc_65", "npc_73", "npc_78",
+    "npc_80", "npc_90", "npc_92", "npc_99", "npc_109", "npc_116", "npc_140"
+  ],
+  occ_broker: [
+    "npc_04", "npc_07", "npc_10", "npc_12", "npc_18", "npc_20", "npc_24", "npc_40",
+    "npc_44", "npc_47", "npc_48", "npc_55", "npc_57", "npc_61", "npc_65", "npc_73",
+    "npc_78", "npc_80", "npc_82", "npc_90", "npc_92", "npc_97", "npc_99", "npc_109",
+    "npc_116", "npc_117", "npc_129"
+  ],
+  occ_graincloth: [
+    "npc_01", "npc_04", "npc_07", "npc_10", "npc_12", "npc_20", "npc_24", "npc_38",
+    "npc_45", "npc_47", "npc_48", "npc_55", "npc_61", "npc_65", "npc_73", "npc_78",
+    "npc_82", "npc_83", "npc_90", "npc_92", "npc_97", "npc_98", "npc_99", "npc_109",
+    "npc_117", "npc_129", "npc_140"
+  ],
+  occ_storyteller: [
+    "npc_01", "npc_03", "npc_05", "npc_06", "npc_09", "npc_11", "npc_12", "npc_22",
+    "npc_29", "npc_32", "npc_37", "npc_39", "npc_66", "npc_68", "npc_71", "npc_73",
+    "npc_83", "npc_87", "npc_93", "npc_98", "npc_103", "npc_110", "npc_127", "npc_131",
+    "npc_132", "npc_139", "npc_145"
+  ],
+  occ_matchmaker: [
+    "npc_01", "npc_06", "npc_12", "npc_28", "npc_38", "npc_42", "npc_43", "npc_46",
+    "npc_47", "npc_48", "npc_68", "npc_80", "npc_82", "npc_83", "npc_96", "npc_100",
+    "npc_139"
+  ],
+  occ_beggar: [
+    "npc_50", "npc_74", "npc_106", "npc_107", "npc_128"
+  ],
+  occ_healer: [
+    "npc_03", "npc_05", "npc_06", "npc_09", "npc_11", "npc_26", "npc_27", "npc_29",
+    "npc_30", "npc_32", "npc_33", "npc_36", "npc_53", "npc_59", "npc_60", "npc_64",
+    "npc_67", "npc_88", "npc_93", "npc_95", "npc_100", "npc_105", "npc_118", "npc_119",
+    "npc_123", "npc_133", "npc_134", "npc_135", "npc_138"
+  ],
+  occ_diviner: [
+    "npc_03", "npc_04", "npc_13", "npc_26", "npc_27", "npc_30", "npc_32", "npc_33",
+    "npc_34", "npc_36", "npc_37", "npc_53", "npc_60", "npc_64", "npc_66", "npc_67",
+    "npc_71", "npc_93", "npc_95", "npc_103", "npc_105", "npc_116", "npc_122", "npc_123",
+    "npc_125", "npc_132", "npc_133", "npc_134", "npc_136", "npc_141"
+  ],
+  occ_gambler: [
+    "npc_10", "npc_20", "npc_25", "npc_31", "npc_38", "npc_39", "npc_40", "npc_47",
+    "npc_49", "npc_54", "npc_55", "npc_57", "npc_67", "npc_80", "npc_82"
+  ],
+  occ_courtesan: [
+    "npc_05", "npc_11", "npc_28", "npc_37", "npc_42", "npc_43", "npc_46", "npc_56",
+    "npc_59", "npc_62", "npc_66", "npc_68", "npc_85", "npc_96", "npc_100", "npc_122",
+    "npc_124", "npc_125", "npc_136", "npc_139", "npc_142"
+  ],
+  occ_thug: [
+    "npc_16", "npc_21", "npc_23", "npc_25", "npc_35", "npc_39", "npc_49", "npc_57",
+    "npc_58", "npc_63", "npc_70", "npc_77", "npc_84", "npc_101", "npc_102", "npc_114",
+    "npc_128", "npc_137", "npc_146", "npc_147"
+  ],
+  occ_bandit: [
+    "npc_16", "npc_21", "npc_23", "npc_25", "npc_39", "npc_49", "npc_63", "npc_77",
+    "npc_81", "npc_84", "npc_101", "npc_102", "npc_104"
+  ]
+};
 
 // 16 Occupations covering Nobility/Officials + all 4 newly requested ancient livelihood categories
 const OCCUPATION_CATALOG = {

@@ -2052,7 +2052,7 @@ const GameUI = (() => {
                       <div class="child-row-group">
                         <div class="child-row-label"><span>周歲抓周大禮（50兩 · 擇吉物啟迪）</span></div>
                         <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                          ${ZHUAZHOU_ITEMS.map(z => `<button class="btn btn-sm" ${st.player.abductedByNpcId ? "disabled" : ""} onclick="GameEngine.holdZhuazhou('${c.id}','${z.id}')" title="${esc(z.desc)}">${z.name}</button>`).join("")}
+                          ${ZHUAZHOU_ITEMS.map(z => `<button class="btn btn-sm" ${!!st.player.abductedByNpcId || st.resources.silver < 50 ? "disabled" : ""} onclick="GameEngine.holdZhuazhou('${c.id}','${z.id}')" title="${esc(z.desc)}">${z.name}</button>`).join("")}
                         </div>
                       </div>
                     ` : ""}
@@ -2060,7 +2060,7 @@ const GameUI = (() => {
                       <div class="child-row-group">
                         <div class="child-row-label lbl-jade"><span>私塾定向培養（60兩 · 7體力）</span><span>${c.educatedThisMonth ? "本月已授課" : "本月可教"}</span></div>
                         <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                          ${CHILD_EDUCATE_TRACKS.map(t => `<button class="btn btn-sm" ${!!st.player.abductedByNpcId || c.educatedThisMonth ? "disabled" : ""} onclick="GameEngine.educateChild('${c.id}','${t.id}')" title="${esc(t.desc)}">${t.name}</button>`).join("")}
+                          ${CHILD_EDUCATE_TRACKS.map(t => `<button class="btn btn-sm" ${!!st.player.abductedByNpcId || !!c.abductedByNpcId || c.educatedThisMonth || st.resources.silver < t.cost || st.player.stamina < 7 ? "disabled" : ""} onclick="GameEngine.educateChild('${c.id}','${t.id}')" title="${esc(t.desc)}">${t.name}</button>`).join("")}
                         </div>
                       </div>
                     ` : ""}
@@ -2070,12 +2070,12 @@ const GameUI = (() => {
                           <span style="font-size:12.5px; color:var(--cyan);"><strong>藏書閣借閱：</strong>${(st.mansion.library || 0) < 1 ? "須藏書閣 Lv.1" : (c.autoLibraryRead ? `自動研讀 (+${(st.mansion.library || 1) >= 4 ? 3 : 2}/月)` : "未開啟")}</span>
                           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                             ${(st.libraryBooks || []).length > 0 && c.autoLibraryRead ? `
-                              <select onchange="GameEngine.setChildLibraryRead('${c.id}', true, this.value)" class="ledger-select" style="padding:3px 6px; font-size:12px;">
+                              <select ${!!st.player.abductedByNpcId || !!c.abductedByNpcId ? "disabled" : ""} onchange="GameEngine.setChildLibraryRead('${c.id}', true, this.value)" class="ledger-select" style="padding:3px 6px; font-size:12px;">
                                 <option value="">自動補最弱項</option>
                                 ${(st.libraryBooks || []).map(bid => { const bk = ITEM_CATALOG.find(i => i.id === bid); return bk ? `<option value="${bk.id}" ${c.libraryFocusBookId === bk.id ? "selected" : ""}>專讀 ${esc(bk.name)}</option>` : ""; }).join("")}
                               </select>
                             ` : ""}
-                            <button class="btn btn-sm ${c.autoLibraryRead ? "btn-jade" : ""}" ${(st.mansion.library || 0) < 1 ? "disabled" : ""} onclick="GameEngine.setChildLibraryRead('${c.id}', ${!c.autoLibraryRead})">${c.autoLibraryRead ? "借閱中" : "開啟借閱"}</button>
+                            <button class="btn btn-sm ${c.autoLibraryRead ? "btn-jade" : ""}" ${!!st.player.abductedByNpcId || !!c.abductedByNpcId || (st.mansion.library || 0) < 1 ? "disabled" : ""} onclick="GameEngine.setChildLibraryRead('${c.id}', ${!c.autoLibraryRead})">${c.autoLibraryRead ? "借閱中" : "開啟借閱"}</button>
                           </div>
                         </div>
                       </div>
@@ -2084,7 +2084,7 @@ const GameUI = (() => {
                       <div class="child-row-group">
                         <div class="child-row-label lbl-cyan"><span>萬里游學歷練（70兩 · 7體力 · 年限一次）</span><span>${c.pregnancy ? "安胎中" : (c.tourDoneYear === st.date.year ? "本年已歸" : "可啟程")}</span></div>
                         <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                          ${CHILD_GRAND_TOURS.map(tr => `<button class="btn btn-sm" ${!!st.player.abductedByNpcId || c.tourDoneYear === st.date.year || c.pregnancy ? "disabled" : ""} onclick="GameEngine.sendChildGrandTour('${c.id}','${tr.id}')" title="${esc(tr.desc)}">${tr.name}</button>`).join("")}
+                          ${CHILD_GRAND_TOURS.map(tr => `<button class="btn btn-sm" ${!!st.player.abductedByNpcId || c.tourDoneYear === st.date.year || c.pregnancy || st.resources.silver < tr.cost || st.player.stamina < tr.stamina ? "disabled" : ""} onclick="GameEngine.sendChildGrandTour('${c.id}','${tr.id}')" title="${esc(tr.desc)}">${tr.name}</button>`).join("")}
                         </div>
                       </div>
                     ` : ""}
@@ -2124,7 +2124,7 @@ const GameUI = (() => {
                             <option value="">不限望族（自動擇吉聯姻）</option>
                             ${marryClans.map(cl => `<option value="${cl.id}">${esc(cl.name)}（威勢${cl.power} · 關係${cl.relation}）</option>`).join("")}
                           </select>
-                          <button class="btn btn-sm btn-plum" ${!!st.player.abductedByNpcId || c.pregnancy ? "disabled" : ""} onclick="GameEngine.arrangeChildMarriage('${c.id}', document.getElementById('marry-clan-${c.id}')?.value || null)">${c.pregnancy ? "孕期暫不議親" : (c.spouseWidowed ? "擇族續弦 (150兩)" : "擇族聯姻 (150兩)")}</button>
+                          <button class="btn btn-sm btn-plum" ${!!st.player.abductedByNpcId || c.pregnancy || st.resources.silver < 150 ? "disabled" : ""} onclick="GameEngine.arrangeChildMarriage('${c.id}', document.getElementById('marry-clan-${c.id}')?.value || null)">${c.pregnancy ? "孕期暫不議親" : (c.spouseWidowed ? "擇族續弦 (150兩)" : "擇族聯姻 (150兩)")}</button>
                         </div>
                       </div>
                     `) : (c.isPureLove && c.spouseName && !c.spouseWidowed ? `
@@ -2142,15 +2142,15 @@ const GameUI = (() => {
                     <div class="child-row-group">
                       <div style="display:flex; gap:6px; flex-wrap:wrap;">
                         ${c.pregnancy ? `<button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || !!c.abductedByNpcId || (st.inventory.items.med_fetus || 0) <= 0 ? "disabled" : ""} onclick="GameEngine.useItem('med_fetus','${c.id}')">${c.abductedByNpcId ? "子嗣遭擄暫不可贈藥" : `贈安胎飲 (庫存${st.inventory.items.med_fetus || 0} · 胎象${Math.round(c.pregnancy.fetalHealth || 82)}%)`}</button>` : ""}
-                        <button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || c.rewardedYear === st.date.year ? "disabled" : ""} onclick="GameEngine.rewardClanMember('child','${c.id}')">${c.rewardedYear === st.date.year ? "本年已賞" : "家主頒賞 (40兩)"}</button>
+                        <button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || c.rewardedYear === st.date.year || st.resources.silver < 40 || st.player.stamina < 5 ? "disabled" : ""} onclick="GameEngine.rewardClanMember('child','${c.id}')">${c.rewardedYear === st.date.year ? "本年已賞" : "家主頒賞 (40兩)"}</button>
                         ${!isHeir && c.generation >= st.generation ? `<button class="btn btn-sm" ${st.player.abductedByNpcId ? "disabled" : ""} onclick="GameEngine.designateHeir('${c.id}')">立為世子</button>` : ""}
-                        ${canLegitimize ? `<button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || !hasHall ? "disabled" : ""} onclick="GameEngine.legitimizeChild('${c.id}')">${hasHall ? "宗祠記嫡 (120兩)" : "記嫡需宗祠Lv.1"}</button>` : ""}
-                        ${c.age >= 12 && (c.examRank || 0) < 4 ? (() => { const cs = GameEngine.getExamScheduleStatus(c, "civil", st); return `<button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || !cs.canTake ? "disabled" : ""} onclick="GameEngine.sendChildToExam('${c.id}')">${cs.canTake ? `赴文試 (${EXAM_RANKS[(c.examRank || 0) + 1].title} · ${45 + (c.examRank || 0) * 45}兩)` : `文試待${cs.nextOpenMonth}月`}</button>`; })() : ""}
-                        ${c.age >= 12 && (c.martialExamRank || 0) < 4 ? (() => { const ms = GameEngine.getExamScheduleStatus(c, "martial", st); return `<button class="btn btn-sm btn-crimson" ${!!st.player.abductedByNpcId || !ms.canTake || c.pregnancy ? "disabled" : ""} onclick="GameEngine.sendChildToMartialExam('${c.id}')">${c.pregnancy ? "孕期忌武試" : (ms.canTake ? `赴武試 (${MARTIAL_EXAM_RANKS[(c.martialExamRank || 0) + 1].title} · ${50 + (c.martialExamRank || 0) * 45}兩)` : `武試待${ms.nextOpenMonth}月`)}</button>`; })() : ""}
-                        ${c.age >= 15 ? `<button class="btn btn-sm btn-crimson" ${!!st.player.abductedByNpcId || c.campaignDoneYear === st.date.year || c.pregnancy ? "disabled" : ""} onclick="GameEngine.sendChildToCampaign('${c.id}')">${c.pregnancy ? "孕期忌從軍" : (c.campaignDoneYear === st.date.year ? "本年已從軍" : "派遣從軍 (65兩)")}</button>` : ""}
-                        ${c.age >= 15 && !c.recommendedOffice && Math.max(st.player.officialRank || 0, st.player.retiredOfficial?.rank || 0) >= 6 ? `<button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || c.pregnancy ? "disabled" : ""} onclick="GameEngine.recommendForOffice('child','${c.id}')">${c.pregnancy ? "孕期暫不出仕" : "保舉出仕 (100兩)"}</button>` : ""}
+                        ${canLegitimize ? `<button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || !hasHall || st.resources.silver < 120 || st.player.stamina < 7 ? "disabled" : ""} onclick="GameEngine.legitimizeChild('${c.id}')">${hasHall ? "宗祠記嫡 (120兩·7體力)" : "記嫡需宗祠Lv.1"}</button>` : ""}
+                        ${c.age >= 12 && (c.examRank || 0) < 4 ? (() => { const cs = GameEngine.getExamScheduleStatus(c, "civil", st); const cFee = 45 + (c.examRank || 0) * 45; return `<button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || !cs.canTake || st.resources.silver < cFee ? "disabled" : ""} onclick="GameEngine.sendChildToExam('${c.id}')">${cs.canTake ? `赴文試 (${EXAM_RANKS[(c.examRank || 0) + 1].title} · ${cFee}兩)` : `文試待${cs.nextOpenMonth}月`}</button>`; })() : ""}
+                        ${c.age >= 12 && (c.martialExamRank || 0) < 4 ? (() => { const ms = GameEngine.getExamScheduleStatus(c, "martial", st); const mFee = 50 + (c.martialExamRank || 0) * 45; return `<button class="btn btn-sm btn-crimson" ${!!st.player.abductedByNpcId || !ms.canTake || c.pregnancy || st.resources.silver < mFee ? "disabled" : ""} onclick="GameEngine.sendChildToMartialExam('${c.id}')">${c.pregnancy ? "孕期忌武試" : (ms.canTake ? `赴武試 (${MARTIAL_EXAM_RANKS[(c.martialExamRank || 0) + 1].title} · ${mFee}兩)` : `武試待${ms.nextOpenMonth}月`)}</button>`; })() : ""}
+                        ${c.age >= 15 ? `<button class="btn btn-sm btn-crimson" ${!!st.player.abductedByNpcId || c.campaignDoneYear === st.date.year || c.pregnancy || st.resources.silver < 65 || st.player.stamina < 7 ? "disabled" : ""} onclick="GameEngine.sendChildToCampaign('${c.id}')">${c.pregnancy ? "孕期忌從軍" : (c.campaignDoneYear === st.date.year ? "本年已從軍" : "派遣從軍 (65兩·7體力)")}</button>` : ""}
+                        ${c.age >= 15 && !c.recommendedOffice && Math.max(st.player.officialRank || 0, st.player.retiredOfficial?.rank || 0) >= 6 ? `<button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || c.pregnancy || st.resources.silver < 100 || st.player.stamina < 8 ? "disabled" : ""} onclick="GameEngine.recommendForOffice('child','${c.id}')">${c.pregnancy ? "孕期暫不出仕" : "保舉出仕 (100兩·8體力)"}</button>` : ""}
                         ${c.recommendedOffice ? `<button class="btn btn-sm btn-crimson" ${st.player.abductedByNpcId ? "disabled" : ""} onclick="GameEngine.recallClanOfficial('child','${c.id}')">辭官歸家</button>` : ""}
-                        ${c.age >= CADET_HOUSE_CONFIG.minAge && (c.generation || 1) >= (st.generation || 1) && !isHeir && (st.cadetHouses || []).length < CADET_HOUSE_CONFIG.maxHouses ? `<button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || c.pregnancy ? "disabled" : ""} onclick="if(confirm('確定撥銀 ${CADET_HOUSE_CONFIG.endowmentSilver} 兩為「${esc(c.name)}」分家析產立戶？立戶後該子將開立同姓聯宗別房並按歲提供外援！')) GameEngine.establishCadetHouse('${c.id}')">${c.pregnancy ? "孕期暫不分家" : `分家立戶 (${CADET_HOUSE_CONFIG.endowmentSilver}兩)`}</button>` : ""}
+                        ${c.age >= CADET_HOUSE_CONFIG.minAge && (c.generation || 1) >= (st.generation || 1) && !isHeir && (st.cadetHouses || []).length < CADET_HOUSE_CONFIG.maxHouses ? `<button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || c.pregnancy || st.resources.silver < CADET_HOUSE_CONFIG.endowmentSilver || st.player.stamina < CADET_HOUSE_CONFIG.stamina ? "disabled" : ""} onclick="if(confirm('確定撥銀 ${CADET_HOUSE_CONFIG.endowmentSilver} 兩為「${esc(c.name)}」分家析產立戶？立戶後該子將開立同姓聯宗別房並按歲提供外援！')) GameEngine.establishCadetHouse('${c.id}')">${c.pregnancy ? "孕期暫不分家" : `分家立戶 (${CADET_HOUSE_CONFIG.endowmentSilver}兩)`}</button>` : ""}
                         <button class="btn btn-sm btn-primary" ${!!st.player.abductedByNpcId || c.age < 15 || c.generation < st.generation || st.player.pregnancy || st.pendingEvent || st.activeDuel ? "disabled" : ""} onclick="GameEngine.abdicateToHeir('${c.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可傳位" : (st.pendingEvent || st.activeDuel ? "請先處置當前事件" : (st.player.pregnancy ? "孕期不可傳位" : (c.generation < st.generation ? "長輩不可逆傳" : (c.age < 15 ? `差 ${15 - c.age} 歲傳位` : "主動傳位繼承"))))}</button>
                       </div>
                     </div>
@@ -2651,8 +2651,8 @@ const GameUI = (() => {
                     ${Object.values(RETAINER_DUTIES).map(d => `<option value="${d.id}" ${(r.retainerDuty || "none") === d.id ? "selected" : ""}>${d.name} — ${d.desc.slice(0, 18)}……</option>`).join("")}
                   </select>
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    ${!r.recommendedOffice && r.clanId !== "clan_bandit" && !rFeud && Math.max(st.player.officialRank || 0, st.player.retiredOfficial?.rank || 0) >= 6 ? `<button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || r.pregnancy || rCrisis ? "disabled" : ""} onclick="GameEngine.recommendForOffice('retainer','${r.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可保舉" : (rCrisis ? "身陷險境暫不出仕" : (r.pregnancy ? "孕期暫不出仕" : "保舉出仕 (100兩)"))}</button>` : ""}
-                    ${r.recommendedOffice ? `<button class="btn btn-sm btn-crimson" ${!!st.player.abductedByNpcId ? "disabled" : ""} onclick="GameEngine.recallClanOfficial('retainer','${r.id}')">辭官歸府</button>` : ""}
+                    ${!r.recommendedOffice && r.clanId !== "clan_bandit" && !rFeud && Math.max(st.player.officialRank || 0, st.player.retiredOfficial?.rank || 0) >= 6 ? `<button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || r.pregnancy || rCrisis || st.resources.silver < 100 || st.player.stamina < 8 ? "disabled" : ""} onclick="GameEngine.recommendForOffice('retainer','${r.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可保舉" : (rCrisis ? "身陷險境暫不出仕" : (r.pregnancy ? "孕期暫不出仕" : "保舉出仕 (100兩·8體力)"))}</button>` : ""}
+                    ${r.recommendedOffice ? `<button class="btn btn-sm btn-crimson" ${!!st.player.abductedByNpcId || rCrisis || rFeud ? "disabled" : ""} onclick="GameEngine.recallClanOfficial('retainer','${r.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可召" : (rCrisis ? "身陷險境暫不可召" : (rFeud ? "血仇宿敵難以號令" : "辭官歸府"))}</button>` : ""}
                   </div>
                 </div>
               `;
@@ -2705,7 +2705,7 @@ const GameUI = (() => {
             <h4 class="section-band-title">府邸藏書閣 · 典籍入庫與族嗣自動借閱</h4>
             <div class="section-band-meta">
               <span class="pill ${libLv >= 1 ? "pill-jade" : "pill-crimson"}">藏書閣 Lv.${libLv} · 已藏 ${archived.length}/${libCap} 冊</span>
-              ${libLv >= 1 && schoolKidsL.length ? `<button class="btn btn-sm btn-jade" onclick="GameEngine.setChildLibraryRead('all', true)">全員開啟借閱 (${autoOnCnt}/${schoolKidsL.length})</button>` : ""}
+              ${libLv >= 1 && schoolKidsL.length ? `<button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId ? "disabled" : ""} onclick="GameEngine.setChildLibraryRead('all', true)">${st.player.abductedByNpcId ? "家主遭擄暫不可調" : `全員開啟借閱 (${autoOnCnt}/${schoolKidsL.length})`}</button>` : ""}
             </div>
           </div>
           <p class="section-desc">${libLv >= 1
@@ -4292,7 +4292,7 @@ const GameUI = (() => {
             <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">鍛造精鋼長兵、明光重甲、神臂強弩與玄甲重騎全面強化私兵戰力、減免戰損並放大軍功；統帥 50 名以上私兵更可進駐祖宅本郡或外郡別院設營駐防（每月聲望 +6、軍功 +5、士氣 +2 並顯著減輕該郡天災損耗）！</p>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:8px 10px; margin-bottom:12px; border-radius:8px; background:rgba(12,18,22,0.72); border:1px solid rgba(79,168,130,0.38);">
               <strong style="font-size:13px; color:var(--jade);">九州私兵駐防大營調遣：</strong>
-              <select id="garrison-pref-select" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:5px 9px; border-radius:6px; font-size:13px; flex:1; min-width:210px;">
+              <select id="garrison-pref-select" ${!!st.player.abductedByNpcId ? "disabled" : ""} style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:5px 9px; border-radius:6px; font-size:13px; flex:1; min-width:210px;">
                 <option value="">撤回大營休整（不派駐）</option>
                 ${garOptions.map(gp => `<option value="${gp.id}" ${st.garrisonPrefId === gp.id ? "selected" : ""}>${esc(gp.name)}${gp.id === st.homePrefId ? "（祖宅本郡）" : "（外郡別院）"}</option>`).join("")}
               </select>
@@ -4897,8 +4897,8 @@ const GameUI = (() => {
                 <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:${(npc.imprisonedMonths || 0) > 0 || npc.forcedMarriage ? "8px" : "0"};">
                   ${npc.captivePlaything && npc.captiveIndefinite
                     ? `<span class="pill pill-crimson" style="align-self:center;">惡徒拒贖 · 須滅掉對方</span>`
-                    : `<button class="btn btn-sm btn-crimson" ${playerCaptiveD || st.player.stamina < 8 || st.pendingEvent || st.activeDuel ? "disabled" : ""} onclick="GameEngine.rescueAbductedNpc('${npc.id}','force')">夜闖暗寨營救 (-8體力 · 有死戰風險 · 友誼+9)</button>
-                       <button class="btn btn-sm btn-gold" ${playerCaptiveD || st.resources.silver < 100 || st.player.stamina < 4 || st.pendingEvent || st.activeDuel ? "disabled" : ""} onclick="GameEngine.rescueAbductedNpc('${npc.id}','ransom')">斥銀 100 兩贖回脫險 (-4體力 · 友誼+8)</button>`}
+                    : `<button class="btn btn-sm btn-crimson" ${playerCaptiveD || isBloodEnemyD || st.player.stamina < 8 || st.pendingEvent || st.activeDuel ? "disabled" : ""} onclick="GameEngine.rescueAbductedNpc('${npc.id}','force')">${isBloodEnemyD ? "血仇死敵無須相救" : "夜闖暗寨營救 (-8體力 · 有死戰風險 · 友誼+9)"}</button>
+                       <button class="btn btn-sm btn-gold" ${playerCaptiveD || isBloodEnemyD || st.resources.silver < 100 || st.player.stamina < 4 || st.pendingEvent || st.activeDuel ? "disabled" : ""} onclick="GameEngine.rescueAbductedNpc('${npc.id}','ransom')">${isBloodEnemyD ? "血仇死敵無須相贖" : "斥銀 100 兩贖回脫險 (-4體力 · 友誼+8)"}</button>`}
                   ${victimCaptorObj && !victimCaptorObj.isSpouse && !victimCaptorObj.isSideConsort ? `
                     <button class="btn btn-sm btn-crimson" ${(playerCaptiveD && !playerHeldByVictimCap) || (!playerHeldByVictimCap && (st.resources.silver < 80 || st.player.stamina < 8)) || st.pendingEvent || st.activeDuel ? "disabled" : ""} onclick="GameEngine.eliminateCaptor('${victimCaptorObj.id}','assault')">發兵圍剿滅殺「${esc(victimCaptorObj.name)}」救出人質 (${playerHeldByVictimCap ? "族軍救主" : "80兩 · -8體力"})</button>
                     <button class="btn btn-sm btn-plum" ${(playerCaptiveD && !playerHeldByVictimCap) || (!playerHeldByVictimCap && (st.resources.silver < 110 || st.player.stamina < 5)) || st.pendingEvent || st.activeDuel ? "disabled" : ""} onclick="GameEngine.eliminateCaptor('${victimCaptorObj.id}','assassin')">遣暗衛潛殺「${esc(victimCaptorObj.name)}」救出人質 (${playerHeldByVictimCap ? "暗衛救主" : "110兩 · -5體力"})</button>
@@ -5137,10 +5137,10 @@ const GameUI = (() => {
         <div class="sub-card" style="margin-bottom:14px; border-color:rgba(79,168,130,0.45);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <h4 style="margin:0;">家族門客職司委任（現任：${esc(RETAINER_DUTIES[npc.retainerDuty || "none"]?.name || "閒居候命")}）${isCaptiveOrJailed ? ' <span class="pill pill-crimson">身陷險境暫不可調任</span>' : ""}</h4>
-            <button class="btn btn-sm btn-gold" ${!npc.alive || playerCaptiveD || isCaptiveOrJailed || isBloodEnemyD || npc.rewardedYear === st.date.year ? "disabled" : ""} onclick="GameEngine.rewardClanMember('npc','${npc.id}')">${npc.rewardedYear === st.date.year ? "本年已頒賞" : "家主頒賞門客 (40兩 · 好感+8 · 默契+6)"}</button>
+            <button class="btn btn-sm btn-gold" ${!npc.alive || playerCaptiveD || isCaptiveOrJailed || isBloodEnemyD || npc.rewardedYear === st.date.year || st.resources.silver < 40 || st.player.stamina < 5 ? "disabled" : ""} onclick="GameEngine.rewardClanMember('npc','${npc.id}')">${npc.rewardedYear === st.date.year ? "本年已頒賞" : "家主頒賞門客 (40兩 · 好感+8 · 默契+6)"}</button>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${Object.values(RETAINER_DUTIES).map(d => `<button class="btn btn-sm ${(npc.retainerDuty || "none") === d.id ? "btn-jade active" : ""}" ${!npc.alive || playerCaptiveD || isCaptiveOrJailed ? "disabled" : ""} onclick="GameEngine.assignRetainerDuty('${npc.id}','${d.id}')" title="${esc(d.desc)}">${d.name}</button>`).join("")}
+            ${Object.values(RETAINER_DUTIES).map(d => `<button class="btn btn-sm ${(npc.retainerDuty || "none") === d.id ? "btn-jade active" : ""}" ${!npc.alive || playerCaptiveD || isCaptiveOrJailed || isBloodEnemyD ? "disabled" : ""} onclick="GameEngine.assignRetainerDuty('${npc.id}','${d.id}')" title="${esc(d.desc)}">${d.name}</button>`).join("")}
           </div>
         </div>
       ` : ""}
@@ -5149,11 +5149,11 @@ const GameUI = (() => {
         <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.55); background:rgba(229,193,123,0.06);">
           <h4>婚後雅居 · 舉案齊眉 ${isCaptiveOrJailed ? '<span class="pill pill-crimson">身陷險境暫不可行</span>' : (isBloodEnemyD ? '<span class="pill pill-crimson">血仇隔閡暫不可行</span>' : (npc.marriedActThisMonth ? '<span class="pill">本月已共度</span>' : '<span class="pill pill-gold">本月可相伴</span>'))} ${isHouseholdKeeper ? '<span class="pill pill-jade">現任中饋總理（月省府費20%·和睦+3）</span>' : ""}</h4>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            ${MARRIED_LIFE_ACTIONS.map(ma => `<button class="btn btn-sm btn-gold" ${!npc.alive || playerCaptiveD || isCaptiveOrJailed || isBloodEnemyD || npc.marriedActThisMonth ? "disabled" : ""} onclick="GameEngine.marriedLifeAction('${npc.id}','${ma.id}')" title="${esc(ma.desc)}">${ma.name}${ma.cost > 0 ? ` (${ma.cost}兩)` : ""}</button>`).join("")}
+            ${MARRIED_LIFE_ACTIONS.map(ma => `<button class="btn btn-sm btn-gold" ${!npc.alive || playerCaptiveD || isCaptiveOrJailed || isBloodEnemyD || npc.marriedActThisMonth || st.resources.silver < (ma.cost || 0) || st.player.stamina < (ma.stamina || 0) ? "disabled" : ""} onclick="GameEngine.marriedLifeAction('${npc.id}','${ma.id}')" title="${esc(ma.desc)}">${ma.name} (${ma.cost > 0 ? `${ma.cost}兩·` : ""}${ma.stamina}體力)</button>`).join("")}
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-sm ${isHouseholdKeeper ? "btn-crimson" : "btn-jade"}" ${!npc.alive || playerCaptiveD || (!isHouseholdKeeper && (isCaptiveOrJailed || isBloodEnemyD)) ? "disabled" : ""} onclick="GameEngine.assignHouseholdKeeper('${isHouseholdKeeper ? "" : npc.id}')">${isHouseholdKeeper ? "收回中饋玄鑰（暫由家主親理）" : "委任掌理中饋（府邸月費 -20% · 月增和睦 +3 · 內宅節流）"}</button>
-            <button class="btn btn-sm btn-gold" ${!npc.alive || playerCaptiveD || isCaptiveOrJailed || isBloodEnemyD || npc.rewardedYear === st.date.year ? "disabled" : ""} onclick="GameEngine.rewardClanMember('npc','${npc.id}')">${npc.rewardedYear === st.date.year ? "本年已頒賞" : "家主頒賞錦緞玉器 (40兩 · 好感+8 · 默契+6)"}</button>
+            <button class="btn btn-sm btn-gold" ${!npc.alive || playerCaptiveD || isCaptiveOrJailed || isBloodEnemyD || npc.rewardedYear === st.date.year || st.resources.silver < 40 || st.player.stamina < 5 ? "disabled" : ""} onclick="GameEngine.rewardClanMember('npc','${npc.id}')">${npc.rewardedYear === st.date.year ? "本年已頒賞" : "家主頒賞錦緞玉器 (40兩 · 好感+8 · 默契+6)"}</button>
           </div>
         </div>
       ` : ""}
@@ -5183,7 +5183,7 @@ const GameUI = (() => {
             ${BETROTHAL_RITES.map(rt => {
               const done = rites.includes(rt.id);
               const prevDone = !rt.reqRite || rites.includes(rt.reqRite);
-              const canDo = !interactLocked && !done && prevDone && npc.affinity >= 35 && (npc.romance || 0) >= 35;
+              const canDo = !interactLocked && !done && prevDone && npc.affinity >= 35 && (npc.romance || 0) >= 35 && st.resources.silver >= rt.cost && st.player.stamina >= rt.stamina;
               return `<button class="btn btn-sm ${done ? "btn-jade active" : (canDo ? "btn-gold" : "")}" ${!canDo ? "disabled" : ""} title="${esc(rt.desc)}" onclick="GameEngine.prepareBetrothalRite('${npc.id}','${rt.id}')">${done ? `${rt.step}. ${rt.name.split(" · ")[0]} (已禮成)` : `${rt.step}. ${rt.name} (${rt.cost}兩 · ${rt.stamina}體力)`}</button>`;
             }).join("")}
           </div>
@@ -5198,7 +5198,7 @@ const GameUI = (() => {
             ${SIDE_CONSORT_RITES.map(rt => {
               const done = sideRites.includes(rt.id);
               const prevDone = !rt.reqRite || sideRites.includes(rt.reqRite);
-              const canDo = !interactLocked && !done && prevDone && npc.affinity >= 30 && (npc.romance || 0) >= 30;
+              const canDo = !interactLocked && !done && prevDone && npc.affinity >= 30 && (npc.romance || 0) >= 30 && st.resources.silver >= rt.cost && st.player.stamina >= rt.stamina;
               return `<button class="btn btn-sm ${done ? "btn-jade active" : (canDo ? "btn-plum" : "")}" ${!canDo ? "disabled" : ""} title="${esc(rt.desc)}" onclick="GameEngine.prepareSideConsortRite('${npc.id}','${rt.id}')">${done ? `${rt.step}. ${rt.name.split(" · ")[0]} (已禮成)` : `${rt.step}. ${rt.name} (${rt.cost}兩 · ${rt.stamina}體力)`}</button>`;
             }).join("")}
           </div>
@@ -5206,7 +5206,7 @@ const GameUI = (() => {
       ` : ""}
 
       <div class="sub-card" style="margin-bottom:14px;">
-        <h4>情感互動與世家聯姻 ${isTakenOther ? `<span class="pill pill-gold">已與「${esc(extPartner.partnerName)}」${esc(extPartner.label)} · 止乎摯友清交</span>` : (isFriendOnly ? '<span class="pill pill-cyan">純友情路線 · 專增友誼不論婚嫁</span>' : "")}${!isFriendOnly && st.matchmakerDiscount ? '<span class="pill pill-plum">媒官紅線七折生效中</span>' : ""}${!isFriendOnly && tierDisc > 0 ? '<span class="pill pill-gold">名門聯姻門檻 -8</span>' : ""}${!isFriendOnly && cleanRepDisc > 0 ? '<span class="pill pill-jade">清譽卓著門檻 -5</span>' : ""}${!isFriendOnly && riteAffDisc > 0 ? `<span class="pill pill-gold">六禮籌婚門檻 -${riteAffDisc}</span>` : ""}${!isFriendOnly && sideRiteAffDisc > 0 ? `<span class="pill pill-plum">納側三禮門檻 -${sideRiteAffDisc}</span>` : ""}${npc.isSwornBrother && !pureLockedOther && !isFriendOnly ? '<span class="pill pill-cyan">金蘭知心 · 成親門檻 -5</span>' : ""}${rsNpc.isHostileBandit ? '<span class="pill pill-crimson">血仇未雪 · 須平寨雪仇或好感85化敵後方可論情緣與切磋</span>' : ""}${isTaboo ? `<span class="pill pill-crimson">${npc.marriedToChildId ? "族姻親家 · 守禮不可逾矩" : "先代長輩 · 敬重不可逾禮"}</span>` : (pureLockedOther ? '<span class="pill pill-plum">純愛專情誓約 · 既已迎立正室，唯以友誼／金蘭／門客相待</span>' : "")}</h4>
+        <h4>情感互動與世家聯姻 ${isTakenOther ? `<span class="pill pill-gold">已與「${esc(extPartner.partnerName)}」${esc(extPartner.label)} · 止乎摯友清交</span>` : (isFriendOnly ? '<span class="pill pill-cyan">純友情路線 · 專增友誼不論婚嫁</span>' : "")}${!isFriendOnly && st.matchmakerDiscount ? '<span class="pill pill-plum">媒官紅線七折生效中</span>' : ""}${!isFriendOnly && tierDisc > 0 ? '<span class="pill pill-gold">名門聯姻門檻 -8</span>' : ""}${!isFriendOnly && cleanRepDisc > 0 ? '<span class="pill pill-jade">清譽卓著門檻 -5</span>' : ""}${!isFriendOnly && riteAffDisc > 0 ? `<span class="pill pill-gold">六禮籌婚門檻 -${riteAffDisc}</span>` : ""}${!isFriendOnly && sideRiteAffDisc > 0 ? `<span class="pill pill-plum">納側三禮門檻 -${sideRiteAffDisc}</span>` : ""}${npc.isSwornBrother && !pureLockedOther && !isFriendOnly ? '<span class="pill pill-cyan">金蘭知心 · 成親門檻 -5</span>' : ""}${rsNpc.isHostileBandit ? '<span class="pill pill-crimson">血仇未雪 · 須平寨雪仇或好感85化敵後方可論情緣與切磋</span>' : ""}${isTaboo ? `<span class="pill pill-crimson">${npc.marriedToChildId ? "族姻親家 · 守禮不可逾矩" : (GameEngine.isPlayerBioKin(npc, st) && !npc.isPriorGenElder && npc.relation !== "先代長輩" ? "至親血親 · 守禮不可逾矩" : "先代長輩 · 敬重不可逾禮")}</span>` : (pureLockedOther ? '<span class="pill pill-plum">純愛專情誓約 · 既已迎立正室，唯以友誼／金蘭／門客相待</span>' : "")}</h4>
         ${!isFriendOnly && chBanner ? `<div style="margin-bottom:10px; padding:9px 12px; border-radius:8px; font-size:13.8px; line-height:1.6; ${chBanner.status === "pure" ? "background:rgba(79,168,130,0.14); border:1px solid rgba(79,168,130,0.45); color:#c9f5df;" : (chBanner.status === "premarital_same" ? "background:rgba(185,68,118,0.16); border:1px solid rgba(216,133,172,0.5); color:#ffd8ea;" : "background:rgba(210,85,95,0.16); border:1px solid rgba(210,85,95,0.55); color:#ffd2d6;")}"><strong>婚嫁受方處子禮法 · ${esc(chBanner.shortTag)}：</strong>${esc(chBanner.detail)}</div>` : ""}
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-sm ${npc.followed ? "active" : (stratumLocked ? "" : "btn-primary")}" ${stratumLocked && !npc.followed ? "disabled" : ""} onclick="GameEngine.toggleFollowNpc('${npc.id}')">${npc.followed ? "取消關注" : (npc.met ? "加入關注" : (stratumLocked ? `門第未及 (需${esc(accD.reqStratum.title)})` : "投帖結識並關注"))}</button>
@@ -5224,19 +5224,19 @@ const GameUI = (() => {
           ` : ""}
           ${isMarriedPartner && !isTaboo ? (() => {
             const divPregBlock = !!(npc.pregnancy || (st.player.pregnancy && st.player.pregnancy.fatherId === npc.id));
-            return `<button class="btn btn-sm btn-crimson" ${!npc.alive || playerCaptiveD || divPregBlock || isCaptiveOrJailed ? "disabled" : ""} onclick="GameEngine.divorcePartner('${npc.id}')">${isCaptiveOrJailed ? "身陷險境請先相救" : (playerCaptiveD ? "家主遭擄暫不可行" : (divPregBlock ? "孕期不宜和離" : "和平和離 · 賜還庚帖 (遣散銀 60兩)"))}</button>`;
+            return `<button class="btn btn-sm btn-crimson" ${!npc.alive || playerCaptiveD || divPregBlock || isCaptiveOrJailed || st.resources.silver < 60 ? "disabled" : ""} onclick="GameEngine.divorcePartner('${npc.id}')">${isCaptiveOrJailed ? "身陷險境請先相救" : (playerCaptiveD ? "家主遭擄暫不可行" : (divPregBlock ? "孕期不宜和離" : "和平和離 · 賜還庚帖 (遣散銀 60兩)"))}</button>`;
           })() : ""}
           ${(() => {
             if (isTaboo || isBloodEnemyD || npc.isSpouse || npc.isSideConsort || npc.isSwornBrother) return "";
             const reqSwornAff = (npc.clanId === "clan_bandit" && !st.revenge.resolved) ? 85 : 65;
             const curSwornCnt = st.npcs.filter(n => n.alive && n.isSwornBrother).length;
-            return `<button class="btn btn-sm btn-gold" ${interactLocked || curSwornCnt >= 3 || npc.affinity < reqSwornAff ? "disabled" : ""} onclick="GameEngine.swearBrotherhood('${npc.id}')">${curSwornCnt >= 3 ? "金蘭譜已滿 (3/3)" : `義結金蘭 · 異姓兄弟 (友誼${reqSwornAff} · 80兩)`}</button>`;
+            return `<button class="btn btn-sm btn-gold" ${interactLocked || curSwornCnt >= 3 || npc.affinity < reqSwornAff || st.resources.silver < 80 || st.player.stamina < 7 ? "disabled" : ""} onclick="GameEngine.swearBrotherhood('${npc.id}')">${curSwornCnt >= 3 ? "金蘭譜已滿 (3/3)" : `義結金蘭 · 異姓兄弟 (友誼${reqSwornAff} · 80兩)`}</button>`;
           })()}
           ${(() => {
-            if (npc.isRetainer || isBloodEnemyD || npc.isSpouse || npc.isSideConsort || npc.marriedToChildId || npc.isPriorGenElder || npc.relation === "先代長輩") return "";
+            if (npc.isRetainer || isBloodEnemyD || npc.isSpouse || npc.isSideConsort || isTaboo) return "";
             const reqRetAff = (npc.clanId === "clan_bandit" && !st.revenge.resolved) ? 80 : 40;
             const slotHint = maxRetCnt === 0 ? "需先於產業購民居" : `席位${curRetCnt}/${maxRetCnt}`;
-            return `<button class="btn btn-sm btn-jade" ${interactLocked ? "disabled" : ""} title="${maxRetCnt === 0 ? "請先至頂欄「產業 → 民居」購置城中民居（每處 +2 門客席位）" : `目前門客席位 ${curRetCnt}/${maxRetCnt}`}" onclick="GameEngine.recruitRetainer('${npc.id}')">招為家族門客 (友誼${reqRetAff} · 150兩 · ${slotHint})</button>`;
+            return `<button class="btn btn-sm btn-jade" ${interactLocked || curRetCnt >= maxRetCnt || npc.affinity < reqRetAff || st.resources.silver < 150 ? "disabled" : ""} title="${maxRetCnt === 0 ? "請先至頂欄「產業 → 民居」購置城中民居（每處 +2 門客席位）" : `目前門客席位 ${curRetCnt}/${maxRetCnt}`}" onclick="GameEngine.recruitRetainer('${npc.id}')">招為家族門客 (友誼${reqRetAff} · 150兩 · ${slotHint})</button>`;
           })()}
           ${npc.pregnancy ? `<button class="btn btn-sm btn-jade" ${interactLocked || (st.inventory.items.med_fetus || 0) <= 0 ? "disabled" : ""} onclick="GameEngine.useItem('med_fetus', '${npc.id}')">贈紫蘇安胎飲 (${st.inventory.items.med_fetus || 0})</button>` : ""}
           <button class="btn btn-sm btn-crimson" ${interactLocked || isBloodEnemyD || npc.sparredThisMonth || rsNpc.isHostileBandit || st.player.pregnancy || npc.pregnancy || st.player.stamina < 8 ? "disabled" : ""} onclick="GameEngine.startDuel({mode:'spar', npcId:'${npc.id}', enemyName:'${esc(npc.name)}（切磋）', enemyPower:${Math.round(npc.stats.mar * 0.9 + 20)}})">${(rsNpc.isHostileBandit || isBloodEnemyD) ? "血仇大敵不可切磋" : (isCaptiveOrJailed ? "身陷險境不可切磋" : (st.player.pregnancy || npc.pregnancy ? "孕期不宜切磋" : (npc.sparredThisMonth ? "本月已切磋" : "以武切磋 (-8體力)")))}</button>
@@ -5724,7 +5724,7 @@ const GameUI = (() => {
       <div class="sub-card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
           <h4 style="margin:0;">${sel.name} · ${sel.subtitle} <span class="pill ${sel.pacified ? "pill-jade" : "pill-crimson"}">${sel.status}</span>${selProsLv > 0 ? ` <span class="pill pill-jade">繁榮 Lv.${selProsLv}/6（商鋪+${Math.min(24, selProsLv * 4)}%）</span>` : ""}${selDecreeName ? ` <span class="pill pill-cyan">郡令：${esc(selDecreeName)}</span>` : ""}${selIsGar ? ' <span class="pill pill-cyan">私兵駐防中</span>' : ""}${selDisDef ? ` <span class="pill pill-crimson">${esc(selDisDef.name)}（餘${sel.disaster.monthsLeft}月）</span>` : ""}${selIsHome ? ' <span class="pill pill-gold">家族祖宅</span>' : (selIsBranch ? ` <span class="pill pill-gold">世家外郡別院${selLord ? ` · ${esc(selLord.name)}坐鎮` : ""}</span>` : "")}</h4>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">${selDisDef ? `<button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || st.resources.silver < selDisDef.silverCost || st.player.stamina < 7 ? "disabled" : ""} onclick="GameEngine.relievePrefectureDisaster('${sel.id}','silver')">撥銀賑災 (${selDisDef.silverCost}兩)</button><button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || st.resources.grain < selDisDef.grainCost || st.player.stamina < 7 ? "disabled" : ""} onclick="GameEngine.relievePrefectureDisaster('${sel.id}','grain')">開倉放糧 (${selDisDef.grainCost}擔)</button>` : ""}${sel.id !== st.currentPrefId ? `<button class="btn btn-sm btn-primary" ${!!st.player.abductedByNpcId ? "disabled" : ""} onclick="GameEngine.travelToPrefecture('${sel.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可出行" : `車馬前往 (${hasEstateHere ? "別院免費" : "25兩"} · ${travelDays}日)`}</button>` : `<span class="pill pill-gold">你正身處此郡</span>`}${!selIsHome && !selIsBranch && sel.pacified ? `<button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || tierRank < 3 || branches.length >= 4 || st.resources.silver < 480 || st.player.stamina < 8 ? "disabled" : ""} onclick="GameEngine.establishClanBranch('${sel.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可設院" : (tierRank < 3 ? "需3階縣中大戶設別院" : (branches.length >= 4 ? "別院已滿4處" : "設立外郡別院 (480兩 · 8體力)"))}</button>` : ""}${!sel.pacified ? `<button class="btn btn-sm btn-crimson" ${!!st.player.abductedByNpcId || st.player.pregnancy || st.player.stamina < 9 ? "disabled" : ""} onclick="GameEngine.startDuel({mode:'combat', enemyName:'${sel.name}亂匪', enemyPower:${45 + sel.rebelPower}, prefId:'${sel.id}'})">${st.player.abductedByNpcId ? "家主遭擄暫不可出兵" : (st.player.pregnancy ? "孕期忌出兵平叛" : "出兵平叛 (-9體力)")}</button>` : ""}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">${selDisDef ? `<button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || st.resources.silver < selDisDef.silverCost || st.player.stamina < 7 ? "disabled" : ""} onclick="GameEngine.relievePrefectureDisaster('${sel.id}','silver')">撥銀賑災 (${selDisDef.silverCost}兩)</button><button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || st.resources.grain < selDisDef.grainCost || st.player.stamina < 7 ? "disabled" : ""} onclick="GameEngine.relievePrefectureDisaster('${sel.id}','grain')">開倉放糧 (${selDisDef.grainCost}擔)</button>` : ""}${sel.id !== st.currentPrefId ? `<button class="btn btn-sm btn-primary" ${!!st.player.abductedByNpcId || (!hasEstateHere && st.resources.silver < 25) ? "disabled" : ""} onclick="GameEngine.travelToPrefecture('${sel.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可出行" : `車馬前往 (${hasEstateHere ? "別院免費" : "25兩"} · ${travelDays}日)`}</button>` : `<span class="pill pill-gold">你正身處此郡</span>`}${!selIsHome && !selIsBranch && sel.pacified ? `<button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || tierRank < 3 || branches.length >= 4 || st.resources.silver < 480 || st.player.stamina < 8 ? "disabled" : ""} onclick="GameEngine.establishClanBranch('${sel.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可設院" : (tierRank < 3 ? "需3階縣中大戶設別院" : (branches.length >= 4 ? "別院已滿4處" : "設立外郡別院 (480兩 · 8體力)"))}</button>` : ""}${!sel.pacified ? `<button class="btn btn-sm btn-crimson" ${!!st.player.abductedByNpcId || st.player.pregnancy || st.player.stamina < 9 ? "disabled" : ""} onclick="GameEngine.startDuel({mode:'combat', enemyName:'${sel.name}亂匪', enemyPower:${45 + sel.rebelPower}, prefId:'${sel.id}'})">${st.player.abductedByNpcId ? "家主遭擄暫不可出兵" : (st.player.pregnancy ? "孕期忌出兵平叛" : "出兵平叛 (-9體力)")}</button>` : ""}</div>
         </div>
         ${selDisDef ? `<p style="margin:0 0 8px; color:#ffb978; font-size:13.5px;"><strong>現行災情：</strong>${esc(selDisDef.desc)}</p>` : ""}
         ${selIsBranch ? `

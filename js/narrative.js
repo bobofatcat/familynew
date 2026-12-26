@@ -1909,12 +1909,12 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_deserter_raid", category: "chaos", tone: "crisis",
-        reqCond: () => hasRebelPref,
+        reqCond: () => hasRebelPref && (hasHome || hasWall || (state.guards || 0) >= 1 || state.date.year >= 2),
         title: "藩鎮潰兵過境 · 持刃強索軍糧",
         cg: CG_BANNERS.chaos,
-        desc: `鄰郡節度使火併落敗，一隊滿身血污的散兵游勇流竄至${pref.name}城郊，竟拿著斷槍堵住街口與祖宅門前，狂妄喝令交出「過路軍糧與犒賞銀」，否則便要縱火搶掠！`,
+        desc: `鄰郡節度使火併落敗，一隊滿身血污的散兵游勇流竄至${pref.name}城郊，竟拿著斷槍堵住街口與${hasHome ? "祖宅門前" : "破院巷口"}，狂妄喝令交出「過路軍糧與犒賞銀」，否則便要縱火搶掠！`,
         choices: [
-          { title: "【持兵迎戰驅寇】率護院與鄰里強硬擊退潰兵", meta: `勝算 ${combatProb}% · 成功獲軍功 +7、繳獲銀兩 +130、聲望 +6；失敗健康 -8`, prob: combatProb, action: "evt_deserter_fight" },
+          { title: (state.guards || 0) >= 1 ? "【持兵迎戰驅寇】率護院與鄰里強硬擊退潰兵" : "【持兵迎戰驅寇】聯手街坊青壯強硬擊退潰兵", meta: `勝算 ${combatProb}% · 成功獲軍功 +7、繳獲銀兩 +130、聲望 +6；失敗健康 -8`, prob: combatProb, action: "evt_deserter_fight" },
           { title: "【虛張聲勢智退】假託本地強藩旗號與官府巡營嚇退", meta: `勝算 ${witProb}% · 成功無損退敵、計謀 +3、聲望 +6；失敗被奪少許糧銀`, prob: witProb, action: "evt_deserter_bluff" },
           { title: "【破財消災打發】塞 60 兩碎銀或少許粗糧息事寧人", meta: "耗銀 60（銀不足則扣糧 10 擔）· 100% 平安無事", prob: 100, action: "evt_deserter_pay" }
         ]
@@ -1993,11 +1993,11 @@ const NarrativeEngine = (() => {
         id: "evt_plague_famine", category: "chaos", tone: "crisis",
         title: "荒年時疫蔓延 · 郡城缺醫少藥",
         cg: CG_BANNERS.mansion,
-        desc: `連月烽火伴隨大旱，${pref.name}城外爆發時疫，醫館藥價飛漲十倍。街頭哀鴻遍野，府中門戶與周邊鄰里亦岌岌可危。`,
+        desc: `連月烽火伴隨大旱，${pref.name}城外爆發時疫，醫館藥價飛漲十倍。街頭哀鴻遍野，${hasHome ? "府中門戶" : "棲身小院"}與周邊鄰里亦岌岌可危。`,
         choices: [
-          { title: "【熬藥煮艾抗疫】親自動手採艾煎湯分發鄰里並護住家宅", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +7、清譽 +8，並結識當地一位坐堂郎中或道士`, prob: witProb, action: "evt_plague_aid" },
+          { title: `【熬藥煮艾抗疫】親自動手採艾煎湯分發鄰里並護住${hasHome ? "家宅" : "居處"}`, meta: `勝算 ${witProb}% · 免費 · 成功聲望 +7、清譽 +8，並結識當地一位坐堂郎中或道士`, prob: witProb, action: "evt_plague_aid" },
           { title: "【出資捐藥賑災】花 70 兩採辦草藥交予善堂救治災民", meta: "耗銀 70 · 100% 聲望 +7、清譽 +7、幸運 +2", prob: 100, costSilver: 70, action: "evt_plague_donate" },
-          { title: "【焚香閉門防疫】深居簡出以艾草燻宅，嚴防病氣入內", meta: "100% 免費 · 健康 +6、全家平安無恙", prob: 100, action: "evt_plague_seal" }
+          { title: "【焚香閉門防疫】深居簡出以艾草燻宅，嚴防病氣入內", meta: `100% 免費 · 健康 +6、${hasHousehold ? "全家平安無恙" : "自身平安無恙"}`, prob: 100, action: "evt_plague_seal" }
         ]
       },
       {
@@ -2074,18 +2074,19 @@ const NarrativeEngine = (() => {
       // 10 Balanced Chaotic-Era Politics Affecting Everyday Family Life Events (4 crisis + 3 tradeoff + 3 blessing)
       {
         id: "evt_pol_tax_surcharge", category: "chaos", tone: "crisis",
+        reqCond: () => hasHome || hasAsset || socialTier >= 1,
         title: "新藩開徵茶鹽過門稅 · 坊市米柴一日三漲",
         cg: CG_BANNERS.tax_street,
-        desc: `鄰藩易帥後軍費驟急，稅吏竟在${pref.name}各處街口架起木棚強收「過門柴米捐」與「灶戶頭稅」，一日之間柴炭米價暴漲三成，連祖宅廚房日常采買都捉襟見肘！`,
+        desc: `鄰藩易帥後軍費驟急，稅吏竟在${pref.name}各處街口架起木棚強收「過門柴米捐」與「灶戶頭稅」，一日之間柴炭米價暴漲三成，連${hasHome ? "祖宅廚房" : "日常柴米"}采買都捉襟見肘！`,
         choices: [
           { title: "【以糧易物繞開苛捐稅卡】憑商才串聯城郊莊戶暗中以貨易貨省下重稅", meta: `勝算 ${comProb}% · 免費 · 成功省賺銀 +130、糧草 +12 擔、商才 +2；遭稅吏盤查罰銀 -65`, prob: comProb, action: "evt_pol_tax_barter" },
           { title: "【聯名坊鄰上書衙門減苛捐】援引舊例替滿街商民陳情抗議苛稅", meta: `勝算 ${lawProb}% · 免費 · 成功減免苛捐！聲望 +7、清譽 +7、政績 +7；碰壁繳捐 -60 兩`, prob: lawProb, action: "evt_pol_tax_petition" },
-          { title: "【乖乖納稅 70 兩並縮衣節食】先繳清本宅灶戶捐保平安，暫忍時艱", meta: "耗銀 70 · 100% 平安無事 · 定力 +6、免遭稅差上門滋擾", prob: 100, costSilver: 70, action: "evt_pol_tax_pay" }
+          { title: `【乖乖納稅 70 兩並縮衣節食】先繳清${hasHome ? "本宅灶戶捐" : "街口灶戶攤捐"}保平安，暫忍時艱`, meta: "耗銀 70 · 100% 平安無事 · 定力 +6、免遭稅差上門滋擾", prob: 100, costSilver: 70, action: "evt_pol_tax_pay" }
         ]
       },
       {
         id: "evt_pol_corvee_levy", category: "chaos", tone: "crisis",
-        reqCond: () => (state.servants || 0) >= 1 || state.farms.length >= 1 || hasHome,
+        reqCond: () => (hasServants || state.farms.length >= 1 || (hasHome && hasHousehold)) && (effOff >= 1 || (p.examRank || 0) >= 1 || (p.martialExamRank || 0) >= 1 || socialTier >= 1),
         title: "藩鎮急徵築城夫役 · 街巷壯丁與僕役遭抓丁",
         cg: CG_BANNERS.edict_gate,
         desc: `北疆戰報十萬火急，節度使連夜張貼黃榜強徵全城壯丁修築外郭城牆與壕溝！軍卒沿街拍門點卯，連${state.clanName}外院僕役與附近佃農都被列上夫役花名冊！`,
@@ -2097,13 +2098,14 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_pol_gate_blockade", category: "chaos", tone: "crisis",
+        reqCond: () => hasHome && (effOff >= 1 || socialTier >= 1),
         title: "中樞政變封鎖城門 · 進城菜米柴炭驟斷",
         cg: CG_BANNERS.edict_gate,
         desc: `洛京又傳禁軍兵變，${pref.name}城守驚恐之下立即下令緊閉四門三日、架設拒馬嚴查出入！城外運菜送炭車隊全被堵在護城河外，城內米鋪頃刻搶購一空！`,
         choices: [
-          { title: "【憑官脈私印開門通商運糧】疏通城門校尉憑手令帶回新鮮菜米並平價分鄰", meta: `勝算 ${lawProb}% · 免費 · 成功進糧 +22 擔、聲望 +7、清譽 +8、政績 +6；被拒折體力 -8`, prob: lawProb, action: "evt_pol_gat_pass" },
+          { title: (effOff >= 1 || socialTier >= 2) ? "【憑官脈私印開門通商運糧】疏通城門校尉憑手令帶回新鮮菜米並平價分鄰" : "【聯名坊紳保結開門平價運糧】聯同街坊耆老具結說動校尉放行菜米並平價分鄰", meta: `勝算 ${lawProb}% · 免費 · 成功進糧 +22 擔、聲望 +7、清譽 +8、政績 +6；被拒折體力 -8`, prob: lawProb, action: "evt_pol_gat_pass" },
           { title: "【夜走水門暗渡緊俏物資】冒險藉夜色從水關小船運入柴炭油鹽賺取差價", meta: `勝算 ${witProb}% · 免費 · 成功賺銀 +145、糧草 +10 擔、計謀 +2；遭巡卒截查罰銀 -75`, prob: witProb, action: "evt_pol_gat_smuggle" },
-          { title: "【緊閉宅門清點地窖存糧度日】全府改吃粗粥靜待城門解禁", meta: "100% 免費 · 零銀耗 · 定力 +6，然耗存糧 -12 擔、心情 -6", prob: 100, action: "evt_pol_gat_ration" }
+          { title: hasHousehold ? "【緊閉宅門清點地窖存糧度日】全府改吃粗粥靜待城門解禁" : "【緊閉宅門清點地窖存糧度日】居家改吃粗粥靜待城門解禁", meta: "100% 免費 · 零銀耗 · 定力 +6，然耗存糧 -12 擔、心情 -6", prob: 100, action: "evt_pol_gat_ration" }
         ]
       },
       {
@@ -2131,60 +2133,62 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_pol_war_refugees", category: "chaos", tone: "tradeoff",
-        reqCond: () => hasRebelPref,
+        reqCond: () => hasRebelPref && (hasHome || (state.houses || 0) >= 1 || hasAsset || socialTier >= 1),
         title: "鄰州易幟衣冠南逃 · 坊間房租米價劇烈震盪",
         cg: CG_BANNERS.chaos,
         desc: `鄰州昨夜被北軍攻破，大批攜細軟南逃的士紳與手藝匠戶湧入${pref.name}！一時城中客棧民居一房難求，米價飆升卻也帶來不少急尋落腳處的能工巧匠。`,
         choices: [
           { title: "【騰出偏院民居平價賃予南逃士紳】既賺穩妥房租又順勢廣交落難名門", meta: "100% 免費 · 收租銀 +125、聲望 +6、結識一位落難名士（好感 +7）", prob: 100, action: "evt_pol_ref_rent" },
-          { title: "【出銀 65 兩趁機羅致南來巧匠書記】替自家商號莊園收編一流好手", meta: "耗銀 65 · 100% 商才 +3、文才 +2、聲望 +6、幸運 +1", prob: 100, costSilver: 65, action: "evt_pol_ref_hire" },
+          { title: `【出銀 65 兩趁機羅致南來巧匠書記】替${hasAsset ? "自家商號莊園" : "日後家業門庭"}收編一流好手`, meta: "耗銀 65 · 100% 商才 +3、文才 +2、聲望 +6、幸運 +1", prob: 100, costSilver: 65, action: "evt_pol_ref_hire" },
           { title: "【緊盯糧市趁高拋售少許餘糧】亂世順勢理財，落袋為安充實族庫", meta: "需存糧≥10（扣存糧至多 12 擔）· 100% 實收銀 +115 兩、商才 +2（清譽微降 -2）", prob: 100, action: "evt_pol_ref_watch" }
         ]
       },
       {
         id: "evt_pol_curfew_patrol", category: "chaos", tone: "tradeoff",
+        reqCond: () => hasHome && (hasHousehold || effOff >= 1 || socialTier >= 1),
         title: "新政宵禁嚴查夜行 · 夜市戲樓半數歇業",
         cg: CG_BANNERS.market,
         desc: `新任兵馬使下令每晚戌時敲鼓即行嚴格宵禁，長街夜市與松竹館戲樓皆被迫提前熄燈收攤，巡夜火把徹夜不絕，連夜間拜訪親友與酒樓聚會都處處受限！`,
         choices: [
-          { title: "【憑官身或世家名望申領「夜行腰牌」】正大光明取得巡防營特批通行權", meta: `勝算 ${lawProb}% · 免費 · 成功獲夜行特權！聲望 +6、權勢 +8、心情 +7；未批仍得定力 +4`, prob: lawProb, action: "evt_pol_crf_pass" },
-          { title: "【順勢早歸暖閣與家人秉燭夜話】少了長街應酬，反倒多了闔府溫馨相聚時光", meta: "100% 免費 · 後宅和睦 +7、健康 +8、體力 +9、正側室好感各 +8", prob: 100, action: "evt_pol_crf_home" },
+          { title: (effOff >= 1 || socialTier >= 2) ? "【憑官身或世家名望申領「夜行腰牌」】正大光明取得巡防營特批通行權" : "【聯同坊正商保申領「夜行腰牌」】憑清譽與坊鄰具保申請巡防營夜間通行權", meta: `勝算 ${lawProb}% · 免費 · 成功獲夜行特權！聲望 +6、權勢 +8、心情 +7；未批仍得定力 +4`, prob: lawProb, action: "evt_pol_crf_pass" },
+          { title: (spousePool.length > 0 || !!aliveKid) ? "【順勢早歸暖閣與家人秉燭夜話】少了長街應酬，反倒多了闔府溫馨相聚時光" : "【順勢早歸宅中秉燭夜讀養神】少了長街應酬，反倒多了清靜調養與治家時光", meta: spousePool.length > 0 ? "100% 免費 · 後宅和睦 +7、健康 +8、體力 +9、正側室好感各 +8" : "100% 免費 · 後宅和睦 +7、健康 +8、體力 +9", prob: 100, action: "evt_pol_crf_home" },
           { title: "【耗銀 60 兩打點巡夜什長開後門】花錢買個方便，暗夜商旅與私會暢通無阻", meta: "耗銀 60 · 100% 商才 +2、計謀 +2、春心 +7（清譽 -3）", prob: 100, costSilver: 60, action: "evt_pol_crf_bribe" }
         ]
       },
       {
         id: "evt_pol_tax_amnesty", category: "chaos", tone: "blessing",
-        reqCond: () => hasAsset || socialTier >= 1 || state.date.year >= 2,
+        reqCond: () => hasAsset || (hasHome && socialTier >= 1),
         title: "新帝登基大赦減租 · 坊市停徵半年商稅",
         cg: CG_BANNERS.edict_gate,
         desc: `城門皇榜前鼓樂齊鳴！新登基的中原天子為收攬天下民心，降下大赦恩詔：減免九州今年三成秋稅，並停徵坊市商鋪苛捐半年！長街商販奔走相告，百業驟然回春！`,
         choices: [
-          { title: "【趁免稅良機加開貨運擴充營利】順勢盤活家族商號大賺一筆免稅紅利", meta: "100% 免費 · 銀兩 +175、商才 +2、聲望 +6", prob: 100, action: "evt_pol_amn_expand" },
-          { title: "【減免自家佃戶租息與民同慶】將朝廷恩澤轉惠莊園農戶，美名傳遍一郡", meta: "100% 免費 · 聲望 +8、清譽 +7、後宅和睦 +7、政績 +7", prob: 100, action: "evt_pol_amn_feast" },
+          { title: state.shops.length > 0 ? "【趁免稅良機加開貨運擴充營利】順勢盤活家族商號大賺一筆免稅紅利" : "【趁免稅良機籌貨轉運賺取差價】把握半年商稅全免窗口靈活倒貨獲利", meta: "100% 免費 · 銀兩 +175、商才 +2、聲望 +6", prob: 100, action: "evt_pol_amn_expand" },
+          { title: state.farms.length > 0 ? "【減免自家佃戶租息與民同慶】將朝廷恩澤轉惠莊園農戶，美名傳遍一郡" : "【趁免稅置米分贈坊鄰與民同慶】以平價米糧結善緣，仁厚美名傳遍一郡", meta: "100% 免費 · 聲望 +8、清譽 +7、後宅和睦 +7、政績 +7", prob: 100, action: "evt_pol_amn_feast" },
           { title: "【趁物價回穩大舉囤備米糧藥材】未雨綢繆儲足亂世過冬口糧與傷藥", meta: "100% 免費 · 糧草 +32 擔、獲「金瘡玉露膏」×1、心情 +8", prob: 100, action: "evt_pol_amn_stock" }
         ]
       },
       {
         id: "evt_pol_truce_fair", category: "chaos", tone: "blessing",
-        reqCond: () => hasRebelPref,
+        reqCond: () => hasRebelPref && (hasHome || hasAsset || socialTier >= 1),
         title: "南北藩鎮暫議停戰 · 城門重開互市大集",
         cg: CG_BANNERS.tax_street,
         desc: `連年血戰的南北兩強藩終於遣使議和停兵一載！封鎖數月的官道與城門轟然重開，茶絲馬匹、胡商南賈雲集長街舉辦「太平互市大集」，久違的煙火氣息瞬間點亮全城！`,
         choices: [
-          { title: "【把自家商貨投入太平互市搶頭彩】搶占南北重新通商的第一波厚利", meta: "100% 免費 · 銀兩 +185、商才 +3、心情 +8", prob: 100, action: "evt_pol_trc_trade" },
+          { title: hasAsset ? "【把自家商貨投入太平互市搶頭彩】搶占南北重新通商的第一波厚利" : "【趁互市大集倒騰南北緊俏山貨】把握休戰重開商路的第一波差價厚利", meta: "100% 免費 · 銀兩 +185、商才 +3、心情 +8", prob: 100, action: "evt_pol_trc_trade" },
           { title: "【攜親友伴侶暢遊大集賞燈結緣】難得亂世偷閒，遍逛百戲茶攤廣結名士", meta: "100% 免費 · 結識未遇名士（好感 +7）、情意 +8、後宅和睦 +7、心情 +9", prob: 100, action: "evt_pol_trc_social" },
-          { title: "【趁工料平價全面修補塢堡農渠】趁休戰空窗夯實家宅根基與軍備", meta: "100% 免費 · 聲望 +7、私兵士氣 +7、健康 +7、定力 +8", prob: 100, action: "evt_pol_trc_repair" }
+          { title: (hasWall || (state.fief.troops || 0) >= 1) ? "【趁工料平價全面修補塢堡農渠】趁休戰空窗夯實家宅根基與軍備" : "【趁工料平價修葺家宅添置器具】趁休戰空窗夯實門庭根基與體魄", meta: "100% 免費 · 聲望 +7、私兵士氣 +7、健康 +7、定力 +8", prob: 100, action: "evt_pol_trc_repair" }
         ]
       },
       {
         id: "evt_pol_relief_kitchen", category: "chaos", tone: "blessing",
+        reqCond: () => hasHome && (hasServants || hasHousehold || socialTier >= 1 || effOff >= 1),
         title: "清官新任開倉賑糶 · 平價官米惠及全城",
         cg: CG_BANNERS.official_county,
         desc: `新調任${pref.name}的清廉郡守剛一上任便雷厲風行整治貪吏，更開官倉向全城百姓平價糶米並修整街巷治安，米價頃刻回落，連帶家家戶戶的生活頓時寬裕安穩了許多！`,
         choices: [
           { title: "【平價買足官倉新米充盈家庫】趁官米價廉省下大筆家庭米糧開支", meta: "100% 免費 · 糧草 +36 擔、省銀 +70、心情 +8", prob: 100, action: "evt_pol_rlf_buy" },
-          { title: "【遣僕助官府維護施粥治安結交清官】鼎力襄助新任清官贏得官場青眼", meta: "100% 免費 · 政績 +7、聲望 +7、清譽 +7、結識清流官員（好感 +7）", prob: 100, action: "evt_pol_rlf_assist" },
-          { title: "【賦詩立碑頌揚德政凝聚鄉誼】以清流筆墨廣傳仁政美名並安撫闔府", meta: "100% 免費 · 文才 +2、藝才 +2、聲望 +7、後宅和睦 +7", prob: 100, action: "evt_pol_rlf_praise" }
+          { title: hasServants ? "【遣僕助官府維護施粥治安結交清官】鼎力襄助新任清官贏得官場青眼" : "【親赴官倉協助維護施粥治安結交清官】鼎力襄助新任清官贏得官場青眼", meta: "100% 免費 · 政績 +7、聲望 +7、清譽 +7、結識清流官員（好感 +7）", prob: 100, action: "evt_pol_rlf_assist" },
+          { title: hasHousehold ? "【賦詩立碑頌揚德政凝聚鄉誼】以清流筆墨廣傳仁政美名並安撫闔府" : "【賦詩立碑頌揚德政凝聚鄉誼】以清流筆墨廣傳仁政美名、廣結鄉里", meta: "100% 免費 · 文才 +2、藝才 +2、聲望 +7、後宅和睦 +7", prob: 100, action: "evt_pol_rlf_praise" }
         ]
       }
     ];
@@ -2299,7 +2303,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【連破三燈奪魁】從容提筆解開壓軸孤本典故謎底", meta: `勝算 ${witProb}% · 免費 · 獲彩銀 +90 兩、隨機典籍 1 冊、文才 +2、聲望 +6`, prob: witProb, action: "evt_riddle_win" },
           { title: "【以畫代謎雅戲】揮墨在白燈籠上繪就墨竹引滿街喝彩", meta: "100% · 免費 · 藝才 +3、魅力 +2，並結識一位溫潤書生名士", prob: 100, action: "evt_riddle_art" },
-          { title: "【記謎歸家自習】將奇僻典故抄回祖宅研讀精進科舉學識", meta: "100% 免費 · 文才 +2、心情 +6", prob: 100, action: "evt_riddle_copy" }
+          { title: `【記謎歸家自習】將奇僻典故抄回${hasHome ? "祖宅" : "居處"}研讀精進科舉學識`, meta: "100% 免費 · 文才 +2、心情 +6", prob: 100, action: "evt_riddle_copy" }
         ]
       },
       {
@@ -2344,7 +2348,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【贈餅納作耳目】分他些許粗糧或誇讚厚勉，囑其日後常來報信", meta: "100% 免費 · 獲血仇或坊市線索 +1（若已雪恨則藏寶殘片 +1 或銀 +60）、清譽 +5", prob: 100, action: "evt_orphan_eyes" },
           { title: "【賞銀 20 兩啟蒙】賞些銅錢並教他認寫十個常用大字", meta: "耗銀 20 · 100% 聲望 +6、清譽 +8、幸運 +2、心情 +7", prob: 100, costSilver: 20, action: "evt_orphan_teach" },
-          { title: "【記其勤懇招用】若祖宅男僕尚有空缺則引進府中做小廝管飽", meta: "100% 免費 · 祖宅男僕 +1（若已滿則獲銀 +50、聲望 +6）", prob: 100, action: "evt_orphan_hire" }
+          { title: hasHome ? "【記其勤懇招用】若祖宅男僕尚有空缺則引進府中做小廝管飽" : "【記其勤懇招用】若名下男僕尚有空缺便收留作幫手管飽", meta: "100% 免費 · 名下男僕 +1（若已滿則獲銀 +50、聲望 +6）", prob: 100, action: "evt_orphan_hire" }
         ]
       }
     ];
@@ -2591,13 +2595,13 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_bandit_siege", category: "hol", tone: "crisis",
-        reqCond: () => hasWall || hasHome,
-        title: "流民圍城 · 潰兵夜撲祖宅塢堡",
+        reqCond: () => hasRebelPref && (hasWall || hasHome),
+        title: hasWall ? "流民圍城 · 潰兵夜撲祖宅塢堡" : "流民潰兵夜襲 · 強叩宅門索糧",
         cg: CG_BANNERS.war,
-        desc: `鄰縣戰敗潰兵裹挾數百流民湧入${pref.name}城外，竟趁著夜色舉火撲向${state.clanName}祖宅塢堡，高喊開門獻出糧銀，門樓火把映紅半邊天！`,
+        desc: `鄰縣戰敗潰兵裹挾數百流民湧入${pref.name}城外，竟趁著夜色舉火撲向${state.clanName}${hasWall ? "祖宅塢堡" : "祖宅大門"}，高喊開門獻出糧銀，門外火把映紅半邊天！`,
         choices: [
-          { title: "【登牆死守擊潰匪軍】親率護院與私兵憑高放箭殺退來敵", meta: `勝算 ${combatProb}% · 免費 · 成功繳獲贓銀 +125 兩、軍功 +7、聲望 +7；失敗負傷健康 -8、失銀 85 兩與糧 15 擔`, prob: combatProb, action: "evt_hol_siege_fight" },
-          { title: "【擲銀遣退免動干戈】城頭擲出 95 兩買路銀驅離流民潰兵", meta: "耗銀 95 · 100% 保住宅院與全員安康 · 定力 +5 · 心情 -6", prob: 100, costSilver: 95, action: "evt_hol_siege_ransom" },
+          { title: (hasWall || (state.guards || 0) >= 1 || (state.fief.troops || 0) >= 1) ? "【登牆死守擊潰匪軍】親率護院與私兵憑高放箭殺退來敵" : "【持械固守門戶拒敵】率坊鄰青壯死守院門殺退散亂潰兵", meta: `勝算 ${combatProb}% · 免費 · 成功繳獲贓銀 +125 兩、軍功 +7、聲望 +7；失敗負傷健康 -8、失銀 85 兩與糧 15 擔`, prob: combatProb, action: "evt_hol_siege_fight" },
+          { title: hasWall ? "【擲銀遣退免動干戈】城頭擲出 95 兩買路銀驅離流民潰兵" : "【付銀遣退免動干戈】備出 95 兩買路銀勸離流民潰兵", meta: "耗銀 95 · 100% 保住宅院與全員安康 · 定力 +5 · 心情 -6", prob: 100, costSilver: 95, action: "evt_hol_siege_ransom" },
           { title: "【退入暗窖保全性命】掩護族眾暫避密室，任由外院倉糧受損", meta: "100% 免費 · 零傷亡，然存糧折損 22 擔、聲望 -7、心情 -7", prob: 100, action: "evt_hol_siege_evac" }
         ]
       },
@@ -2606,11 +2610,11 @@ const NarrativeEngine = (() => {
         reqCond: () => hasHome || socialTier >= 1,
         title: "時疫肆虐 · 施藥濟世風波",
         cg: CG_BANNERS.apothecary_hall,
-        desc: `亂世大災之後必有大疫！${pref.name}城中忽起寒熱時疫，藥鋪湯劑一帖難求，街坊人心惶惶。若坐視疫氣蔓延，不僅百姓遭殃，府中下人亦恐受牽連！`,
+        desc: `亂世大災之後必有大疫！${pref.name}城中忽起寒熱時疫，藥鋪湯劑一帖難求，街坊人心惶惶。若坐視疫氣蔓延，不僅百姓遭殃，${hasServants ? "府中下人" : "自家居處"}亦恐受牽連！`,
         choices: [
           { title: "【辨證配藥設棚濟世】憑學識醫理煎煮辟瘟湯分發鄉鄰", meta: `勝算 ${medProb}%（杏林妙手 +15%）· 免費 · 成功聲望 +7、清譽 +7、文才 +2；失敗染疫健康 -8、心情 -7`, prob: medProb, action: "evt_hol_plague_herb" },
-          { title: "【重金購藥分發坊鄰】撥銀 90 兩採辦艾草靈藥救治染疫者", meta: "耗銀 90 · 100% 遏止疫病波及府邸 · 聲望 +6 · 清譽 +7 · 健康 +6", prob: 100, costSilver: 90, action: "evt_hol_plague_buy" },
-          { title: "【封門薰艾嚴防疫氣】緊閉府門十日謝絕往來保自家平安", meta: "100% 免費 · 健康無損，然心情 -8、聲望 -6、清譽 -5", prob: 100, action: "evt_hol_plague_seal" }
+          { title: "【重金購藥分發坊鄰】撥銀 90 兩採辦艾草靈藥救治染疫者", meta: `耗銀 90 · 100% 遏止疫病波及${hasHome ? "府邸" : "自家"} · 聲望 +6 · 清譽 +7 · 健康 +6`, prob: 100, costSilver: 90, action: "evt_hol_plague_buy" },
+          { title: hasHome ? "【封門薰艾嚴防疫氣】緊閉府門十日謝絕往來保自家平安" : "【閉戶薰艾嚴防疫氣】深居簡出十日謝絕往來保自身平安", meta: "100% 免費 · 健康無損，然心情 -8、聲望 -6、清譽 -5", prob: 100, action: "evt_hol_plague_seal" }
         ]
       },
       {
@@ -2681,7 +2685,7 @@ const NarrativeEngine = (() => {
         desc: `行經長街賭坊外，見一名氣度不凡的俊雅公子被數名打手團團圍住逼債，神情狼狽卻仍傲骨錚錚——原是遭莊家設局欠下賭債無法脫身，見你經過不禁投來求助目光。`,
         choices: [
           { title: "【仗義代償解困】出銀 75 兩替其贖回借據並以禮相待", meta: "耗銀 75 · 100% 結識高才名士（好感 +7）、聲望 +7、清譽 +7、其所屬世家關係 +8", prob: 100, costSilver: 75, action: "evt_hol_grescue_pay" },
-          { title: "【當場拆穿老千局】憑眼力與智計戳破賭坊灌鉛骰子震懾眾人", meta: `勝算 ${witProb}% · 免費 · 成功免費救人（好感 +7）＋罰賠銀 +70 兩＋聲望 +7＋計謀 +3；失敗略起衝突健康 -6，仍結緣 +12`, prob: witProb, action: "evt_hol_grescue_wit" },
+          { title: "【當場拆穿老千局】憑眼力與智計戳破賭坊灌鉛骰子震懾眾人", meta: `勝算 ${witProb}% · 免費 · 成功免費救人（好感 +7）＋罰賠銀 +70 兩＋聲望 +7＋計謀 +3；失敗略起衝突健康 -6，仍結緣 +7`, prob: witProb, action: "evt_hol_grescue_wit" },
           { title: "【贈言勸誡歸正途】出面說和寬限還期並勸其戒賭發奮", meta: "100% 免費 · 清譽 +8、聲望 +6、心情 +7、幸運 +2", prob: 100, action: "evt_hol_grescue_advice" }
         ]
       },
@@ -2770,12 +2774,12 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_people_revolt", category: "hol", tone: "blessing",
-        reqCond: () => state.prefectures.some(pr => !pr.pacified) && (socialTier >= 1 || state.date.year >= 2),
+        reqCond: () => hasRebelPref && (socialTier >= 1 || hasHome || (state.guards || 0) >= 1 || (state.fief.troops || 0) >= 1),
         title: "義民起義逐寇 · 郡城光復獻捷",
         cg: CG_BANNERS.war,
         desc: `鄰近州縣百姓久苦叛軍橫徵暴斂，昨夜竟萬眾齊心揭竿而起，裡應外合將盤踞城頭的流寇殺得大敗而逃！捷報傳遍街巷，各方義士與豪傑紛紛歡慶！`,
         choices: [
-          { title: "【領兵助剿清殘匪】率護院協助義民追擊潰寇擴大戰果", meta: "100% 免費 · 軍功 +7、聲望 +7、賞銀 +95 兩、私兵士氣 +7", prob: 100, action: "evt_hol_revolt_join" },
+          { title: ((state.guards || 0) >= 1 || (state.fief.troops || 0) >= 1) ? "【領兵助剿清殘匪】率護院協助義民追擊潰寇擴大戰果" : "【偕鄉勇助剿清殘匪】聯同熱血坊鄰協助義民追擊潰寇擴大戰果", meta: "100% 免費 · 軍功 +7、聲望 +7、賞銀 +95 兩、私兵士氣 +7", prob: 100, action: "evt_hol_revolt_join" },
           { title: "【設棚安民復市集】協助鄉民修葺街市並分發茶水安定人心", meta: "100% 免費 · 聲望 +7、清譽 +7、政績 +6、心情 +7", prob: 100, action: "evt_hol_revolt_comfort" },
           { title: "【結納義軍奇才俊彥】設席款待參與光復城池的豪俠與書生", meta: "100% 免費 · 結識未識豪傑名士（好感 +7）、聲望 +6、魅力 +2", prob: 100, action: "evt_hol_revolt_recruit" }
         ]
@@ -2866,14 +2870,14 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_hermit_plaque", category: "hol", tone: "blessing",
-        reqCond: () => hasHome || p.stats.lit >= 48,
+        reqCond: () => hasHome && (socialTier >= 1 || p.stats.lit >= 50),
         title: "隱世鴻儒贈匾 · 耕讀傳家奇緣",
         cg: CG_BANNERS.court,
         desc: `一位白髮仙姿的隱世大儒路過${state.clanName}門庭，見你眉目不凡、歷劫猶存世家風骨，撫鬚讚道：「此子氣度乃名門之後，理應耕讀傳家金榜題名，或從軍報國功蔭子孫！」`,
         choices: [
           { title: "【恭請留居指點舉業】延入書齋請教三日文章經義與策論秘訣", meta: "100% 免費 · 文才 +3、藝才 +2、聲望 +6、心情 +7", prob: 100, action: "evt_hol_hermit_study" },
           { title: "【虛心討教兵略陣圖】請大儒講授前朝平叛陣法與守堡之道", meta: "100% 免費 · 武藝 +3、軍功 +7、聲望 +6、私兵士氣 +8", prob: 100, action: "evt_hol_hermit_martial" },
-          { title: "【敬領耕讀傳家墨寶】將大儒親題匾額高懸宗祠庇蔭族中後輩", meta: "100% 免費 · 聲望 +7、清譽 +7，全體子嗣文才 +3、計謀 +3（無子則幸運 +2、情意 +8）", prob: 100, action: "evt_hol_hermit_blessing" }
+          { title: hasHall ? "【敬領耕讀傳家墨寶】將大儒親題匾額高懸宗祠庇蔭族中後輩" : "【敬領耕讀傳家墨寶】將大儒親題墨寶高懸正堂庇蔭門風", meta: "100% 免費 · 聲望 +7、清譽 +7，全體子嗣文才 +3、計謀 +3（無子則幸運 +2、情意 +8）", prob: 100, action: "evt_hol_hermit_blessing" }
         ]
       },
       {
@@ -4206,7 +4210,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chaos,
         desc: `城郊採藥老客神秘來報：連日暴雨沖開了崇山深處一處前朝煉丹師封存的石室洞府，據聞裡頭留有玉瓶丹藥與古本醫卷，然山道險峻且已有江湖游俠蠢蠢欲動！`,
         choices: [
-          { title: "【親率護院火把入洞探尋前朝遺丹秘卷】憑武勇搶佔先機，奪得稀世靈藥", meta: `勝算 ${marProb}% · 免費 · 成功獲「龜齡延壽丹」×1 或「九花玉露丸」×2、銀 +120 兩、聲望 +7；遇機關輕傷健康 -7`, prob: marProb, action: "evt_hol_ecr_explore" },
+          { title: (state.guards || 0) >= 1 ? "【親率護院火把入洞探尋前朝遺丹秘卷】憑武勇搶佔先機，奪得稀世靈藥" : "【親攜火把結伴入洞探尋前朝遺丹秘卷】憑武勇搶佔先機，奪得稀世靈藥", meta: `勝算 ${marProb}% · 免費 · 成功獲「龜齡延壽丹」×1 或「九花玉露丸」×2、銀 +120 兩、聲望 +7；遇機關輕傷健康 -7`, prob: marProb, action: "evt_hol_ecr_explore" },
           { title: "【出銀 75 兩雇請老採藥客與名醫穩妥清探】重金求穩分潤丹藥古籍，不冒身險", meta: "耗銀 75 · 100% 穩獲「九花玉露丸」×2、「紫蘇安胎飲」×1、文才 +2、健康 +8", prob: 100, costSilver: 75, action: "evt_hol_ecr_hire" },
           { title: "【將洞府圖譜轉交郡守衙門以防山匪爭奪生亂】放棄私利換取官府厚譽與清名", meta: "100% 免費 · 清譽 +7、政績 +7、聲望 +7、朝廷忌憚 -6", prob: 100, action: "evt_hol_ecr_ignore" }
         ]
@@ -4374,7 +4378,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.clan_summit,
         desc: `聞聽${state.clanName}家風嚴謹、子弟及冠成材且門庭禮樂鼎盛，鄰近數家望族特遣執事奉上金玉賀儀與詩箋，登門慶賀並探詢今後聯宗往來之意！`,
         choices: [
-          { title: "【耗銀 70 兩大開宗祠宴席回禮款待諸使】以名門氣度大展門風，博取九州盛讚", meta: "耗銀 70 · 100% 實收賀儀折銀 +195 兩（淨賺 +125）、隨機世家友好 +8、聲望 +8、後宅和睦 +8", prob: 100, costSilver: 70, action: "evt_hol_ce_banquet" },
+          { title: hasHall ? "【耗銀 70 兩大開宗祠宴席回禮款待諸使】以名門氣度大展門風，博取九州盛讚" : "【耗銀 70 兩於正堂設宴回禮款待諸使】以名門氣度大展門風，博取九州盛讚", meta: "耗銀 70 · 100% 實收賀儀折銀 +195 兩（淨賺 +125）、隨機世家友好 +8、聲望 +8、後宅和睦 +8", prob: 100, costSilver: 70, action: "evt_hol_ce_banquet" },
           { title: "【依禮收下名帖賀儀並以自家墨寶回贈】不卑不亢清雅得體，名利兼收", meta: "100% 免費 · 收賀銀 +135 兩、聲望 +7、文才 +2、清譽 +6", prob: 100, action: "evt_hol_ce_accept" },
           { title: "【將各族賀禮全數轉捐本郡義學與寒門書生】仁厚義舉傳遍士林，清望大振", meta: "100% 免費 · 清譽 +7、聲望 +8、政績 +7、朝廷忌憚 -8", prob: 100, action: "evt_hol_ce_charity" }
         ]
@@ -4705,7 +4709,7 @@ const NarrativeEngine = (() => {
         desc: `夜歸行經石板暗巷，數名蒙面死士忽自瓦簷撲落揮刀直取要害！危急關頭，「${topRom ? topRom.name : "心上人"}」竟本能拉住你欲以身相擋，刀光映照出兩人眼底的驚悸與牽掛！`,
         choices: [
           { title: "【反身護愛揮刃破敵】一把將對方護入身後迎擊死士，生死與共", meta: `勝算 ${combatProb}% · 免費 · 成功對方友誼 +7、愛戀 +7、默契 +7、情意 +8、聲望 +6；失敗護人負傷健康 -7（對方含淚照料友誼 +8、愛戀 +9）`, prob: combatProb, action: "evt_rom_ass_shield" },
-          { title: "【鳴鏑召護院官兵合圍】速發求援信號並擲銀 85 兩賞巡街武卒解圍", meta: "耗銀 85 · 100% 雙雙無恙脫險 · 對方友誼 +8、愛戀 +7、聲望 +6、和睦 +8", prob: 100, costSilver: 85, action: "evt_rom_ass_guard" },
+          { title: (state.guards || 0) >= 1 ? "【鳴鏑召護院官兵合圍】速發求援信號並擲銀 85 兩賞巡街武卒解圍" : "【高呼鳴警召巡城官兵合圍】速發求援信號並擲銀 85 兩賞巡街武卒解圍", meta: "耗銀 85 · 100% 雙雙無恙脫險 · 對方友誼 +8、愛戀 +7、聲望 +6、和睦 +8", prob: 100, costSilver: 85, action: "evt_rom_ass_guard" },
           { title: "【十指緊扣借夜霧突圍】無意戀戰，緊握對方掌心熟稔抄近巷脫身", meta: "100% 免費 · 驚險脫險無重傷，對方友誼 +6、愛戀 +5、心情 -6、聲望 -6", prob: 100, action: "evt_rom_ass_flee" }
         ]
       },
@@ -5290,19 +5294,19 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_cln_wedding_joy", category: "romance", tone: "blessing",
-        reqCond: () => (state.mansion.ancestral_hall || 0) >= 1,
+        reqCond: () => hasHall && hasHome && (hasHousehold || romPool.length >= 1 || socialTier >= 1),
         title: "亂世雙喜臨門 · 宗祠大婚族脈良緣合府同歡",
         cg: CG_BANNERS.wedding_banquet,
         desc: `兵荒馬亂之中最難得人間喜事！${state.clanName}一位勤勉忠厚的旁支族弟與郡中世交名門才俊喜結連理，兩府新人並肩於世家宗祠叩拜先祖，紅綢漫捲、絲竹喧天，沖淡了多月來五季戰禍的陰霾！`,
         choices: [
           { title: "【親為主婚人訓勉新人 · 並贈宗祠龍鳳玉佩賀禮】莊重主持合族婚禮，兩姓世交更添情誼", meta: "100% 免費 · 家族聲望 +7、後宅和睦 +7、清譽 +7、心情 +8、友族關係 +7", prob: 100, action: "evt_cln_wed_preside" },
-          { title: "【喜宴上與枕邊人／知己趁醉暗中牽手添春意】滿堂紅燭酒香裡眉目傳情，歸房心火難抑", meta: "100% 免費 · 情意 +8、春心 +7、心情 +9，心儀之人友誼 +8、愛戀 +9、情動 +7", prob: 100, action: "evt_cln_wed_drink" },
+          { title: desireTarget ? "【喜宴上與枕邊人／知己趁醉暗中牽手添春意】滿堂紅燭酒香裡眉目傳情，歸房心火難抑" : "【喜宴上滿斟喜酒廣敬賓朋添興致】滿堂紅燭酒香裡舉杯暢飲，喜氣滿懷", meta: desireTarget ? "100% 免費 · 情意 +8、春心 +7、心情 +9，心儀之人友誼 +8、愛戀 +9、情動 +7" : "100% 免費 · 情意 +8、春心 +7、心情 +9", prob: 100, action: "evt_cln_wed_drink" },
           { title: "【收下賓客賀儀並分賞全府僕役護院共慶良宵】合府上下喜氣洋洋，人手齊心", meta: "100% 免費 · 淨收禮銀 +115 兩、和睦 +7、聲望 +6、體力 +8", prob: 100, action: "evt_cln_wed_gift" }
         ]
       },
       {
         id: "evt_cln_spring_shelter", category: "romance", tone: "blessing",
-        reqCond: () => curSeason === "冬" && (romPool.length >= 1 || (state.mansion.main_hall || 0) >= 1),
+        reqCond: () => curSeason === "冬" && hasHome && (romPool.length >= 1 || hasHousehold || !!anyRetainer),
         title: "避亂白玉溫泉莊 · 闔府與知己雪夜沐泉解憂",
         cg: CG_BANNERS.spring,
         desc: `趁著兩藩暫歇議和的難得間隙，你攜闔府族人與親密知己暫赴城郊背山面水的隱秘溫泉別莊休整。白霧嫋嫋、紅梅覆雪，熱泉暖得直透骨髓，彷彿將五季亂世的刀光血影暫且鎖在了山門之外。`,
@@ -5367,26 +5371,26 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_pas_chastity_gossip", category: "romance", tone: "tradeoff",
-        reqCond: () => (socialTier >= 1 || spousePool.length >= 1) && hasPremaritalChastityBreach,
+        reqCond: () => (spousePool.length >= 1 || socialTier >= 2 || (hasHome && socialTier >= 1)) && hasPremaritalChastityBreach,
         title: "名節清議 · 世家茶會暗諷婚前處子風波",
         cg: CG_BANNERS.clan_summit,
-        desc: `九州門閥向來嚴苛看重婚嫁時受方是否冰清處子。今日清流茶會上，幾名與你家素有嫌隙的世家子弟竟在屏風後搖扇竊語，影射你府中風流多情、有失古禮處子門風，惹得滿座賓客目光頻頻投來！`,
+        desc: `九州門閥向來嚴苛看重婚嫁時受方是否冰清處子。今日清流茶會上，幾名與你家素有嫌隙的世家子弟竟在屏風後搖扇竊語，影射${hasHome ? "你府中" : "你家"}風流多情、有失古禮處子門風，惹得滿座賓客目光頻頻投來！`,
         choices: [
-          { title: "【凜然執禮反駁 · 當眾折服長舌門閥護住名節】引用經史禮義與自身實績反將一軍，震懾群小", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +7、清譽 +7、權勢 +6、伴侶友誼 +6、愛戀 +5；略受掣肘清譽 -6`, prob: witProb, action: "evt_pas_chg_defend" },
+          { title: "【凜然執禮反駁 · 當眾折服長舌門閥護住名節】引用經史禮義與自身實績反將一軍，震懾群小", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +7、清譽 +7、權勢 +6${desireTarget ? "、伴侶友誼 +6、愛戀 +5" : ""}；略受掣肘清譽 -6`, prob: witProb, action: "evt_pas_chg_defend" },
           { title: "【擲銀 70 兩託茶肆雅士改頌世家仁義佳話】花銀疏通清流文壇壓下流言，保住內宅安寧", meta: "耗銀 70 · 100% 平息風波 · 清譽 +8、聲望 +6、後宅和睦 +8", prob: 100, costSilver: 70, action: "evt_pas_chg_bribe" },
-          { title: "【淡笑自若 · 稱「真情豈容庸人置喙」坦蕩離席】不屑為流言低頭，灑脫氣度反令心儀之人傾慕", meta: "100% 免費 · 定力 +7、心情 +7、艷名 +6、伴侶／知己友誼 +6、愛戀 +6（清譽微降 -4）", prob: 100, action: "evt_pas_chg_proud" }
+          { title: "【淡笑自若 · 稱「真情豈容庸人置喙」坦蕩離席】不屑為流言低頭，灑脫氣度反令知音傾慕", meta: `100% 免費 · 定力 +7、心情 +7、艷名 +6${desireTarget ? "、伴侶／知己友誼 +6、愛戀 +6" : ""}（清譽微降 -4）`, prob: 100, action: "evt_pas_chg_proud" }
         ]
       },
       {
         id: "evt_pas_wedding_purity_praise", category: "romance", tone: "blessing",
-        reqCond: () => (socialTier >= 1 || spousePool.length >= 1) && hasWeddingPurityMerit,
+        reqCond: () => (spousePool.length >= 1 || (hasHome && romPool.length >= 1 && socialTier >= 1)) && hasWeddingPurityMerit,
         title: "完璧佳話 · 郡中大儒題匾讚頌冰清門風",
         cg: CG_BANNERS.study,
-        desc: `五季亂世禮崩樂壞之際，你府中嚴守婚前處子清名、進退合乎古禮的風骨傳遍郡城。白鹿書院一位德高望重的大儒特親書「冰清玉潔 · 百年禮範」卷軸遣弟子登門致敬，令九州高門對你家刮目相看！`,
+        desc: `五季亂世禮崩樂壞之際，${hasHome ? "你府中" : "你家"}嚴守婚前處子清名、進退合乎古禮的風骨傳遍郡城。白鹿書院一位德高望重的大儒特親書「冰清玉潔 · 百年禮範」卷軸遣弟子登門致敬，令九州高門對你家刮目相看！`,
         choices: [
-          { title: "【高懸正廳答謝 · 弘揚世家冰清禮範】將大儒墨寶懸於正房中堂，門庭清望一時無兩", meta: "100% 免費 · 家族聲望 +7、清譽 +7、政績 +6、心情 +7", prob: 100, action: "evt_pas_wpp_hang" },
+          { title: hasHome ? "【高懸正廳答謝 · 弘揚世家冰清禮範】將大儒墨寶懸於正房中堂，門庭清望一時無兩" : "【懸軸堂前答謝 · 弘揚門庭冰清禮範】將大儒墨寶懸於居室中堂，門庭清望一時無兩", meta: "100% 免費 · 家族聲望 +7、清譽 +7、政績 +6、心情 +7", prob: 100, action: "evt_pas_wpp_hang" },
           { title: "【設茶席 50 兩回謝大儒 · 廣結高門名流】邀書院清流共賞墨寶，順勢結識名士並獲媒官紅線契書", meta: "耗銀 50 · 100% 聲望 +6、清譽 +7、結識高門名士友誼 +7、愛戀 +8、免費獲媒官紅線七折！", prob: 100, costSilver: 50, action: "evt_pas_wpp_banquet" },
-          { title: "【謙謝珍藏書齋 · 與心上人細品清白相守深意】不事張揚，將這份讚譽化作彼此間最溫柔的約定", meta: "100% 免費 · 清譽 +8、文才 +2、後宅和睦 +7、心儀之人友誼 +7、愛戀 +7", prob: 100, action: "evt_pas_wpp_humble" }
+          { title: hasHome ? "【謙謝珍藏書齋 · 與心上人細品清白相守深意】不事張揚，將這份讚譽化作彼此間最溫柔的約定" : "【謙謝珍藏案匣 · 與心上人細品清白相守深意】不事張揚，將這份讚譽化作彼此間最溫柔的約定", meta: "100% 免費 · 清譽 +8、文才 +2、後宅和睦 +7、心儀之人友誼 +7、愛戀 +7", prob: 100, action: "evt_pas_wpp_humble" }
         ]
       },
       {
@@ -5407,8 +5411,10 @@ const NarrativeEngine = (() => {
 
     // Candidates for protagonist life-drama events (forced marriage, framed, abducted, promotion, sworn brotherhood, rescue)
     // Indefinite captive playthings strictly require eliminating their captor and are never trivially freed by a casual rescue event
+    // Unmet NPC candidates strictly respect social-stratum accessibility so commoners cannot bypass stratum locks via bridge/reunion events
+    const isStratumOk = n => !!(n && (n.met || !(typeof GameEngine !== "undefined" && GameEngine.canAccessNpcStratum) || GameEngine.canAccessNpcStratum(n, state).allowed));
     const crisisNpcEv = state.npcs.find(n => n.alive && !isBloodFeud(n) && ((n.abductedByNpcId && !n.captiveIndefinite) || (n.imprisonedMonths || 0) > 0)) || null;
-    const rescueCandPool = state.npcs.filter(n => n.alive && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isPriorGenElder && !n.marriedToChildId && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.met || n.followed || (n.age || 20) <= 42));
+    const rescueCandPool = state.npcs.filter(n => n.alive && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && isStratumOk(n) && (n.met || n.followed || (n.age || 20) <= 42));
     const rescueCandidateNpc = crisisNpcEv || (rescueCandPool.length ? pick(rescueCandPool) : null);
     const aggPoolAll = state.npcs.filter(n => n.alive && !n.isSpouse && !n.isSideConsort && !n.isSwornBrother && !n.isRetainer && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && (n.affinity || 0) < 35 && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.role === "攻" || n.role === "互攻"));
     const banditAggPool = aggPoolAll.filter(n => n.occId === "occ_bandit" || n.occId === "occ_thug" || n.clanId === "clan_bandit");
@@ -5450,15 +5456,15 @@ const NarrativeEngine = (() => {
     const swornFreeNpc = swornFreePool.length ? pick(swornFreePool) : null;
     const healerPool = state.npcs.filter(n => isFreeLive(n) && n.occId === "occ_healer" && !isBloodFeud(n));
     const townHealerNpc = healerPool.length ? pick(healerPool) : null;
-    const reunionPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && !isBioKin(p, n) && (n.age || 22) <= 45);
+    const reunionPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && !isBioKin(p, n) && isStratumOk(n) && (n.age || 22) <= 45);
     const reunionNpc = reunionPool.length ? pick(reunionPool) : null;
     const lanternCompNpc = rainShelterTarget || aidFriendNpc || swornFreeNpc || null;
     const lanternCompIsRom = !!(lanternCompNpc && rainShelterTarget && lanternCompNpc.id === rainShelterTarget.id);
-    const mentorMasterPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && ((n.stats?.lit || 0) >= 65 || (n.stats?.mar || 0) >= 65));
+    const mentorMasterPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !isBioKin(p, n) && (!contestChild || !isBioKin(contestChild, n)) && isStratumOk(n) && ((n.stats?.lit || 0) >= 65 || (n.stats?.mar || 0) >= 65));
     const mentorMasterNpc = mentorMasterPool.length ? pick(mentorMasterPool) : null;
-    const officialPeerPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isPriorGenElder && !n.marriedToChildId && (n.occId === "occ_official" || n.occId === "occ_noble"));
+    const officialPeerPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && isStratumOk(n) && (n.occId === "occ_official" || n.occId === "occ_noble"));
     const officialPeerNpc = officialPeerPool.length ? pick(officialPeerPool) : null;
-    const martialPeerPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && (n.occId === "occ_general" || (n.stats?.mar || 0) >= 62));
+    const martialPeerPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && (!contestChild || !isBioKin(contestChild, n)) && isStratumOk(n) && (n.occId === "occ_general" || (n.stats?.mar || 0) >= 62));
     const martialPeerNpc = martialPeerPool.length ? pick(martialPeerPool) : null;
 
     const lifeDramaEvents = [
@@ -5481,7 +5487,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_life_framed", category: "chaos", tone: "crisis",
-        reqCond: () => !!framerNpc && (socialTier >= 1 || (p.officialRank || 0) >= 1 || state.date.year >= 2),
+        reqCond: () => !!framerNpc && (socialTier >= 1 || effOff >= 1 || (hasHome && state.date.year >= 2)),
         targetNpcId: framerNpc ? framerNpc.id : null,
         title: "政敵構陷 · 偽造罪證下詔獄",
         cg: CG_BANNERS.court,
@@ -5852,7 +5858,7 @@ const NarrativeEngine = (() => {
         reqCond: () => !!activeRetiredElder || hasHall || (state.generation || 1) >= 2,
         title: "先祖遺澤 · 密匣舊卷揭百年人情",
         cg: CG_BANNERS.ancestral,
-        desc: `${activeRetiredElder ? `致仕元老「${activeRetiredElder.name}」於宗祠開啟一只塵封已久的烏木暗匣` : "整理宗祠舊檔時，你在香案暗格中尋出一軸塵封多年的先祖手記"}——裡頭詳載著早年先祖曾於危難之際傾囊搭救某家九州望族，並存有一紙親筆欠契與致謝信物，今朝該族已然興盛，此份舊諾正好可用！`,
+        desc: `${activeRetiredElder ? `致仕元老「${activeRetiredElder.name}」於${hasHall ? "宗祠" : "祖宅舊龕"}開啟一只塵封已久的烏木暗匣` : `整理${hasHall ? "宗祠" : "祖宅舊龕"}舊檔時，你在香案暗格中尋出一軸塵封多年的先祖手記`}——裡頭詳載著早年先祖曾於危難之際傾囊搭救某家九州望族，並存有一紙親筆欠契與致謝信物，今朝該族已然興盛，此份舊諾正好可用！`,
         choices: [
           { title: "【憑舊契與故交世家兌現昔日資助承諾】化陳年人情為現銀實益", meta: "100% 免費 · 收回謝儀白銀 +130 兩 · 商才 +2 · 聲望 +5", prob: 100, action: "evt_fm_es_claim" },
           { title: "【當眾焚毀陳年債契以示不挾恩圖報】大度義氣轟動九州門閥", meta: "100% 免費 · 清譽 +8 · 聲望 +8 · 友族世家關係 +8", prob: 100, action: "evt_fm_es_honor" },
@@ -6037,7 +6043,7 @@ const NarrativeEngine = (() => {
         targetNpcId: spouseEventTarget ? spouseEventTarget.id : null,
         title: "暖泉夜話 · 枕邊人備妥花瓣湯池候君歸",
         cg: CG_BANNERS.spring,
-        desc: `細雨敲窗，你忙完一日族務歸府，只見${spouseEventTarget && spouseEventTarget.isSpouse ? "正室" : "側君"}「${spouseEventTarget ? spouseEventTarget.name : "伴侶"}」早已在暖閣湯池備下溫熱藥泉與新摘梅瓣，燭光映得水霧氤氳，他笑著上前替你解下微濕外袍，輕聲喚你共浴解乏。`,
+        desc: `細雨敲窗，你忙完一日族務歸府，只見${spouseEventTarget && spouseEventTarget.isSpouse ? "正室" : "側君"}「${spouseEventTarget ? spouseEventTarget.name : "伴侶"}」早已在${(state.mansion.warm_spring || 0) >= 1 ? "暖閣湯池備下溫熱藥泉" : "暖室備妥熱氣騰騰的藥浴木桶"}與新摘梅瓣，燭光映得水霧氤氳，他笑著上前替你解下微濕外袍，輕聲喚你共浴解乏。`,
         choices: [
           { title: `【攜手步入溫湯讓「${spouseEventTarget ? spouseEventTarget.name : "伴侶"}」細細按摩肩頸】溫馨解乏情意更濃`, meta: "100% 免費 · 健康 +6 · 體力 +7 · 心情 +8 · 和睦 +7 · 伴侶友誼 +7、愛戀 +7、默契 +7", prob: 100, action: "evt_fm_rb_soak" },
           { title: "【反手將人攬入懷中 · 於水霧氤氳間共赴三千字纏綿春宵】湯泉交融盡釋深情", meta: "100% 免費 · 觸發完整三千字湯泉溫存劇情 · 伴侶友誼 +7、愛戀 +9、默契 +8", prob: 100, action: "evt_fm_rb_passion" },
@@ -6062,11 +6068,11 @@ const NarrativeEngine = (() => {
         reqCond: () => !!activeRetiredElder || (state.mansion.ancestral_hall || 0) >= 1,
         title: "祖傳秘方 · 家族舊匣重現前代養生古卷",
         cg: CG_BANNERS.apothecary_hall,
-        desc: `${activeRetiredElder ? `致仕元老「${activeRetiredElder.name}」` : "宗祠老僕"}整理先代書箱時，從紫檀夾層尋出一卷保存完好的前朝養生調氣古方與先人親筆醫案，字跡端秀、配伍溫潤，正是歷代世家用以固本培元之珍藏！`,
+        desc: `${activeRetiredElder ? `致仕元老「${activeRetiredElder.name}」` : (hasServants ? "宗祠老僕" : "你親手")}整理先代書箱時，從紫檀夾層尋出一卷保存完好的前朝養生調氣古方與先人親筆醫案，字跡端秀、配伍溫潤，正是歷代世家用以固本培元之珍藏！`,
         choices: [
           { title: "【撥銀 55 兩按古方採藥熬製養生膏分贈闔府】全族康健其樂融融", meta: "耗銀 55 · 100% 健康 +7 · 和睦 +7 · 心情 +7 · 全體在府伴侶與子嗣親情好感 +5 · 聲望 +5", prob: 100, costSilver: 55, action: "evt_fm_ec_brew" },
           { title: "【將簡化平安茶方免費抄贈城中濟世藥堂施惠百姓】仁心傳世清名大振", meta: "100% 免費 · 清譽 +8 · 聲望 +7 · 心情 +6 · 文才 +1", prob: 100, action: "evt_fm_ec_charity" },
-          { title: "【精校古卷裝裱入家族書閣供子弟研習家學】文脈相傳惠及後世", meta: "100% 免費 · 定力 +6 · 文才 +2 · 全體在府子嗣文才 +1 · 和睦 +5", prob: 100, action: "evt_fm_ec_vault" }
+          { title: (state.mansion.library || 0) >= 1 ? "【精校古卷裝裱入家族書閣供子弟研習家學】文脈相傳惠及後世" : "【精校古卷裝裱珍藏案頭供子弟研習家學】文脈相傳惠及後世", meta: "100% 免費 · 定力 +6 · 文才 +2 · 全體在府子嗣文才 +1 · 和睦 +5", prob: 100, action: "evt_fm_ec_vault" }
         ]
       },
       {
@@ -6446,7 +6452,7 @@ const NarrativeEngine = (() => {
         id: "evt_rom_s1_aloof", category: "romance", tone: "blessing",
         title: `情竇初動 · ${nm}（${archDef.name}）雨亭傾傘微融`,
         cg: CG_BANNERS.garden_banquet,
-        desc: `突來急雨鎖住長廊，你正望著階前水花發愁，身側忽然傳來清冽松雪氣息。平素「${pers}」、最不喜與人近身的${nm}竟無聲撐開油紙傘立在你身旁。一路送你回坊，他始終默不作聲，唯獨傘骨卻一點點全傾向你這邊，自己半邊玄袖被雨水浸透滴水也渾然不覺。臨至宅門，他垂眸替你擋開簷下滴雨，只清冷留下一句：「你身子骨畏寒，淋病了麻煩。」`,
+        desc: `突來急雨鎖住長廊，你正望著階前水花發愁，身側忽然傳來清冽松雪氣息。平素「${pers}」、最不喜與人近身的${nm}竟無聲撐開油紙傘立在你身旁。一路送你回坊，他始終默不作聲，唯獨傘骨卻一點點全傾向你這邊，自己半邊玄袖被雨水浸透滴水也渾然不覺。臨至${romHasHome ? "宅門" : "居處院門"}，他垂眸替你擋開簷下滴雨，只清冷留下一句：「你身子骨畏寒，淋病了麻煩。」`,
         choices: [
           { title: "【輕拉住他微濕的袖角邀入廊下飲碗薑湯】趁冰霜微融拉近距離", meta: "100% · 愛戀 +7 · 友誼 +6 · 默契 +6 · 心情 +8", prob: 100, action: "evt_rom_s1_a_a" },
           { title: "【取出懷中素帕細細替他拭去肩頭雨珠】無聲溫柔令他呼吸微滯", meta: "100% · 愛戀 +7 · 情動 +8 · 情意 +8", prob: 100, action: "evt_rom_s1_a_b" },
@@ -6476,7 +6482,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【反手與他十指緊扣靠入他肩頭片刻】卸下家主重擔回應這份深情", meta: "100% · 愛戀 +7 · 友誼 +6 · 默契 +7 · 體力 +7 · 心情 +7", prob: 100, action: "evt_rom_s2_g_a" },
           { title: "【輕撫他眼下倦容柔聲許諾日後並肩】兩心相印情意倍增", meta: "100% · 愛戀 +7 · 友誼 +8 · 和睦 +6 · 情意 +7", prob: 100, action: "evt_rom_s2_g_b" },
-          { title: "【飲盡參茶笑問他何時肯光明正大留在府中】直球試探令他耳根通紅", meta: "100% · 愛戀 +7 · 情動 +7 · 魅力 +1 · 心情 +8", prob: 100, action: "evt_rom_s2_g_c" }
+          { title: romHasHome ? "【飲盡參茶笑問他何時肯光明正大留在府中】直球試探令他耳根通紅" : "【飲盡參茶笑問他何時肯光明正大長伴左右】直球試探令他耳根通紅", meta: "100% · 愛戀 +7 · 情動 +7 · 魅力 +1 · 心情 +8", prob: 100, action: "evt_rom_s2_g_c" }
         ]
       },
       s2_bold: {
@@ -6566,9 +6572,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral,
         desc: `${romHasHall ? "宗祠" : "祖宅舊院"}外梅雪初晴，素來「${pers}」的${nm}手捧一隻雕花紫檀木匣走來。匣內是他耗費數月親筆小楷謄寫的《並蒂家乘》，末頁還用紅線細細繫著一縷剪下的黑髮。他在長明燈前握緊你的雙手，眼底溫柔得彷彿盛滿整個天下：「亂世如萍，多少門閥轉眼成煙。唯獨與你相守的每一日，叫我覺得此生無憾。願以青絲結髮為證，無論往後是繁華錦繡還是風雪泥濘，我都陪你走到白頭。」`,
         choices: [
-          { title: "【剪下一縷青絲與他並結同心收入錦囊】結髮為盟永不相負", meta: "100% · 愛戀封頂 +10 · 友誼 +7 · 默契 +7 · 和睦 +7 · 聲望 +6 · 情意 +8", prob: 100, action: "evt_rom_s4_g_a" },
+          { title: "【剪下一縷青絲與他並結同心收入錦囊】結髮為盟永不相負", meta: "100% · 愛戀 +7 · 友誼 +7 · 默契 +7 · 和睦 +7 · 聲望 +6 · 情意 +8", prob: 100, action: "evt_rom_s4_g_a" },
           { title: "【含淚相擁歸房共度結髮圓滿良宵】以整夜溫存銘刻白首之約", meta: "100% · 觸發完整結髮纏綿劇情 · 愛戀 +7 · 默契 +7 · 和睦 +7 · 心情 +8", prob: 100, action: "evt_rom_s4_g_b" },
-          { title: "【將《並蒂家乘》鄭重供入書齋案頭、共飲合巹溫酒】細水長流歲歲相依", meta: "100% · 愛戀 +7 · 友誼 +7 · 清譽 +8 · 文才 +2 · 聲望 +6", prob: 100, action: "evt_rom_s4_g_c" }
+          { title: romHasHome ? "【將《並蒂家乘》鄭重供入書齋案頭、共飲合巹溫酒】細水長流歲歲相依" : "【將《並蒂家乘》鄭重珍藏案頭、共飲合巹溫酒】細水長流歲歲相依", meta: "100% · 愛戀 +7 · 友誼 +7 · 清譽 +8 · 文才 +2 · 聲望 +6", prob: 100, action: "evt_rom_s4_g_c" }
         ]
       },
       s4_bold: {
@@ -6577,7 +6583,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chaos,
         desc: `歸宅途經青石暗巷，屋瓦上忽有敵對餘孽放冷箭暗算！千鈞一髮之際，「${pers}」的${nm}竟連半瞬猶豫也無，猛地飛身將你死死護入懷底，自己以肩頭玄甲硬生生扛下那支流矢！箭矢僅劃破護肩皮肉，${romHasGuards ? "侍衛轉眼擒下刺客" : "巡城差役聞聲趕來擒下刺客"}。他卻顧不得包紮滲血的臂膀，急切地捧著你的臉上下端詳，見你毫髮無損方才咧嘴一笑，滿目深情如火：「別哭，老子的命早就拴在你身上了，替你擋箭是我的福氣！」`,
         choices: [
-          { title: "【紅著眼眶親手替他敷藥包紮、緊緊抱住不放】生死與共深情入骨", meta: "100% · 愛戀封頂 +10 · 友誼 +7 · 默契 +7 · 和睦 +7 · 聲望 +6 · 情意 +8", prob: 100, action: "evt_rom_s4_b_a" },
+          { title: "【紅著眼眶親手替他敷藥包紮、緊緊抱住不放】生死與共深情入骨", meta: "100% · 愛戀 +7 · 友誼 +7 · 默契 +7 · 和睦 +7 · 聲望 +6 · 情意 +8", prob: 100, action: "evt_rom_s4_b_a" },
           { title: "【歸府後在暖閣輕憐慢吻以身慰藉這份捨命之愛】溫柔纏綿共證生死盟", meta: "100% · 觸發完整深情纏綿劇情 · 愛戀 +7 · 默契 +7 · 春心 +7 · 心情 +8", prob: 100, action: "evt_rom_s4_b_b" },
           { title: romHasGuards ? "【拔劍冷聲命親衛徹查幕後、立誓絕不讓愛人再涉險】並肩鐵血守護彼此" : "【拔劍冷聲誓言徹查幕後、絕不讓愛人再涉險】並肩鐵血守護彼此", meta: "100% · 愛戀 +7 · 友誼 +7 · 武藝 +2 · 軍功 +6 · 聲望 +6", prob: 100, action: "evt_rom_s4_b_c" }
         ]
@@ -6588,7 +6594,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `大雪漫庭，紅梅映階。一向超凡脫塵、「${pers}」的${nm}立於雪簷之下，親手將多年來視若性命的隱世玉簡與遠遊行囊緩緩封入紫檀匣中交予你保管。他步近身前，不再掩飾眼底熾烈而澄澈的愛意，低頭虔誠地輕吻過你左眼金瞳與右眼藍瞳，嗓音清冷卻重逾千鈞：「昔年我以為紅塵皆苦、唯獨清修可長久。如今方悟，只要人間有你在處，便是我的極樂與歸途。此生不離，不棄。」`,
         choices: [
-          { title: "【緊握檀匣與他雪中相擁許下三生之約】從此仙骨歸塵只為一人", meta: "100% · 愛戀封頂 +10 · 友誼 +7 · 默契 +7 · 清譽 +8 · 聲望 +6 · 情意 +8", prob: 100, action: "evt_rom_s4_a_a" },
+          { title: "【緊握檀匣與他雪中相擁許下三生之約】從此仙骨歸塵只為一人", meta: "100% · 愛戀 +7 · 友誼 +7 · 默契 +7 · 清譽 +8 · 聲望 +6 · 情意 +8", prob: 100, action: "evt_rom_s4_a_a" },
           { title: "【牽他入紅燭暖閣於飛雪夜徹底交融】以滾燙體溫銘記歸塵誓言", meta: "100% · 觸發完整雪夜纏綿劇情 · 愛戀 +7 · 默契 +7 · 春心 +7 · 和睦 +7", prob: 100, action: "evt_rom_s4_a_b" },
           { title: "【為他掃去眉間落雪笑道「往後歲月我陪你慢慢看盡」】清雅相知萬年不渝", meta: "100% · 愛戀 +7 · 友誼 +7 · 藝才 +2 · 定力 +8 · 心情 +8", prob: 100, action: "evt_rom_s4_a_c" }
         ]
@@ -6599,7 +6605,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `深宵燭火明滅，素來步步為營、對天下人皆留三分戒心的「${pers}」${nm}，今夜卻將自己暗中經營十數載的商號印信、私庫密鑰與所有足以掣肘自己的軟肋密冊，一併放入你掌心。他罕見地收斂了所有狡黠鋒芒，單膝微屈於錦榻前仰首望著你，唇角彎起一抹既無奈又痴迷的笑：「世人都怕我笑裡藏刀，唯有你——拿著我的命門，我反倒比任何時候都安心。${p.name}，這輩子我便徹底交給你管束了。」`,
         choices: [
-          { title: "【扶他起身將印信與他的手一同握緊】雙強並肩共掌亂世棋局", meta: "100% · 愛戀封頂 +10 · 友誼 +7 · 默契 +7 · 計謀 +2 · 權勢 +6 · 聲望 +6", prob: 100, action: "evt_rom_s4_s_a" },
+          { title: "【扶他起身將印信與他的手一同握緊】雙強並肩共掌亂世棋局", meta: "100% · 愛戀 +7 · 友誼 +7 · 默契 +7 · 計謀 +2 · 權勢 +6 · 聲望 +6", prob: 100, action: "evt_rom_s4_s_a" },
           { title: "【笑著勾起他下頷吻落紅帳 · 讓這位狐狸徹底臣服】甜虐交織情潮難收", meta: "100% · 觸發完整深宵纏綿劇情 · 愛戀 +7 · 默契 +7 · 春心 +7 · 情意 +8", prob: 100, action: "evt_rom_s4_s_b" },
           { title: "【收下私印笑言「若敢負心便連本帶利討回來」】愛恨濃烈卻信任無間", meta: "100% · 愛戀 +7 · 友誼 +7 · 商才 +2 · 和睦 +7 · 心情 +8", prob: 100, action: "evt_rom_s4_s_c" }
         ]
@@ -6810,7 +6816,7 @@ const NarrativeEngine = (() => {
         id: "evt_frd_f4_aloof", category: "clan", tone: "blessing",
         title: `生死託付 · ${nm}（${archDef.name}）千金一諾託付古譜`,
         cg: CG_BANNERS.sworn_oath,
-        desc: `秋雪微降，庭前疏竹映月。一向不染凡塵、「${pers}」的${nm}今夜親捧一隻塵封的沉香木匣步入中堂，匣中乃他師門與家傳數代的珍稀秘典、人脈玉簡與一方隱世暗印。他神情清冽卻破天荒地朝你深深一禮，字字清越如玉石相擊：「半生獨行，從不信世間有所謂莫逆。遇見你之後方知，高山流水原來真非虛言。此匣交予你妥存，自此往後，不論隱逸出世或身陷危局，你皆是我此生唯一可託生死之人。」`,
+        desc: `秋雪微降，庭前疏竹映月。一向不染凡塵、「${pers}」的${nm}今夜親捧一隻塵封的沉香木匣${fHasHome ? "步入中堂" : "來到居處"}，匣中乃他師門與家傳數代的珍稀秘典、人脈玉簡與一方隱世暗印。他神情清冽卻破天荒地朝你深深一禮，字字清越如玉石相擊：「半生獨行，從不信世間有所謂莫逆。遇見你之後方知，高山流水原來真非虛言。此匣交予你妥存，自此往後，不論隱逸出世或身陷危局，你皆是我此生唯一可託生死之人。」`,
         choices: [
           { title: "【雙手鄭重接過木匣、許諾誓死護其傳承永不負託】高士託孤般之至高信任", meta: "100% · 友誼封頂 +9 · 默契 +7 · 藝才 +2 · 清譽 +7 · 聲望 +7 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_a_a" },
           { title: "【將秘典要義與其切磋印證、共同點亮亂世文脈薪火】雙絕相得益彰傳世千秋", meta: "100% · 友誼 +7 · 默契 +7 · 文才 +2 · 定力 +7 · 心情 +8 · 聲望 +7 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_a_b" },
