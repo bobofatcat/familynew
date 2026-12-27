@@ -3217,7 +3217,7 @@ const GameEngine = (() => {
       || (charObj.traits && charObj.traits.includes(name));
   }
 
-  // Build world male NPCs strictly from ALLOWED_CHARACTER_NAMES across all 318 portraits & 16 occupations
+  // Build world male NPCs strictly from ALLOWED_CHARACTER_NAMES across all 323 portraits & 16 occupations
   function buildInitialWorldNpcs() {
     const used = new Set();
     const npcs = [];
@@ -3232,7 +3232,7 @@ const GameEngine = (() => {
     const flawKeys = Object.keys(INNATE_FLAWS);
     const allOccIds = Object.keys(OCCUPATION_CATALOG);
 
-    // 1. Add all curated signature NPCs mapped 1-to-1 to npc_01..npc_318
+    // 1. Add all curated signature NPCs mapped 1-to-1 to npc_01..npc_323
     FEATURED_NPC_PROFILES.forEach((fp, idx) => {
       used.add(fp.name);
       const occId = fp.occId || "occ_noble";
@@ -3313,14 +3313,14 @@ const GameEngine = (() => {
       });
     });
 
-    // 2. Add 22 additional world male NPCs covering all 16 occupations & all 318 portraits (340 total initial NPCs)
+    // 2. Add 17 additional world male NPCs covering all 16 occupations & all 323 portraits (340 total initial NPCs)
     const remaining = ALLOWED_CHARACTER_NAMES.filter(n => !used.has(n));
     // Shuffle remaining pool so newly added whitelist names appear naturally across initial world NPCs & children
     for (let k = remaining.length - 1; k > 0; k--) {
       const j = Math.floor(Math.random() * (k + 1));
       [remaining[k], remaining[j]] = [remaining[j], remaining[k]];
     }
-    const spawnCount = Math.min(22, remaining.length - 120);
+    const spawnCount = Math.min(17, remaining.length - 120);
     const nobleClanIds = RIVAL_CLANS.filter(c => !["clan_bandit", "clan_blackmarket", "clan_market"].includes(c.id)).map(c => c.id);
     const nonNobleOccs = allOccIds.filter(o => !["occ_noble", "occ_official", "occ_general"].includes(o));
 
