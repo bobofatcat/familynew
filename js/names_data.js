@@ -1,4 +1,4 @@
-// Complete character name whitelist (700 names) and curated 363-portrait signature profiles.
+// Complete character name whitelist (700 names) and curated 364-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -75,7 +75,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "奇里亞姆", "北村開"
 ];
 
-// 363 Signature NPC profiles mapped 1-to-1 to npc_01..npc_363 across all 13 hairstyles,
+// 364 Signature NPC profiles mapped 1-to-1 to npc_01..npc_364 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -468,5 +468,7 @@ const FEATURED_NPC_PROFILES = [
   // 3 Newly Painted Kingdom Hearts Long-Haired Pure-Human Ancient-Style Profiles (npc_361..npc_363)
   { name: "洛克薩斯", role: "受", personality: "外冷內熱", occId: "occ_general", clanId: "clan_danyang", rank: 6, prefId: "pref_danyang", portraitKey: "npc_361", age: 18, stats: { lit: 82, mar: 95, com: 72, art: 84, sch: 86, cha: 97, luc: 82 }, traits: ["武聖轉世", "奇骨貫頂"], bio: "耀金張揚長髮以玄灰絲帶半束、蔚藍明眸帶著一抹黃昏悵然與執著的雙刃少年俠客，著素白玄黑銀紋絳領錦袍配古銀結扣，沉默堅韌且最珍視摯友相伴之日。" },
   { name: "索拉", role: "互攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_nanhai", rank: 6, prefId: "pref_nanhai", portraitKey: "npc_362", age: 18, stats: { lit: 76, mar: 96, com: 78, art: 84, sch: 82, cha: 97, luc: 96 }, traits: ["武聖轉世", "吉星高照"], bio: "栗褐蓬鬆長髮以緋金長帶高束馬尾、晴海湛藍雙眸燦若朝陽的海島少年游俠，頸懸古銀王冠墜著朱紅玄黑描金雲袍，赤誠樂觀，憑一顆無畏真心牽繫九州羈絆。" },
-  { name: "里克", role: "攻", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_nanhai", rank: 8, prefId: "pref_nanhai", portraitKey: "npc_363", age: 20, stats: { lit: 90, mar: 97, com: 80, art: 86, sch: 93, cha: 98, luc: 88 }, traits: ["武聖轉世", "貴人之相"], bio: "銀白柔長髮束銀金冠簪披垂雙肩、碧海青眸冷靜溫沉的黎明之路少年劍士，著暮藍玄黑素領金銀幾何紋華袍，步過幽暗而臻至澄明，永遠沉著守護摯友前路。" }
+  { name: "里克", role: "攻", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_nanhai", rank: 8, prefId: "pref_nanhai", portraitKey: "npc_363", age: 20, stats: { lit: 90, mar: 97, com: 80, art: 86, sch: 93, cha: 98, luc: 88 }, traits: ["武聖轉世", "貴人之相"], bio: "銀白柔長髮束銀金冠簪披垂雙肩、碧海青眸冷靜溫沉的黎明之路少年劍士，著暮藍玄黑素領金銀幾何紋華袍，步過幽暗而臻至澄明，永遠沉著守護摯友前路。" },
+  // 1 Newly Painted Persona 3 Long-Haired Pure-Human Ancient-Style Profile (npc_364)
+  { name: "結城理", role: "受", personality: "清冷克制", occId: "occ_diviner", clanId: "clan_kuaiji", rank: 7, prefId: "pref_kuaiji", portraitKey: "npc_364", age: 18, stats: { lit: 94, mar: 92, com: 76, art: 92, sch: 94, cha: 98, luc: 88 }, traits: ["奇骨貫頂", "玉樹臨風"], bio: "深紺長髮以靛帶半束且斜瀏海輕遮右目、冷藍清眸靜謐淡然的月光館孤冷奇才少年，著玄黑素白銀月雲紋長袍繫微朱絲結，寡言通靈卻願以孤身守望天下安寧。" }
 ];
