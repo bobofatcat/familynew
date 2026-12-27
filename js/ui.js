@@ -52,6 +52,8 @@ const GameUI = (() => {
     monthlyRoomRole: "auto",
     brothelRole: "auto",
     brothelContra: false,
+    childSocialChildId: null,
+    childSocialNpcChildId: null,
     modalQueue: [],
     intimacyConfig: {
       npcId: null,
@@ -726,10 +728,11 @@ const GameUI = (() => {
           <span class="pill pill-crimson">餘 ${Math.max(1, p.violationTraumaMonths || 1)} 月</span>
         </div>
         <div style="font-size:12.5px; line-height:1.55; margin-bottom:7px;">
-          ${p.violationInjury ? "遭擄受辱所留創傷未平，每月損健康與心情且暫無法歡好；服「金瘡玉露膏」或延請「坐堂郎中」即可立癒身傷。" : "外傷雖癒，昔日屈辱心魔仍需靜養或手刃仇敵方能徹底消散。"}
+          ${p.violationInjury ? "遭擄受辱所留創傷未平，每月損健康與心情且暫無法歡好；直接點按下方「延請坐堂郎中出診」或服「金瘡玉露膏」即可立癒身傷（亦可至九州人物找坐堂郎中就診）。" : "外傷雖癒，昔日屈辱心魔仍需靜養、再請坐堂郎中安神或手刃仇敵方能徹底消散。"}
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          ${(st.inventory.items.med_heal || 0) > 0 ? `<button class="btn btn-sm btn-jade" onclick="GameEngine.useItem('med_heal')">服金瘡玉露膏療傷 (${st.inventory.items.med_heal})</button>` : `<button class="btn btn-sm btn-gold" onclick="GameUI.openModal('items', 1)">前往坊市購藥療傷</button>`}
+          <button class="btn btn-sm btn-jade" ${st.resources.silver < 55 || st.player.stamina < 2 ? "disabled" : ""} onclick="GameEngine.summonDoctorForTarget('player', null, false)">延請坐堂郎中出診 (55兩 · 2體力)</button>
+          ${(st.inventory.items.med_heal || 0) > 0 ? `<button class="btn btn-sm btn-gold" onclick="GameEngine.summonDoctorForTarget('player', null, true)">服金瘡玉露膏 (${st.inventory.items.med_heal})</button>` : `<button class="btn btn-sm" onclick="GameUI.openModal('items', 1)">坊市購藥</button>`}
           ${violatorNpc ? `<button class="btn btn-sm btn-crimson" onclick="GameUI.openNpcDetail('${violatorNpc.id}')">檢視仇敵「${esc(violatorNpc.name)}」雪恥</button>` : ""}
         </div>
       </div>
@@ -917,24 +920,47 @@ const GameUI = (() => {
         })() : ""}
 
         <div class="action-group-label">生計與起居</div>
-        ${isActiveOfficial ? `
-          <div class="action-grid" style="margin-bottom:8px;">
-            <button type="button" class="action-btn ${act.type === "gov_duty" ? "active" : ""}" ${pCaptive ? "disabled" : ""} onclick="GameEngine.setPersonalAction('gov_duty')">
-              <span class="ab-title">公署理政</span>
-              <span class="ab-sub">政績 +4 · 計謀 +1 · 清譽 +1</span>
+        ${(() => {
+          const hasIndLeft = ((st.shops?.length || 0) + (st.farms?.length || 0) + (st.houses || 0) + (st.clanMines?.length || 0)) > 0;
+          const isEstHead = GameEngine.isEstablishedHead ? GameEngine.isEstablishedHead(st) : (isActiveOfficial || hasIndLeft);
+          if (isActiveOfficial) {
+            return `
+              <div class="action-grid" style="margin-bottom:8px;">
+                <button type="button" class="action-btn ${act.type === "gov_duty" ? "active" : ""}" ${pCaptive ? "disabled" : ""} onclick="GameEngine.setPersonalAction('gov_duty')">
+                  <span class="ab-title">公署理政</span>
+                  <span class="ab-sub">政績 +4 · 計謀 +1 · 清譽 +1</span>
+                </button>
+                ${hasIndLeft ? `
+                  <button type="button" class="action-btn ${act.type === "manage_estate" ? "active" : ""}" ${pCaptive ? "disabled" : ""} onclick="GameEngine.setPersonalAction('manage_estate')">
+                    <span class="ab-title">督理家業</span>
+                    <span class="ab-sub">巡視族產收息 · 商才+1·計謀+1</span>
+                  </button>
+                ` : `
+                  <button type="button" class="action-btn ${act.type === "study" ? "active" : ""}" ${pCaptive ? "disabled" : ""} onclick="GameEngine.setPersonalAction('study')">
+                    <span class="ab-title">策論進修</span>
+                    <span class="ab-sub">文才 +2 · 計謀 +1</span>
+                  </button>
+                `}
+              </div>
+              <div style="font-size:11.8px; color:var(--text-sub); margin:-2px 0 8px;">已入朝為官，無須再行市井打工（若欲體察民情可點頂欄「市井打工」）。</div>
+            `;
+          }
+          if (hasIndLeft) {
+            return `
+              <button type="button" class="action-btn action-primary-card ${act.type === "manage_estate" ? "active" : ""}" ${pCaptive ? "disabled" : ""} onclick="GameEngine.setPersonalAction('manage_estate')">
+                <span class="ab-title">督理家業 · 巡視商鋪莊園</span>
+                <span class="ab-sub">親核族產帳冊盈收 · 商才 +1 · 計謀 +1 · 聲望 +1（已置產無須再行市井打工）</span>
+              </button>
+            `;
+          }
+          return `
+            <button type="button" class="action-btn action-primary-card ${act.type === "work_casual" ? "active" : ""}" ${pCaptive ? "disabled" : ""} onclick="GameEngine.setPersonalAction('work_casual')">
+              <span class="ab-title">${workBtnTitle}</span>
+              <span class="ab-sub">${workBtnSub}</span>
             </button>
-            <button type="button" class="action-btn ${act.type === "work_casual" ? "active" : ""}" ${pCaptive ? "disabled" : ""} onclick="GameEngine.setPersonalAction('work_casual')">
-              <span class="ab-title">${workStatus.gig ? esc(workStatus.gig.name) : "市井打工"}</span>
-              <span class="ab-sub">${workStatus.gig ? `${esc(workStatus.gig.place)} · ${esc(workStatus.masteryTitle)}` : "擇定本月門路後營生"}</span>
-            </button>
-          </div>
-        ` : `
-          <button type="button" class="action-btn action-primary-card ${act.type === "work_casual" ? "active" : ""}" ${pCaptive ? "disabled" : ""} onclick="GameEngine.setPersonalAction('work_casual')">
-            <span class="ab-title">${workBtnTitle}</span>
-            <span class="ab-sub">${workBtnSub}</span>
-          </button>
-        `}
-        ${(!isActiveOfficial || act.type === "work_casual") ? `
+          `;
+        })()}
+        ${((!isActiveOfficial && ((st.shops?.length || 0) + (st.farms?.length || 0) + (st.houses || 0) + (st.clanMines?.length || 0)) === 0) || act.type === "work_casual") ? `
           <div class="work-dir-bar">
             <label for="sel-monthly-work-dir">本月打工方向</label>
             <select id="sel-monthly-work-dir" class="work-dir-select" ${!workStatus.canChangeThisMonth || pCaptive ? "disabled" : ""} onchange="if(this.value) GameEngine.setMonthlyWorkDirection(this.value, true)">
@@ -977,13 +1003,18 @@ const GameUI = (() => {
   function renderCenterColumn() {
     const st = GameEngine.getState();
     const followed = st.npcs.filter(n => n.followed && n.alive);
+    const followedKids = (st.children || []).filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && c.followed !== false);
+    const followedNpcKids = (st.npcChildren || []).filter(nc => nc.alive && !nc.graduated && (nc.followed || nc.met));
     const quotaFollowed = GameEngine.countQuotaFollowed ? GameEngine.countQuotaFollowed(st) : followed.length;
     const houseFollowed = GameEngine.countHouseholdFollowed ? GameEngine.countHouseholdFollowed(st) : 0;
-    $("follow-title").textContent = `關注人物（共 ${followed.length} 人 · 外客 ${quotaFollowed}/${st.settings.followCap} · 親眷門客 ${houseFollowed} 免額）`;
+    const totalAllCount = followed.length + followedKids.length + followedNpcKids.length;
+    $("follow-title").textContent = `關注人物（外客 ${quotaFollowed}/${st.settings.followCap} · 親眷門客 ${houseFollowed} · 子嗣 ${followedKids.length} · 世交幼子 ${followedNpcKids.length}）`;
 
     const filters = [
-      { id: "all", label: `全部 (${followed.length})` },
+      { id: "all", label: `全部 (${totalAllCount})` },
       { id: "spouse", label: "正室側君" },
+      { id: "children", label: `膝下子嗣 (${followedKids.length})` },
+      { id: "npc_children", label: `世交幼子 (${followedNpcKids.length})` },
       { id: "sworn", label: "金蘭義兄弟" },
       { id: "pregnant", label: "有孕照料" },
       { id: "romance", label: "情投意合" },
@@ -998,6 +1029,111 @@ const GameUI = (() => {
       b.onclick = () => { uiState.npcFilter = b.dataset.nf; renderCenterColumn(); };
     });
 
+    const renderClanChildCard = (c) => {
+      const cSrc = GameEngine.getChildPortrait(c);
+      const stage = GameEngine.getChildStageLabel(c.age);
+      const isHeir = st.heirId === c.id;
+      const bStatus = c.birthStatus || "嫡子";
+      const hasInj = !c.abductedByNpcId && (c.violationInjury || (c.violationTraumaMonths || 0) > 0);
+      const friends = Array.isArray(c.childFriends) ? c.childFriends.filter(f => (st.npcChildren || []).some(x => x.id === f.npcChildId && x.alive && !x.graduated)) : [];
+      const betNc = c.childBetrothedNpcChildId ? (st.npcChildren || []).find(x => x.id === c.childBetrothedNpcChildId && x.alive) : null;
+      const canPlayNow = !st.player.abductedByNpcId && !c.abductedByNpcId && c.age >= 1 && c.age <= 17;
+      return `
+        <article class="npc-card" style="${c.abductedByNpcId || hasInj ? "border-color:rgba(226,95,112,0.72);" : (isHeir ? "border-color:var(--gold-bright);" : "border-color:rgba(79,168,130,0.45);")}">
+          <div class="npc-head">
+            <img class="npc-avatar" src="${cSrc}" alt="${esc(c.name)}" onclick="GameUI.openLightbox('${cSrc}')">
+            <div class="npc-info">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="npc-name-link" onclick="GameUI.openModal('clan', 2)">${esc(c.name)}</span>
+                <span class="pill pill-gold">${esc(bStatus)}</span>
+                <span class="pill pill-cyan">${stage} · ${c.age}歲</span>
+                <span class="pill pill-plum">${c.role}</span>
+                ${isHeir ? '<span class="pill pill-gold">世子</span>' : ""}
+                ${c.abductedByNpcId ? '<span class="pill pill-crimson">遭擄待救</span>' : ""}
+                ${hasInj ? `<span class="pill pill-crimson">${c.violationInjury ? "劫傷未癒" : `心魔調養 (${c.violationTraumaMonths}月)`}</span>` : ""}
+                ${betNc ? `<span class="pill pill-plum">童稚幼約 · ${esc(betNc.name)}</span>` : ""}
+              </div>
+              <div class="npc-subline">第 ${c.generation} 代血脈 · 生父 ${esc(c.fatherName)} · 孕育 ${esc(c.carrierName)}</div>
+              <div class="npc-subline">親情 ${Math.round(c.affinity || 85)}${friends.length ? ` · 竹馬玩伴：${friends.slice(0, 2).map(f => `${esc(f.name)}(${f.affinity})`).join("、")}` : ""}</div>
+            </div>
+          </div>
+          <div class="trait-row">${renderCategorizedTraits(c, 2)}</div>
+          <div class="npc-meters">
+            <div>文才 <b>${c.stats.lit}</b></div>
+            <div>武藝 <b>${c.stats.mar}</b></div>
+            <div>藝才 <b>${c.stats.art}</b></div>
+            <div>魅力 <b style="color:var(--plum)">${c.stats.cha}</b></div>
+          </div>
+          <div class="npc-actions">
+            ${hasInj ? `<button class="btn btn-sm btn-jade" ${st.resources.silver < 55 || st.player.stamina < 2 ? "disabled" : ""} onclick="GameEngine.summonDoctorForTarget('child','${c.id}',false)">延請坐堂郎中療傷 (55兩)</button>` : ""}
+            ${canPlayNow ? `<button class="btn btn-sm btn-gold" onclick="GameUI.openChildSocialModal('${c.id}', null)">與朋友幼子往來</button>` : ""}
+            <button class="btn btn-sm btn-primary" onclick="GameUI.openModal('clan', 2)">族嗣培養／詳情</button>
+          </div>
+        </article>
+      `;
+    };
+
+    const renderNpcChildCard = (nc) => {
+      const ncSrc = GameEngine.getNpcChildPortrait(nc);
+      const stage = GameEngine.getChildStageLabel(nc.age);
+      const cl = st.clans.find(x => x.id === nc.clanId);
+      const compDone = st.studyCompanionMonth === (st.date.year * 100 + st.date.month);
+      const betCh = nc.betrothedChildId ? (st.children || []).find(c => c.id === nc.betrothedChildId && c.alive) : null;
+      const myKidsBound = (nc.friendChildIds || []).map(cid => {
+        const ch = (st.children || []).find(c => c.id === cid && c.alive);
+        const bd = nc.childBonds && nc.childBonds[cid] ? nc.childBonds[cid].affinity : 0;
+        return ch ? `${esc(ch.name)}(${bd})` : null;
+      }).filter(Boolean);
+      const hasYoungKid = (st.children || []).some(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.abductedByNpcId && c.age >= 1 && c.age <= 17);
+      return `
+        <article class="npc-card" style="border-color:rgba(124,198,235,0.48);">
+          <div class="npc-head">
+            <img class="npc-avatar" src="${ncSrc}" alt="${esc(nc.name)}" onclick="GameUI.openLightbox('${ncSrc}')">
+            <div class="npc-info">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <strong style="color:var(--gold-bright); font-size:16px;">${esc(nc.name)}</strong>
+                <span class="pill ${nc.isGodchild ? "pill-gold" : "pill-cyan"}">${nc.isGodchild ? "世交義侄" : "世交幼子"}</span>
+                <span class="pill pill-cyan">${stage} · ${nc.age}歲</span>
+                <span class="pill pill-plum">${nc.role}</span>
+                ${betCh ? `<span class="pill pill-plum">童稚幼約 · ${esc(betCh.name)}</span>` : ""}
+              </div>
+              <div class="npc-subline">${esc(cl ? cl.name : "市井人家")} · 親長：${esc(nc.fatherName)}、${esc(nc.carrierName)}</div>
+              <div class="npc-subline">相識好感 ${nc.affinity || 0}${nc.studiedCount ? ` · 伴讀 ${nc.studiedCount} 次` : ""}${myKidsBound.length ? ` · 與我族交好：${myKidsBound.join("、")}` : ""}</div>
+            </div>
+          </div>
+          <div class="trait-row">${renderCategorizedTraits(nc, 2)}</div>
+          <div class="npc-meters">
+            <div>文才 <b>${nc.stats.lit}</b></div>
+            <div>武藝 <b>${nc.stats.mar}</b></div>
+            <div>藝才 <b>${nc.stats.art}</b></div>
+            <div>計謀 <b>${nc.stats.sch}</b></div>
+          </div>
+          <div class="npc-actions">
+            ${hasYoungKid ? `<button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId ? "disabled" : ""} onclick="GameUI.openChildSocialModal(null, '${nc.id}')">安排自家子嗣來往</button>` : ""}
+            <button class="btn btn-sm btn-primary" ${!!st.player.abductedByNpcId || compDone || st.resources.silver < 35 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.inviteStudyCompanion('${nc.id}')">${compDone ? "本月伴讀已畢" : "邀為伴讀 (35兩)"}</button>
+            <button class="btn btn-sm" onclick="GameEngine.toggleFollowNpcChild('${nc.id}')">取消關注</button>
+          </div>
+        </article>
+      `;
+    };
+
+    if (uiState.npcFilter === "children") {
+      if (!followedKids.length) {
+        $("npc-feed").innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:42px 20px; color:var(--text-sub);"><h3 style="color:var(--gold-bright); margin:0 0 10px;">尚無膝下關注子嗣</h3><p>正室、側君或家主誕下麟兒後，將自動納入此處關注清單（免佔外客名額）。</p></div>`;
+        return;
+      }
+      $("npc-feed").innerHTML = followedKids.map(renderClanChildCard).join("");
+      return;
+    }
+    if (uiState.npcFilter === "npc_children") {
+      if (!followedNpcKids.length) {
+        $("npc-feed").innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:42px 20px; color:var(--text-sub);"><h3 style="color:var(--gold-bright); margin:0 0 10px;">尚無關注之世交幼子</h3><p>出席摯友滿月湯餅宴、邀約世家伴讀，或於「九州人物 → 他族幼裔」點選關注後，朋友的孩子便會顯示於此，並可安排自家孩子與其同遊往來或訂立童稚之約。</p></div>`;
+        return;
+      }
+      $("npc-feed").innerHTML = followedNpcKids.map(renderNpcChildCard).join("");
+      return;
+    }
+
     let list = followed;
     if (uiState.npcFilter === "spouse") list = list.filter(n => n.isSpouse || n.isSideConsort);
     else if (uiState.npcFilter === "sworn") list = list.filter(n => n.isSwornBrother);
@@ -1007,7 +1143,8 @@ const GameUI = (() => {
     else if (uiState.npcFilter === "trades") list = list.filter(n => !["occ_noble", "occ_official", "occ_general"].includes(n.occId));
     else if (uiState.npcFilter === "retainer") list = list.filter(n => n.isRetainer);
 
-    if (!list.length) {
+    const includeKidsInAll = uiState.npcFilter === "all";
+    if (!list.length && (!includeKidsInAll || (!followedKids.length && !followedNpcKids.length))) {
       const zeroMet = st.npcs.filter(n => n.met && n.alive).length === 0;
       $("npc-feed").innerHTML = `
         <div style="grid-column:1/-1; text-align:center; padding:48px 24px; color:var(--text-sub); max-width:580px; margin:0 auto;">
@@ -1026,7 +1163,7 @@ const GameUI = (() => {
     }
 
     const hasMainSp = st.npcs.some(x => x.alive && x.isSpouse);
-    $("npc-feed").innerHTML = list.map(n => {
+    const adultCardsHtml = list.map(n => {
       const occ = OCCUPATION_CATALOG[n.occId] || OCCUPATION_CATALOG.occ_noble;
       const pref = st.prefectures.find(pr => pr.id === n.prefId);
       const isBonding = st.currentAction.type === "bond" && st.currentAction.targetNpcId === n.id;
@@ -1043,11 +1180,14 @@ const GameUI = (() => {
       const isFriendOnlyCard = !!rsCard.isFriendshipOnly || isTakenCard;
       const isCaptiveCard = !!(n.abductedByNpcId || (n.imprisonedMonths || 0) > 0);
       const isBloodEnemyCard = GameEngine.isBloodFeudEnemy(n);
+      const hasNpcTrauma = !isCaptiveCard && (n.violationInjury || (n.violationTraumaMonths || 0) > 0);
       const crisisCardTag = n.abductedByNpcId
         ? `<span class="pill pill-crimson">${n.captivePlaything ? (n.captiveIndefinite ? "禁臠玩物 · 須滅敵" : "禁臠玩物") : "遭擄中"}</span>`
         : ((n.imprisonedMonths || 0) > 0
           ? `<span class="pill pill-crimson">冤獄中</span>`
-          : (isBloodEnemyCard ? `<span class="pill pill-crimson">血仇宿敵</span>` : ""));
+          : (hasNpcTrauma
+            ? `<span class="pill pill-crimson">${n.violationInjury ? "劫傷待醫" : `心魔 (${n.violationTraumaMonths}月)`}</span>`
+            : (isBloodEnemyCard ? `<span class="pill pill-crimson">血仇宿敵</span>` : "")));
       const frdEvtTag = (!isTabooCard && !fsCard.isHostileBandit && !isBloodEnemyCard && !isCaptiveCard && fsCard.stage >= 1) ? `<span class="pill ${fsCard.nextEventStage ? "pill-cyan" : ""}">交誼·${esc(fsCard.title)}${fsCard.nextEventStage ? "（將觸發）" : ""}</span>` : "";
       const romEvtTag = (!isTabooCard && !isPureLocked && !isFriendOnlyCard && !rsCard.isHostileBandit && !isBloodEnemyCard && !isCaptiveCard && rsCard.stage >= 1) ? `<span class="pill ${rsCard.nextEventStage ? "pill-crimson" : "pill-plum"}">愛戀·${esc(rsCard.title)}${rsCard.nextEventStage ? "（將觸發）" : ""}</span>` : "";
       const extTag = extCard ? `<span class="pill ${extCard.type === "spouse" ? "pill-gold" : "pill-cyan"}">${esc(extCard.label)} · ${esc(extCard.partnerName)}</span>` : "";
@@ -1097,10 +1237,11 @@ const GameUI = (() => {
                         ? `<button class="btn btn-sm ${isBondingFriend ? "active" : ""}" onclick="GameEngine.setPersonalAction('bond', '${n.id}', 'friendship')">${isBondingFriend ? "知交中" : "專行友情"}</button>`
                         : ((n.isSpouse || n.isSideConsort)
                           ? `<button class="btn btn-sm ${isBonding ? "active" : ""}" onclick="GameEngine.setPersonalAction('bond', '${n.id}', 'romance')">${isBonding ? "相處中" : "增進感情"}</button>
-                             <button class="btn btn-sm btn-plum" onclick="GameUI.openIntimacyModal('${n.id}')">歡好纏綿</button>`
+                             <button class="btn btn-sm btn-plum" ${n.violationInjury ? "disabled" : ""} onclick="GameUI.openIntimacyModal('${n.id}')">${n.violationInjury ? "劫傷休養中" : "歡好纏綿"}</button>`
                           : `<button class="btn btn-sm ${isBondingFriend ? "active" : ""}" onclick="GameEngine.setPersonalAction('bond', '${n.id}', 'friendship')">${isBondingFriend ? "知交中" : "專行友情"}</button>
                              <button class="btn btn-sm ${isBondingRom ? "active" : ""}" onclick="GameEngine.setPersonalAction('bond', '${n.id}', 'romance')">${isBondingRom ? "戀慕中" : "增進愛戀"}</button>
-                             <button class="btn btn-sm btn-plum" onclick="GameUI.openIntimacyModal('${n.id}')">歡好纏綿</button>`))))))}
+                             <button class="btn btn-sm btn-plum" ${n.violationInjury ? "disabled" : ""} onclick="GameUI.openIntimacyModal('${n.id}')">${n.violationInjury ? "劫傷休養中" : "歡好纏綿"}</button>`))))))}
+            ${hasNpcTrauma ? `<button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || st.resources.silver < 55 || st.player.stamina < 2 ? "disabled" : ""} onclick="GameEngine.summonDoctorForTarget('npc','${n.id}',false)">延醫療傷 (55兩)</button>` : ""}
             <button class="btn btn-sm" ${!!st.player.abductedByNpcId || n.visitedThisMonth || isCaptiveCard || isBloodEnemyCard ? "disabled" : ""} onclick="GameEngine.visitNpc('${n.id}')">${st.player.abductedByNpcId ? "暫不可訪" : (isCaptiveCard ? "暫不可訪" : (isBloodEnemyCard ? "血仇絕交" : (n.visitedThisMonth ? "已拜訪" : "拜訪")))}</button>
             ${n.pregnancy ? `<button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || (st.inventory.items.med_fetus || 0) <= 0 || isCaptiveCard || isBloodEnemyCard ? "disabled" : ""} onclick="GameEngine.useItem('med_fetus', '${n.id}')">贈安胎飲 (${st.inventory.items.med_fetus || 0})</button>` : ""}
             <button class="btn btn-sm btn-primary" onclick="GameUI.openNpcDetail('${n.id}')">詳情／行當</button>
@@ -1108,6 +1249,8 @@ const GameUI = (() => {
         </article>
       `;
     }).join("");
+    const kidsCardsHtml = includeKidsInAll ? (followedKids.map(renderClanChildCard).join("") + followedNpcKids.map(renderNpcChildCard).join("")) : "";
+    $("npc-feed").innerHTML = adultCardsHtml + kidsCardsHtml;
   }
 
   function renderRightColumn() {
@@ -1504,6 +1647,7 @@ const GameUI = (() => {
     else if (m === "settings") { $("modal-title").textContent = "設定、規則微調與本機存檔"; setTabs(["本機存檔與備份", "介面主題與規則微調"]); bodyEl.innerHTML = renderSettingsTab(st, uiState.activeTab); }
     else if (m === "overview") { $("modal-title").textContent = "世家總覽 · 快速入口"; setTabs([]); bodyEl.innerHTML = renderOverviewBody(st); }
     else if (m === "duel") { $("modal-title").textContent = st.activeDuel?.mode === "debate" ? "朝堂策論交鋒" : (st.activeDuel?.mode === "spar" ? "以武切磋 · 點到為止" : "沙場武道對決"); setTabs([]); bodyEl.innerHTML = renderDuelBody(st); }
+    else if (m === "child_social") { $("modal-box").className = "modal-box modal-narrow"; $("modal-title").textContent = "兩小無猜 · 子嗣與世交幼子往來"; setTabs([]); bodyEl.innerHTML = renderChildSocialModalBody(st); }
   }
 
   // ==================== MODAL RENDERERS ====================
@@ -2166,6 +2310,31 @@ const GameUI = (() => {
                         </div>
                       </div>
                     ` : `
+                    ${(c.violationInjury || (c.violationTraumaMonths || 0) > 0) ? `
+                      <div style="margin-bottom:8px; padding:8px 10px; border-radius:8px; background:rgba(168,36,54,0.2); border:1px solid rgba(226,95,112,0.62); font-size:12.5px; color:#ffd8dd;">
+                        <div style="font-weight:700; color:#ff9aa6; margin-bottom:4px;">${c.violationInjury ? "劫後身傷未癒 · 亟須調養" : `劫後心魔調養（餘 ${c.violationTraumaMonths} 月）`}</div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                          <button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || st.resources.silver < 55 || st.player.stamina < 2 ? "disabled" : ""} onclick="GameEngine.summonDoctorForTarget('child','${c.id}',false)">延請坐堂郎中療傷 (55兩 · 2體力)</button>
+                          ${(st.inventory.items.med_heal || 0) > 0 ? `<button class="btn btn-sm btn-gold" onclick="GameEngine.summonDoctorForTarget('child','${c.id}',true)">敷金瘡玉露膏 (${st.inventory.items.med_heal})</button>` : ""}
+                        </div>
+                      </div>
+                    ` : ""}
+                    ${(() => {
+                      const cfList = Array.isArray(c.childFriends) ? c.childFriends.filter(f => (st.npcChildren || []).some(x => x.id === f.npcChildId && x.alive && !x.graduated)) : [];
+                      const betNcCard = c.childBetrothedNpcChildId ? (st.npcChildren || []).find(x => x.id === c.childBetrothedNpcChildId && x.alive) : null;
+                      return `
+                        <div class="child-row-group" style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                          <div style="font-size:12px; color:var(--text-sub);">
+                            ${betNcCard ? `<span class="pill pill-plum">童稚幼約 · ${esc(betNcCard.name)}</span> ` : ""}
+                            ${cfList.length ? `竹馬玩伴：${cfList.map(f => `<span class="pill pill-cyan">${esc(f.name)} (情誼${f.affinity})</span>`).join(" ")}` : "尚無世交玩伴"}
+                          </div>
+                          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                            ${c.age >= 1 && c.age <= 17 ? `<button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId ? "disabled" : ""} onclick="GameUI.openChildSocialModal('${c.id}', null)">安排與朋友幼子來往</button>` : ""}
+                            <button class="btn btn-sm ${c.followed !== false ? "active" : ""}" onclick="GameEngine.toggleFollowClanChild('${c.id}')">${c.followed !== false ? "關注中" : "加入關注"}</button>
+                          </div>
+                        </div>
+                      `;
+                    })()}
                     ${!c.zhuazhouDone && c.age >= 1 && c.age <= 5 ? `
                       <div class="child-row-group">
                         <div class="child-row-label"><span>周歲抓周大禮（50兩 · 擇吉物啟迪）</span></div>
@@ -2408,13 +2577,17 @@ const GameUI = (() => {
                   <div style="display:flex; gap:10px; align-items:flex-start; margin-bottom:8px;">
                     <img src="${ncSrc}" class="npc-avatar" style="width:58px; height:76px;" alt="${esc(nc.name)}" onclick="GameUI.openLightbox('${ncSrc}')">
                     <div style="min-width:0; flex:1;">
-                      <h4 style="margin:0 0 3px; font-size:14.5px;">${esc(nc.name)} <span class="pill pill-cyan">${stage} · ${nc.age}歲</span></h4>
+                      <h4 style="margin:0 0 3px; font-size:14.5px;">${esc(nc.name)} <span class="pill pill-cyan">${stage} · ${nc.age}歲</span>${nc.isGodchild ? ' <span class="pill pill-gold">世交義侄</span>' : (nc.met ? ' <span class="pill pill-jade">已結識</span>' : "")}</h4>
                       <div style="font-size:12px; color:var(--gold-bright);">${esc(cl ? cl.name : "市井人家")} · ${esc(nc.background || "名門幼裔")}</div>
                       <div style="font-size:12px; color:var(--text-sub);">親長：${esc(nc.fatherName)} · ${esc(nc.carrierName)}</div>
                       <div style="font-size:12px; color:var(--jade); margin-top:2px;">文${nc.stats.lit} · 武${nc.stats.mar} · 藝${nc.stats.art} · 計${nc.stats.sch}${nc.studiedCount ? ` · 伴讀${nc.studiedCount}` : ""}</div>
                     </div>
                   </div>
-                  <button class="btn btn-sm btn-primary" ${!!st.player.abductedByNpcId || compDone || compTierLock || st.resources.silver < 35 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.inviteStudyCompanion('${nc.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可邀" : (compTierLock ? `門第未及 (需${esc(SOCIAL_STRATA[reqCompTier]?.title || `第${reqCompTier}階`)})` : (compDone ? "本月伴讀已畢" : "邀為伴讀 (35兩 · 4體力)"))}</button>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || (!nc.met && !nc.isGodchild && compTierLock) ? "disabled" : ""} onclick="GameUI.openChildSocialModal(null, '${nc.id}')">安排子嗣同遊／定親</button>
+                    <button class="btn btn-sm btn-primary" ${!!st.player.abductedByNpcId || compDone || (!nc.met && !nc.isGodchild && compTierLock) || st.resources.silver < 35 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.inviteStudyCompanion('${nc.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可邀" : (!nc.met && !nc.isGodchild && compTierLock ? `門第未及 (需${esc(SOCIAL_STRATA[reqCompTier]?.title || `第${reqCompTier}階`)})` : (compDone ? "本月伴讀已畢" : "邀為伴讀 (35兩 · 4體力)"))}</button>
+                    <button class="btn btn-sm ${nc.followed ? "active" : ""}" onclick="GameEngine.toggleFollowNpcChild('${nc.id}')">${nc.followed ? "已關注" : "加入關注"}</button>
+                  </div>
                 </div>
               `;
             }).join("")}
@@ -4963,13 +5136,18 @@ const GameUI = (() => {
                       <strong style="color:var(--gold-bright); font-size:16px;">${esc(nc.name)}</strong>
                       <span class="pill pill-cyan">${stage} · ${nc.age}歲</span>
                       <span class="pill pill-plum">${nc.role}</span>
+                      ${nc.isGodchild ? '<span class="pill pill-gold">世交義侄</span>' : (nc.met ? '<span class="pill pill-jade">已結識</span>' : "")}
                     </div>
                     <div class="npc-subline">${esc(cl ? cl.name : "市井人家")} · ${esc(nc.background || "非異瞳幼裔")}</div>
                     <div class="npc-subline">親長：${esc(nc.fatherName)} · ${esc(nc.carrierName)}</div>
                     <div class="trait-row" style="margin-top:5px;">${renderCategorizedTraits(nc, 2)}</div>
                   </div>
                 </div>
-                <button class="btn btn-sm btn-primary" ${!!st.player.abductedByNpcId || compDone || compTierLockDir || st.resources.silver < 35 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.inviteStudyCompanion('${nc.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可邀" : (compTierLockDir ? `門第未及 (需${esc(SOCIAL_STRATA[reqCompTierDir]?.title || `第${reqCompTierDir}階`)})` : (compDone ? "本月伴讀已邀" : "邀為世家伴讀 (35兩 · 4體力)"))}</button>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || (!nc.met && !nc.isGodchild && compTierLockDir) ? "disabled" : ""} onclick="GameUI.openChildSocialModal(null, '${nc.id}')">安排子嗣同遊</button>
+                  <button class="btn btn-sm btn-primary" ${!!st.player.abductedByNpcId || compDone || (!nc.met && !nc.isGodchild && compTierLockDir) || st.resources.silver < 35 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.inviteStudyCompanion('${nc.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可邀" : (!nc.met && !nc.isGodchild && compTierLockDir ? `門第未及 (需${esc(SOCIAL_STRATA[reqCompTierDir]?.title || `第${reqCompTierDir}階`)})` : (compDone ? "本月伴讀已邀" : "邀為伴讀 (35兩)"))}</button>
+                  <button class="btn btn-sm ${nc.followed ? "active" : ""}" onclick="GameEngine.toggleFollowNpcChild('${nc.id}')">${nc.followed ? "已關注" : "加入關注"}</button>
+                </div>
               </div>
             `;
           }).join("")}
@@ -5157,7 +5335,10 @@ const GameUI = (() => {
                     ? `<strong>他族子嗣：</strong>${npcOwnKids.map(k => `${esc(k.name)}(${k.age}歲)`).join("、")}${npc.widowedFromNpcName ? ` ｜ 先伴侶「${esc(npc.widowedFromNpcName)}」已故` : ""}`
                     : `<strong>先室故情：</strong>前伴侶「${esc(npc.widowedFromNpcName)}」已故，如今孤身在世`)}
               </div>
-              ${extPartner ? `<button class="btn btn-sm btn-gold" onclick="GameUI.openNpcDetail('${extPartner.partnerId}')">查看伴侶詳情</button>` : ""}
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${extPartner ? `<button class="btn btn-sm btn-gold" onclick="GameUI.openNpcDetail('${extPartner.partnerId}')">查看伴侶詳情</button>` : ""}
+                ${npcOwnKids.filter(k => !k.graduated).map(k => `<button class="btn btn-sm ${k.followed ? "btn-jade" : ""}" onclick="GameEngine.toggleFollowNpcChild('${k.id}')">${k.followed ? `已關注·${esc(k.name)}` : `關注幼子·${esc(k.name)}`}</button><button class="btn btn-sm btn-plum" onclick="GameUI.openChildSocialModal(null, '${k.id}')">與${esc(k.name)}同遊</button>`).join("")}
+              </div>
             </div>
           ` : ""}
           ${(isCaptiveOrJailed || npc.forcedMarriage) ? `
@@ -5196,6 +5377,25 @@ const GameUI = (() => {
               ` : ""}
             </div>
           ` : ""}
+          ${(!npc.abductedByNpcId && npc.alive && (npc.violationInjury || (npc.violationTraumaMonths || 0) > 0)) ? (() => {
+            const npcViolObj = npc.lastViolatorNpcId ? st.npcs.find(x => x.id === npc.lastViolatorNpcId && x.alive) : null;
+            return `
+              <div style="margin-bottom:10px; padding:10px 13px; border-radius:9px; background:rgba(150,36,56,0.22); border:1px solid rgba(226,95,112,0.65); color:#ffd8dd;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-weight:700; color:#ff9aa6; margin-bottom:5px; font-size:14px;">
+                  <span>${npc.violationInjury ? "劫後身傷未癒 · 暫忌歡好" : "劫後心魔調養中"}</span>
+                  <span class="pill pill-crimson">尚餘 ${Math.max(1, npc.violationTraumaMonths || 1)} 月</span>
+                </div>
+                <div style="font-size:13px; line-height:1.58; margin-bottom:7px;">
+                  ${npc.violationInjury ? `「${esc(npc.name)}」遭擄受辱所留創傷未平，傷癒前不宜暖閣纏綿。可直接點按下方「延請坐堂郎中出診」或贈予「金瘡玉露膏」立癒身傷並安神！` : `「${esc(npc.name)}」外傷雖已結痂，昔日屈辱心魔仍需再延醫安神或斬殺仇敵方能徹底消散。`}
+                </div>
+                <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                  <button class="btn btn-sm btn-jade" ${playerCaptiveD || st.resources.silver < 55 || st.player.stamina < 2 ? "disabled" : ""} onclick="GameEngine.summonDoctorForTarget('npc','${npc.id}',false)">延請坐堂郎中為其療傷 (55兩 · 2體力)</button>
+                  ${(st.inventory.items.med_heal || 0) > 0 ? `<button class="btn btn-sm btn-gold" ${playerCaptiveD ? "disabled" : ""} onclick="GameEngine.summonDoctorForTarget('npc','${npc.id}',true)">贈金瘡玉露膏療傷 (${st.inventory.items.med_heal})</button>` : ""}
+                  ${npcViolObj ? `<button class="btn btn-sm btn-crimson" onclick="GameUI.openNpcDetail('${npcViolObj.id}')">檢視仇敵「${esc(npcViolObj.name)}」雪恥</button>` : ""}
+                </div>
+              </div>
+            `;
+          })() : ""}
           ${holdsAnyCaptive ? `
             <div style="margin-bottom:10px; padding:10px 13px; border-radius:9px; background:rgba(168,38,54,0.22); border:1px solid rgba(226,95,112,0.72); color:#ffd8dd;">
               <div style="font-weight:700; color:#ff9aa6; margin-bottom:6px; font-size:14.5px;">暗閣禁臠關押名單 · 滅殺此賊可救全數人質</div>
@@ -6778,6 +6978,7 @@ const GameUI = (() => {
     const statLabels = { lit: "文才", mar: "武藝", com: "商才", art: "藝才", sch: "計謀", cha: "魅力" };
     return `
       <div class="cg-banner"><img src="${CG_BANNERS.market}" alt="亂世打工"><div class="cg-caption"><span>${esc(era.name)} · 市井百業貼近民生營生</span><span>當前體力 ${Math.round(p.stamina)}/100 · 現銀 ${Math.floor(st.resources.silver)} 兩 · 存糧 ${Math.floor(st.resources.grain)} 擔</span></div></div>
+      ${GameEngine.isEstablishedHead && GameEngine.isEstablishedHead(st) ? `<div style="padding:10px 14px; border-radius:9px; background:rgba(79,168,130,0.16); border:1px solid rgba(79,168,130,0.48); color:#d8f8e6; margin-bottom:12px; font-size:13.8px;"><strong>既已立業無須打工：</strong>你已置辦家族產業或入朝為官，日常生計已有穩定進帳，無須再辛勞打工（建議於左側個人行動改擇「督理家業」或「公署理政」；此處僅留作微服體察民情或偶爾賺點外快之選）。</div>` : ""}
       <div class="sub-card" style="margin-bottom:12px; border-color:${ws.gig ? "rgba(79,168,130,0.48)" : "rgba(229,193,123,0.52)"}; background:rgba(16,24,22,0.72);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
           <h4 style="margin:0; color:var(--gold-bright);">本月日常打工方向：${ws.gig ? `${esc(ws.gig.name)}（${esc(ws.gig.place)}）` : "尚未擇定（請於下方 8 種門路任擇其一）"}</h4>
@@ -7018,6 +7219,99 @@ const GameUI = (() => {
     loop();
   }
 
+  // Dedicated interactive child-to-NPC-child socializing modal (playdates, poetry, study companion, childhood betrothal)
+  function openChildSocialModal(childId = null, npcChildId = null) {
+    const st = GameEngine.getState();
+    if (!st) return;
+    const youngHomeKids = (st.children || []).filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.abductedByNpcId && c.age >= 1 && c.age <= 17);
+    const aliveNpcKids = (st.npcChildren || []).filter(nc => nc.alive && !nc.graduated);
+    uiState.childSocialChildId = childId || (youngHomeKids[0]?.id || null);
+    uiState.childSocialNpcChildId = npcChildId || (aliveNpcKids.find(x => x.isGodchild || x.followed || x.met)?.id || aliveNpcKids[0]?.id || null);
+    openModal("child_social", 0);
+  }
+
+  function setChildSocialSelection(field, val) {
+    if (field === "child") uiState.childSocialChildId = val;
+    if (field === "npcChild") uiState.childSocialNpcChildId = val;
+    renderActiveModal();
+  }
+
+  function renderChildSocialModalBody(st) {
+    const youngHomeKids = (st.children || []).filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.abductedByNpcId && c.age >= 1 && c.age <= 17);
+    const aliveNpcKids = (st.npcChildren || []).filter(nc => nc.alive && !nc.graduated).sort((a, b) => ((b.isGodchild ? 40 : 0) + (b.followed ? 20 : 0) + (b.met ? 10 : 0) + (b.affinity || 0)) - ((a.isGodchild ? 40 : 0) + (a.followed ? 20 : 0) + (a.met ? 10 : 0) + (a.affinity || 0)));
+    if (!youngHomeKids.length) {
+      return `<div class="sub-card"><h4 style="margin:0 0 8px;">府中尚無 1–17 歲在府幼童</h4><p style="margin:0; font-size:13.5px; color:var(--text-sub);">待自家子嗣年滿 1 歲後，即可在此安排他們與摯友及他族幼子放紙鳶同遊、聯句吟詩、入府伴讀，情誼深厚者更可互換玉鎖訂下童稚之約！</p></div>`;
+    }
+    if (!aliveNpcKids.length) {
+      return `<div class="sub-card"><h4 style="margin:0 0 8px;">九州暫無適齡世交幼子</h4><p style="margin:0; font-size:13.5px; color:var(--text-sub);">待他族摯友成婚添丁或新幼裔降世後，即可安排兩家孩子往來交遊。</p></div>`;
+    }
+    const selChild = youngHomeKids.find(c => c.id === uiState.childSocialChildId) || youngHomeKids[0];
+    const selNc = aliveNpcKids.find(nc => nc.id === uiState.childSocialNpcChildId) || aliveNpcKids[0];
+    uiState.childSocialChildId = selChild.id;
+    uiState.childSocialNpcChildId = selNc.id;
+
+    const curBond = (selNc.childBonds && selNc.childBonds[selChild.id]?.affinity) || 0;
+    const bondTitle = curBond >= 25 ? "青梅竹馬" : (curBond >= 15 ? "竹馬至交" : (curBond >= 5 ? "總角玩伴" : "初逢相識"));
+    const isBetrothedPair = selChild.childBetrothedNpcChildId === selNc.id && selNc.betrothedChildId === selChild.id;
+    const stamp = st.date.year * 100 + st.date.month;
+    const playUsed = st.childPlaydateMonth === stamp ? (st.childPlaydateCountMonth || 0) : 0;
+    const compDone = st.studyCompanionMonth === stamp;
+    const pCap = !!st.player.abductedByNpcId;
+    const cl = st.clans.find(x => x.id === selNc.clanId);
+    const canBetroth = !pCap && !isBetrothedPair && !selChild.spouseName && !selChild.childBetrothedNpcChildId && !selNc.betrothedChildId && selChild.age >= 3 && selNc.age >= 3 && curBond >= 15 && st.resources.silver >= 50;
+
+    return `
+      <div class="sub-card" style="margin-bottom:12px;">
+        <h4>一、擇定往來之兩家孩童</h4>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <div style="font-size:12.5px; color:var(--gold); margin-bottom:4px;">自家子嗣（1–17歲）：</div>
+            <select class="ledger-select" style="width:100%;" onchange="GameUI.setChildSocialSelection('child', this.value)">
+              ${youngHomeKids.map(c => `<option value="${c.id}" ${c.id === selChild.id ? "selected" : ""}>${esc(c.name)}（${c.age}歲 · ${esc(c.birthStatus || "嫡子")} · 文${c.stats.lit}/武${c.stats.mar}）</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <div style="font-size:12.5px; color:var(--cyan); margin-bottom:4px;">朋友／世家幼子：</div>
+            <select class="ledger-select" style="width:100%;" onchange="GameUI.setChildSocialSelection('npcChild', this.value)">
+              ${aliveNpcKids.map(nc => `<option value="${nc.id}" ${nc.id === selNc.id ? "selected" : ""}>${esc(nc.name)}（${nc.age}歲 · ${nc.isGodchild ? "世交義侄" : (nc.met ? "已相識" : "他族幼裔")} · 親長:${esc(nc.fatherName)}）</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:10px; border-radius:8px; background:rgba(229,193,123,0.08); border:1px solid rgba(229,193,123,0.3);">
+          <div style="display:flex; align-items:center; gap:9px;">
+            <img src="${GameEngine.getChildPortrait(selChild)}" class="npc-avatar" style="width:52px; height:64px;">
+            <div>
+              <strong style="color:var(--gold-bright);">${esc(selChild.name)}</strong>（${selChild.age}歲 · ${selChild.role}）<br>
+              <span style="font-size:12px; color:var(--text-sub);">文${selChild.stats.lit} · 武${selChild.stats.mar} · 藝${selChild.stats.art} · 魅${selChild.stats.cha}</span>
+            </div>
+          </div>
+          <div style="text-align:center;">
+            <span class="pill ${isBetrothedPair ? "pill-plum" : (curBond >= 15 ? "pill-gold" : "pill-cyan")}">${isBetrothedPair ? "已訂世交童稚幼約" : `${bondTitle} · 情誼 ${curBond}`}</span>
+            <div style="font-size:11.5px; color:var(--text-sub); margin-top:4px;">本月同遊 ${playUsed}/2 次</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:9px;">
+            <img src="${GameEngine.getNpcChildPortrait(selNc)}" class="npc-avatar" style="width:52px; height:64px;">
+            <div>
+              <strong style="color:var(--cyan);">${esc(selNc.name)}</strong>（${selNc.age}歲 · ${selNc.role}）<br>
+              <span style="font-size:12px; color:var(--text-sub);">${esc(cl ? cl.name : "市井")} · 親長 ${esc(selNc.fatherName)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <h4>二、安排兩小互動方式</h4>
+        <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub); line-height:1.6;">自家孩子與朋友幼子往來不僅能增進雙方才學與兩家情誼，累積情誼達 15 以上更可互換長命玉鎖訂下「童稚幼約」；待對方年滿 16 歲加冠入冊九州名流後，將延續兒時情分與關注！</p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="btn btn-jade" ${pCap || playUsed >= 2 || st.resources.silver < 15 || st.player.stamina < 2 ? "disabled" : ""} onclick="GameEngine.arrangeChildPlaydate('${selChild.id}','${selNc.id}','play')">放紙鳶嬉戲同遊（15兩 · 2體力 · 兩小情誼+5 · 武藝魅力+1 · 親長友誼+3）</button>
+          <button class="btn btn-gold" ${pCap || playUsed >= 2 || st.resources.silver < 20 || st.player.stamina < 2 ? "disabled" : ""} onclick="GameEngine.arrangeChildPlaydate('${selChild.id}','${selNc.id}','poetry')">書齋聯句吟詩書畫（20兩 · 2體力 · 兩小情誼+5 · 文藝各+2 · 聲望+2）</button>
+          <button class="btn btn-primary" ${pCap || compDone || st.resources.silver < 35 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.inviteStudyCompanion('${selNc.id}','${selChild.id}')">${compDone ? "本月世家伴讀已邀" : "邀入府中同窗伴讀（35兩 · 4體力 · 兩小情誼+5 · 文+3藝+2 · 家族關係+4）"}</button>
+          <button class="btn btn-plum" ${!canBetroth ? "disabled" : ""} onclick="GameEngine.arrangeChildPlaydate('${selChild.id}','${selNc.id}','betroth')">${isBetrothedPair ? "已互換玉鎖訂立世交幼約" : (curBond < 15 ? `互換長命玉鎖 · 訂世交幼約（需情誼 15，目前 ${curBond} · 50兩）` : (selChild.age < 3 || selNc.age < 3 ? "須雙方皆滿 3 歲方可訂立童稚幼約" : "互換長命玉鎖 · 訂立世交童稚幼約（50兩 · 親長友誼+5 · 兩族+5）"))}</button>
+        </div>
+      </div>
+    `;
+  }
+
   function setChildFilter(mode) { uiState.childFilter = mode || "all"; renderActiveModal(); }
   function setGeneFilter(mode) { uiState.geneFilter = mode || "all"; renderActiveModal(); }
   function setBrothelRole(role) { uiState.brothelRole = role || "auto"; renderActiveModal(); }
@@ -7031,7 +7325,7 @@ const GameUI = (() => {
   }
 
   return {
-    init, openModal, closeModal, openLightbox, openNpcDetail, openIntimacyModal, openNpIntimacyModal, openFestivalInviteModal, submitFestivalInvite, setMobilePane,
+    init, openModal, closeModal, openLightbox, openNpcDetail, openIntimacyModal, openNpIntimacyModal, openFestivalInviteModal, submitFestivalInvite, openChildSocialModal, setChildSocialSelection, setMobilePane,
     pickEventChoice, setIntimacyField, toggleNpPartner, resetIntimacyResult, confirmIntimacy, triggerMonthlyRoom, setMonthlyRoomRole, setBrothelRole, setBrothelContra, setChildFilter, setGeneFilter, setSubTab,
     selectMapPref, claimGazetteIntro, trackGazetteLead, untrackGazetteLead, investigateGazetteLead, claimGazetteAd, claimGazetteLiterary, spendLegacy, updateSetting,
     stepDuel, autoResolveDuel, triggerCustomPortrait,
