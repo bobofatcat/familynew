@@ -1,4 +1,4 @@
-// Complete character name whitelist (688 names) and curated 309-portrait signature profiles.
+// Complete character name whitelist (700 names) and curated 348-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -70,10 +70,12 @@ const ALLOWED_CHARACTER_NAMES = [
   "齊司禮", "查理蘇", "夏鳴星", "陸沉", "蕭逸", "葉月珪", "守村櫻彌", "三原色", "鈴鹿和馬", "姬條圓",
   "日比谷涉", "冰室零一", "天之橋一鶴", "蒼樹千晴", "天童壬", "佐伯瑛", "志波勝己", "冰上格", "針谷幸之進", "克里斯多福",
   "天地翔太", "若王子貴文", "真咲元春", "赤城一雪", "真嵨太郎", "古森拓", "相樂總三", "天草流", "壬氏", "高順",
-  "久堂清霞", "五道佳斗", "辰石幸次", "辰石一志", "鶴木新", "洛克薩斯", "索拉", "里克"
+  "久堂清霞", "五道佳斗", "辰石幸次", "辰石一志", "鶴木新", "洛克薩斯", "索拉", "里克",
+  "南部響介", "布魯克林", "伊達隆聖", "萊迪斯", "英格蘭姆", "羅素", "真宮寺祐", "安籐正樹", "桑格", "艾爾薩姆",
+  "奇里亞姆", "北村開"
 ];
 
-// 148 Signature NPC profiles mapped 1-to-1 to npc_01..npc_148 across all 13 hairstyles,
+// 348 Signature NPC profiles mapped 1-to-1 to npc_01..npc_348 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -436,5 +438,18 @@ const FEATURED_NPC_PROFILES = [
   { name: "安格芒特", role: "攻", personality: "外冷內熱", occId: "occ_thug", clanId: "clan_blackmarket", rank: 7, prefId: "pref_taiyuan", portraitKey: "npc_333", age: 25, stats: { lit: 84, mar: 94, com: 80, art: 78, sch: 94, cha: 95, luc: 76 }, traits: ["奇骨貫頂", "神機妙算"], bio: "銀白長髮以玄銀簪墨帶半束、深邃暗眸隱含憂鬱堅毅的埋骨地暗影潛伏使，著玄灰銀紋潛行勁袍，身負重擔行於多方暗流之間卻始終守護舊情。" },
   { name: "喬萬尼", role: "攻", personality: "偏執深情", occId: "occ_noble", clanId: "clan_danyang", rank: 8, prefId: "pref_danyang", portraitKey: "npc_334", age: 27, stats: { lit: 92, mar: 78, com: 92, art: 94, sch: 96, cha: 98, luc: 82 }, traits: ["貴人之相", "神機妙算"], bio: "銀白長髮背梳束銀紫貴冠、憂鬱紫羅蘭眸流露深沉執念的花願紙鶴世家公子，著紺藍月白銀繡仙鶴錦袍配紫晶扣，優雅從容卻暗懷驚天逆願。" },
   { name: "馬爾克斯", role: "受", personality: "務實忠誠", occId: "occ_graincloth", clanId: "clan_market", rank: 4, prefId: "pref_kuaiji", portraitKey: "npc_335", age: 23, stats: { lit: 80, mar: 60, com: 96, art: 92, sch: 80, cha: 93, luc: 90 }, traits: ["商聖轉世", "吉星高照"], bio: "暖淺棕長髮以青藍絲帶金釵半束、清澈天藍眼眸真誠溫和的世代華服布莊少東家，著月白青藍金繡花卉商袍，熱忱待客且手藝精湛。" },
-  { name: "梅戈希爾", role: "攻", personality: "沉穩儒雅", occId: "occ_general", clanId: "clan_sanchuan", rank: 9, prefId: "pref_sanchuan", portraitKey: "npc_336", age: 28, stats: { lit: 90, mar: 94, com: 86, art: 80, sch: 94, cha: 96, luc: 86 }, traits: ["奇骨貫頂", "武聖轉世"], bio: "深湛藍長髮高束金藍族長冠、沉穩冷藍眼眸威儀內斂的帕克索爾世族之主，著藏青玄黑織金古雲重袍配藍寶扣，理智剛毅且獨力扛起一族興衰。" }
+  { name: "梅戈希爾", role: "攻", personality: "沉穩儒雅", occId: "occ_general", clanId: "clan_sanchuan", rank: 9, prefId: "pref_sanchuan", portraitKey: "npc_336", age: 28, stats: { lit: 90, mar: 94, com: 86, art: 80, sch: 94, cha: 96, luc: 86 }, traits: ["奇骨貫頂", "武聖轉世"], bio: "深湛藍長髮高束金藍族長冠、沉穩冷藍眼眸威儀內斂的帕克索爾世族之主，著藏青玄黑織金古雲重袍配藍寶扣，理智剛毅且獨力扛起一族興衰。" },
+  // 12 Newly Added Super Robot Wars Original Generation Long-Haired Pure-Human Ancient-Style Profiles (npc_337..npc_348)
+  { name: "南部響介", role: "攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_taiyuan", rank: 8, prefId: "pref_taiyuan", portraitKey: "npc_337", age: 22, stats: { lit: 78, mar: 96, com: 76, art: 68, sch: 90, cha: 94, luc: 95 }, traits: ["武聖轉世", "吉星高照"], bio: "深褐長髮挑染淺金縷絲半束垂肩、棕眸冷峻沈毅的古鐵衝鋒隊少將，著深赤玄黑銀雲紋武袍，寡言冷面卻最敢押注絕境奇招，暗中護短至深。" },
+  { name: "布魯克林", role: "受", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_nanjun", rank: 6, prefId: "pref_nanjun", portraitKey: "npc_338", age: 19, stats: { lit: 82, mar: 93, com: 70, art: 76, sch: 80, cha: 95, luc: 86 }, traits: ["武聖轉世", "奇骨貫頂"], bio: "金髮高束馬尾垂落雙肩、湛藍清眸洋溢赤誠熱血的虎龍銳士少年將，著象牙藏青金繡虎雲武袍配朱紅胸繩，正直忠厚而臨陣一往無前。" },
+  { name: "伊達隆聖", role: "互攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_sanchuan", rank: 6, prefId: "pref_sanchuan", portraitKey: "npc_339", age: 18, stats: { lit: 76, mar: 94, com: 68, art: 82, sch: 84, cha: 94, luc: 92 }, traits: ["武聖轉世", "吉星高照"], bio: "深藍長髮恣意高束馬尾、碧藍亮眸含著無畏笑意的天才念動少年將，著雪白蔚藍朱邊銀紋勁袍，癡迷奇巧兵械且滿懷俠骨豪情。" },
+  { name: "萊迪斯", role: "受", personality: "端方克制", occId: "occ_noble", clanId: "clan_danyang", rank: 8, prefId: "pref_danyang", portraitKey: "npc_340", age: 19, stats: { lit: 94, mar: 90, com: 84, art: 86, sch: 93, cha: 96, luc: 84 }, traits: ["貴人之相", "奇骨貫頂"], bio: "淺金直長髮簪銀藍雲釵半束、墨眸冷靜端雅的名門布蘭修泰因次公子，著月白藏青銀雲紋華袍配天青內領，自律克己且精於遠程奇策。" },
+  { name: "英格蘭姆", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 9, prefId: "pref_capital", portraitKey: "npc_341", age: 27, stats: { lit: 96, mar: 95, com: 82, art: 84, sch: 99, cha: 97, luc: 84 }, traits: ["神機妙算", "奇骨貫頂"], bio: "深藍紫長髮順梳低束垂肩、灰藍銳眸神色莫測的京畿兵學總教習與幕後策士，著玄靛暗紫銀紋絳領長袍，冷靜深沉而胸中自有驚世佈局。" },
+  { name: "羅素", role: "受", personality: "務實忠誠", occId: "occ_general", clanId: "clan_nanjun", rank: 4, prefId: "pref_nanjun", portraitKey: "npc_342", age: 20, stats: { lit: 80, mar: 86, com: 76, art: 72, sch: 84, cha: 90, luc: 88 }, traits: ["龜年鶴壽", "吉星高照"], bio: "深栗長髮以素布帶低束、溫潤棕眸含著敦厚笑意的邊營鐵衛護軍校尉，著青灰墨黛素領樸雅武袍，行事穩重克勤，最擅固守陣線護佑同袍。" },
+  { name: "真宮寺祐", role: "互攻", personality: "驕矜風流", occId: "occ_gambler", clanId: "clan_market", rank: 5, prefId: "pref_guangling", portraitKey: "npc_343", age: 22, stats: { lit: 82, mar: 88, com: 88, art: 86, sch: 86, cha: 95, luc: 96 }, traits: ["吉星高照", "命犯桃花"], bio: "暖褐不羈長髮額繫墨綠長巾、棕眸閃亮掛著爽朗壞笑的百巧工匠兼奇運浪客，著素白松綠斜繫赤褐編繩武袍，嘴甜風趣且關鍵時刻總逢奇運。" },
+  { name: "安籐正樹", role: "互攻", personality: "桀驁剛烈", occId: "occ_general", clanId: "clan_shu", rank: 7, prefId: "pref_shu", portraitKey: "npc_344", age: 19, stats: { lit: 72, mar: 97, com: 68, art: 76, sch: 78, cha: 96, luc: 94 }, traits: ["武聖轉世", "天生反骨"], bio: "翠綠隨風長髮半束垂落雙肩、澄翠明眸意氣風發的蜀地疾風劍俠，著銀白青翠風雲金邊武袍，性情直率熱血且劍影快如流風，唯獨出了名地極易迷路。" },
+  { name: "桑格", role: "攻", personality: "端方克制", occId: "occ_general", clanId: "clan_taiyuan", rank: 10, prefId: "pref_taiyuan", portraitKey: "npc_345", age: 32, stats: { lit: 86, mar: 99, com: 72, art: 74, sch: 91, cha: 96, luc: 88 }, traits: ["武聖轉世", "奇骨貫頂"], bio: "銀白雄偉長髮背梳低束、濃眉棕眸威壓如嶽的鎮國斷惡大將軍，著深赤玄黑古金雲紋大袍，恪守武人正道且揮斬重刀所向披靡，浩然正氣震懾九州。" },
+  { name: "艾爾薩姆", role: "攻", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_346", age: 29, stats: { lit: 95, mar: 96, com: 90, art: 96, sch: 96, cha: 98, luc: 90 }, traits: ["貴人之相", "武聖轉世"], bio: "鎏金長髮流瀉如瀑、灰藍雙眸從容篤定的布蘭修泰因名門長子與黑馬名帥，著玄黑緋紅織金卷雲貴袍，文武雙絕更精於烹飪雅藝，舉止貴氣逼人。" },
+  { name: "奇里亞姆", role: "攻", personality: "清冷克制", occId: "occ_official", clanId: "clan_crown", rank: 9, prefId: "pref_capital", portraitKey: "npc_347", age: 30, stats: { lit: 94, mar: 94, com: 84, art: 82, sch: 98, cha: 95, luc: 86 }, traits: ["神機妙算", "奇骨貫頂"], bio: "深靛紫柔順長髮半束垂肩、墨眸深沉難測的皇城內衛密使與情報重臣，著藏青暗紫銀紋素領官袍，冷靜周密洞察先機，獨守諸般隱秘以安天下。" },
+  { name: "北村開", role: "攻", personality: "沉穩儒雅", occId: "occ_general", clanId: "clan_sanchuan", rank: 9, prefId: "pref_sanchuan", portraitKey: "npc_348", age: 36, stats: { lit: 84, mar: 97, com: 76, art: 74, sch: 94, cha: 93, luc: 88 }, traits: ["武聖轉世", "龜年鶴壽"], bio: "深栗長髮束頂髻簪古銅釵、蓄修整八字鬚而棕眸威嚴的軍中鐵血總教頭，著松綠玄青古銅幾何紋大將袍，治軍嚴謹身經百戰，口冷心熱最護門下弟子。" }
 ];
