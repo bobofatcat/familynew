@@ -1,4 +1,4 @@
-// Complete character name whitelist (743 names) and curated 505-portrait signature profiles.
+// Complete character name whitelist (743 names) and curated 512-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -79,7 +79,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "安里", "西珀", "德洛斯", "平鯨", "米修", "千玄", "希亞紗", "伊凡", "烏因", "席爾", "達克托"
 ];
 
-// 505 Signature NPC profiles mapped 1-to-1 to npc_01..npc_505 across all 13 hairstyles,
+// 512 Signature NPC profiles mapped 1-to-1 to npc_01..npc_512 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -629,5 +629,13 @@ const FEATURED_NPC_PROFILES = [
   { name: "伊凡", role: "受", personality: "清雅病弱", occId: "occ_courtesan", clanId: "clan_nanhai", rank: 6, prefId: "pref_nanhai", portraitKey: "npc_502", age: 20, stats: { lit: 88, mar: 62, com: 74, art: 96, sch: 82, cha: 98, luc: 84 }, traits: ["冰肌玉骨", "體有異香"], bio: "淺天藍銀輝長髮束銀珠髮冠、澄澈蔚藍眸光如水波瀲灩的南海銀湖清雅逸士，著素雪淺藍銀金水波紋交領廣袖長袍佩青玉，性情敏銳纖柔、略帶羞怯，熟稔後卻格外真誠黏人。" },
   { name: "烏因", role: "攻", personality: "桀驁剛烈", occId: "occ_healer", clanId: "clan_shu", rank: 6, prefId: "pref_shu", portraitKey: "npc_503", age: 25, stats: { lit: 78, mar: 94, com: 76, art: 78, sch: 84, cha: 96, luc: 88 }, traits: ["百毒不侵", "天生神力"], bio: "深炭黑不羈長髮以銀簪松青編繩高束、清亮碧青眼眸噙著灑脫笑意的巴蜀山林草藥遊俠，著玄墨松青銀藤交領武袍佩藥香囊與碧玉，野性不拘禮法、身手敏捷，熟識萬千奇花百草。" },
   { name: "席爾", role: "攻", personality: "溫潤腹黑", occId: "occ_broker", clanId: "clan_danyang", rank: 9, prefId: "pref_danyang", portraitKey: "npc_504", age: 25, stats: { lit: 94, mar: 76, com: 99, art: 88, sch: 98, cha: 98, luc: 90 }, traits: ["商聖轉世", "神機妙算"], bio: "深午夜藍柔長髮束金藍寶石冠、湛藍銳眸配左眼金絲單片眼鏡與垂鍊的石楠商會東主，著深藍銀白鎏金花雲交領錦袍執摺扇，談笑間權衡等價契約，優雅周到而算無遺策。" },
-  { name: "達克托", role: "互攻", personality: "驕矜風流", occId: "occ_storyteller", clanId: "clan_guangling", rank: 6, prefId: "pref_guangling", portraitKey: "npc_505", age: 21, stats: { lit: 78, mar: 92, com: 84, art: 97, sch: 82, cha: 98, luc: 90 }, traits: ["琴仙轉世", "玉樹臨風"], bio: "健康麥色肌膚、深褐挑金絲狂放長髮高束金環赤帶、燦金琥珀明眸笑意張揚的西域胡旋武舞名伶，著緋紅玄墨鎏金火雲交領勁袍配金環護腕，身法靈動奪目，熱情奔放教人移不開眼。" }
+  { name: "達克托", role: "互攻", personality: "驕矜風流", occId: "occ_storyteller", clanId: "clan_guangling", rank: 6, prefId: "pref_guangling", portraitKey: "npc_505", age: 21, stats: { lit: 78, mar: 92, com: 84, art: 97, sch: 82, cha: 98, luc: 90 }, traits: ["琴仙轉世", "玉樹臨風"], bio: "健康麥色肌膚、深褐挑金絲狂放長髮高束金環赤帶、燦金琥珀明眸笑意張揚的西域胡旋武舞名伶，著緋紅玄墨鎏金火雲交領勁袍配金環護腕，身法靈動奪目，熱情奔放教人移不開眼。" },
+  // 7 Newly Painted Omerta ~Chinmoku no Okite~ Long-Haired Pure-Human Ancient-Style Profiles (npc_506..npc_512)
+  { name: "遠野梓", role: "受", personality: "外冷內熱", occId: "occ_thug", clanId: "clan_blackmarket", rank: 6, prefId: "pref_nanjun", portraitKey: "npc_506", age: 18, stats: { lit: 78, mar: 92, com: 72, art: 76, sch: 84, cha: 96, luc: 78 }, traits: ["武聖轉世", "天生反骨"], bio: "烏黑微亂長髮以銀簪緋帶半束、暗赤琥珀銳眸滿懷戒備的冷冽少年刺客，著玄墨煙灰緋銀雲紋寬袖交領長袍佩墨玉，身負家仇而滿身荊棘，卸下防備時卻流露出令人動容的脆弱執著。" },
+  { name: "橘陽司", role: "攻", personality: "朗潤赤誠", occId: "occ_gambler", clanId: "clan_blackmarket", rank: 7, prefId: "pref_guangling", portraitKey: "npc_507", age: 28, stats: { lit: 76, mar: 94, com: 84, art: 80, sch: 84, cha: 96, luc: 90 }, traits: ["武聖轉世", "吉星高照"], bio: "微亂燦金長髮以古銅簪高束、下頜微蓄淺鬍渣而冷藍灰眸笑意爽朗的江湖快意遊俠，著琥珀金褐玄墨火雲紋交領武袍佩琥珀玉，嘴快愛開玩笑看似隨性不羈，關鍵時刻卻極重義氣。" },
+  { name: "藤堂莊一郎", role: "攻", personality: "沉穩儒雅", occId: "occ_storyteller", clanId: "clan_market", rank: 8, prefId: "pref_danyang", portraitKey: "npc_508", age: 43, stats: { lit: 96, mar: 82, com: 94, art: 90, sch: 98, cha: 95, luc: 88 }, traits: ["神機妙算", "靈心慧眼"], bio: "銀灰偏分長髮以烏木銀簪半束、細長琥珀溫眸深不可測的丹陽名樓掌櫃與江湖情報大宗師，著炭灰暗絳銀雲交領廣袖雅袍佩煙玉，儒雅從容、洞悉天下黑白脈絡，予人無比厚重的包容氣度。" },
+  { name: "霧生禮司", role: "互攻", personality: "端方克制", occId: "occ_general", clanId: "clan_chenliu", rank: 8, prefId: "pref_chenliu", portraitKey: "npc_509", age: 26, stats: { lit: 86, mar: 96, com: 78, art: 76, sch: 88, cha: 96, luc: 82 }, traits: ["武聖轉世", "心如止水"], bio: "深栗直長髮束銀墨高髻、劍眉深棕銳眸凜然嚴肅的鐵面巡檢出身名將，著雪白內領襯墨藍暗絳銀紋交領武袍佩長劍，自律剛正、忠誠護主，冷硬外表下藏著一腔赤誠柔情。" },
+  { name: "瑠夏", role: "攻", personality: "驕矜風流", occId: "occ_noble", clanId: "clan_nanhai", rank: 10, prefId: "pref_nanhai", portraitKey: "npc_510", age: 29, stats: { lit: 88, mar: 94, com: 98, art: 92, sch: 96, cha: 99, luc: 92 }, traits: ["龍章鳳姿", "商聖轉世"], bio: "燦金流瀑長髮冠鎏金獅首玉冠、澄澈湛藍碧眼伴爽朗貴氣笑靨的南海巨閥霸主，著朱紅玄墨金獅祥雲重錦交領華袍佩白玉帶，人前如雄獅般豪邁愛鬧、深得部眾擁戴，內裡卻果決冷冽。" },
+  { name: "宇賀神劍", role: "受", personality: "清冷克制", occId: "occ_official", clanId: "clan_blackmarket", rank: 9, prefId: "pref_capital", portraitKey: "npc_511", age: 27, stats: { lit: 98, mar: 84, com: 92, art: 86, sch: 99, cha: 98, luc: 80 }, traits: ["過目不忘", "冰肌玉骨"], bio: "烏黑直長髮束朱漆銀簪、冷峻鋼灰眸架附銀鍊朱紅框眼鏡且左眼角點淚痣的冰冷刑名大司幕，雙手常戴純白絲質手套、著玄墨朱銀幾何紋交領官儒袍，潔癖偏執而精明絕倫，唯有深交方見其纖細脆弱。" },
+  { name: "劉漸", role: "攻", personality: "霸道梟雄", occId: "occ_noble", clanId: "clan_blackmarket", rank: 11, prefId: "pref_capital", portraitKey: "npc_512", age: 30, stats: { lit: 94, mar: 98, com: 96, art: 92, sch: 99, cha: 99, luc: 88 }, traits: ["龍章鳳姿", "神機妙算"], bio: "膚如凝雪、鴉羽墨黑流瀑長髮冠金龍玉冠、璀璨琥珀金眸噙著危險妖冶笑意的龍首幫至尊梟雄，一襲純白織金盤龍重錦交領華袍配白玉金帶，手段狠辣而風華絕代，談笑間掌控九州暗潮。" }
 ];
