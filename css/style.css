@@ -468,6 +468,8 @@ body.theme_minimal { background: #0b0d14; }
 .res-pill.res-jade strong { color: var(--jade); }
 .res-pill.res-plum strong { color: var(--plum); }
 .res-pill.res-cyan strong { color: var(--cyan); }
+.res-pill.res-crimson { border-color: rgba(226,95,112,0.85); background: rgba(168,36,54,0.28); }
+.res-pill.res-crimson strong { color: #ff8e9c; }
 
 .nav-row {
   display: flex;
