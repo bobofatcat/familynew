@@ -1,4 +1,4 @@
-// Complete character name whitelist (700 names) and curated 360-portrait signature profiles.
+// Complete character name whitelist (700 names) and curated 363-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -75,7 +75,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "奇里亞姆", "北村開"
 ];
 
-// 360 Signature NPC profiles mapped 1-to-1 to npc_01..npc_360 across all 13 hairstyles,
+// 363 Signature NPC profiles mapped 1-to-1 to npc_01..npc_363 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -464,5 +464,9 @@ const FEATURED_NPC_PROFILES = [
   { name: "巴修", role: "攻", personality: "端方克制", occId: "occ_general", clanId: "clan_chenliu", rank: 10, prefId: "pref_chenliu", portraitKey: "npc_357", age: 36, stats: { lit: 84, mar: 98, com: 72, art: 74, sch: 90, cha: 94, luc: 82 }, traits: ["武聖轉世", "龜年鶴壽"], bio: "鎏金長髮高束銅簪、蓄短鬚而左眉斜貫舊疤且鋼藍眼眸堅毅如鐵的達瑪斯卡護國名將，著緋紅月白古銅紋戰袍，蒙冤不屈誓以忠誠護衛王城與百姓。" },
   { name: "拉薩", role: "受", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_358", age: 18, stats: { lit: 96, mar: 78, com: 90, art: 94, sch: 95, cha: 97, luc: 90 }, traits: ["貴人之相", "文魁轉世"], bio: "深褐柔順長髮斜分劉海束藍寶金冠、湛藍清眸溫雅仁善的索利多爾帝國幼皇子，著墨青松綠描金雲紋錦袍佩藍寶領扣，年少老成一心止戈安民。" },
   { name: "霍普", role: "受", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_kuaiji", rank: 8, prefId: "pref_kuaiji", portraitKey: "npc_359", age: 21, stats: { lit: 98, mar: 76, com: 86, art: 90, sch: 98, cha: 96, luc: 88 }, traits: ["文魁轉世", "神機妙算"], bio: "銀白順長髮以素銀絲帶半束頂髻、晴藍明眸清澈溫潤的學院首席大儒與年少名卿，著純白銀灰幾何紋儒袍襯暖金內領，歷經磨難而愈見堅韌明智。" },
-  { name: "諾艾爾", role: "互攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_shu", rank: 6, prefId: "pref_shu", portraitKey: "npc_360", age: 19, stats: { lit: 78, mar: 95, com: 72, art: 76, sch: 86, cha: 95, luc: 90 }, traits: ["武聖轉世", "吉星高照"], bio: "深栗微亂長髮高束游俠馬尾、蔚藍清眸燃著希望之火的荒原雙劍獵手少年，著海藍玄灰赤褐菱紋邊境勁袍，穿越滄桑絕境仍懷赤子仁心。" }
+  { name: "諾艾爾", role: "互攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_shu", rank: 6, prefId: "pref_shu", portraitKey: "npc_360", age: 19, stats: { lit: 78, mar: 95, com: 72, art: 76, sch: 86, cha: 95, luc: 90 }, traits: ["武聖轉世", "吉星高照"], bio: "深栗微亂長髮高束游俠馬尾、蔚藍清眸燃著希望之火的荒原雙劍獵手少年，著海藍玄灰赤褐菱紋邊境勁袍，穿越滄桑絕境仍懷赤子仁心。" },
+  // 3 Newly Painted Kingdom Hearts Long-Haired Pure-Human Ancient-Style Profiles (npc_361..npc_363)
+  { name: "洛克薩斯", role: "受", personality: "外冷內熱", occId: "occ_general", clanId: "clan_danyang", rank: 6, prefId: "pref_danyang", portraitKey: "npc_361", age: 18, stats: { lit: 82, mar: 95, com: 72, art: 84, sch: 86, cha: 97, luc: 82 }, traits: ["武聖轉世", "奇骨貫頂"], bio: "耀金張揚長髮以玄灰絲帶半束、蔚藍明眸帶著一抹黃昏悵然與執著的雙刃少年俠客，著素白玄黑銀紋絳領錦袍配古銀結扣，沉默堅韌且最珍視摯友相伴之日。" },
+  { name: "索拉", role: "互攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_nanhai", rank: 6, prefId: "pref_nanhai", portraitKey: "npc_362", age: 18, stats: { lit: 76, mar: 96, com: 78, art: 84, sch: 82, cha: 97, luc: 96 }, traits: ["武聖轉世", "吉星高照"], bio: "栗褐蓬鬆長髮以緋金長帶高束馬尾、晴海湛藍雙眸燦若朝陽的海島少年游俠，頸懸古銀王冠墜著朱紅玄黑描金雲袍，赤誠樂觀，憑一顆無畏真心牽繫九州羈絆。" },
+  { name: "里克", role: "攻", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_nanhai", rank: 8, prefId: "pref_nanhai", portraitKey: "npc_363", age: 20, stats: { lit: 90, mar: 97, com: 80, art: 86, sch: 93, cha: 98, luc: 88 }, traits: ["武聖轉世", "貴人之相"], bio: "銀白柔長髮束銀金冠簪披垂雙肩、碧海青眸冷靜溫沉的黎明之路少年劍士，著暮藍玄黑素領金銀幾何紋華袍，步過幽暗而臻至澄明，永遠沉著守護摯友前路。" }
 ];
