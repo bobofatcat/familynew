@@ -1265,25 +1265,25 @@ const CLAN_CLASSICS = [
 ];
 
 const ITEM_CATALOG = [
-  { id: "book_analects", name: "《四書集註》", type: "book", price: 90, stat: "lit", value: 6, desc: "科舉必讀經義典籍，研讀可增文才 +3。" },
-  { id: "book_artofwar", name: "《孫吳兵略》", type: "book", price: 110, stat: "mar", value: 6, desc: "古代行軍布陣兵書，研讀可增武藝 +3。" },
-  { id: "book_merchant", name: "《陶朱貨殖錄》", type: "book", price: 110, stat: "com", value: 6, desc: "商聖遺篇，記盡囤積居奇之法，研讀增商才 +3。" },
-  { id: "book_music", name: "《廣陵琴譜》", type: "book", price: 100, stat: "art", value: 6, desc: "名家手抄古譜，研讀可增藝才 +3。" },
-  { id: "book_intrigue", name: "《縱橫策論》", type: "book", price: 130, stat: "sch", value: 7, desc: "朝堂權謀與游說秘本，研讀可增計謀 +4。" },
+  { id: "book_analects", name: "《四書集註》", type: "book", price: 90, stat: "lit", value: 3, desc: "科舉必讀經義典籍，研讀可增文才 +3。" },
+  { id: "book_artofwar", name: "《孫吳兵略》", type: "book", price: 110, stat: "mar", value: 3, desc: "古代行軍布陣兵書，研讀可增武藝 +3。" },
+  { id: "book_merchant", name: "《陶朱貨殖錄》", type: "book", price: 110, stat: "com", value: 3, desc: "商聖遺篇，記盡囤積居奇之法，研讀增商才 +3。" },
+  { id: "book_music", name: "《廣陵琴譜》", type: "book", price: 100, stat: "art", value: 3, desc: "名家手抄古譜，研讀可增藝才 +3。" },
+  { id: "book_intrigue", name: "《縱橫策論》", type: "book", price: 130, stat: "sch", value: 4, desc: "朝堂權謀與游說秘本，研讀可增計謀 +4。" },
   { id: "book_opera", name: "《牡丹亭秘本》", type: "book", price: 85, stat: "cha", value: 5, desc: "風雅戲曲話本，研讀增魅力 +5，亦極受世家公子喜愛。" },
   { id: "med_heal", name: "金瘡玉露膏", type: "medicine", price: 75, health: 5, desc: "名醫配製傷藥，立即恢復健康 +5、消除傷病。" },
   { id: "med_fetus", name: "紫蘇安胎飲", type: "medicine", price: 120, fetalCare: 5, desc: "太醫院安胎良方，服後令有孕之人胎象大穩、健康 +4、心情 +4。" },
   { id: "med_fertility", name: "麒麟送子湯", type: "medicine", price: 240, fertilityBoost: 0.25, desc: "溫陽固本奇藥，歡好前服用可令當次被內射方受孕率額外 +25%（疊加至 40%）。" },
   { id: "med_contraceptive", name: "玉露避子湯", type: "medicine", price: 85, contraceptive: true, desc: "名醫秘配清涼草藥湯，歡好時服用可令當次受孕機率降至 0%，最宜防範婚前或外室意外受孕。" },
   { id: "med_aphrodisiac", name: "合歡醉春散", type: "medicine", price: 180, aphrodisiac: true, desc: "西域傳入的催情異香，歡好時觸發熾烈忘情劇情，好感與情動大幅激增。" },
-  { id: "med_longevity", name: "龜齡延壽丹", type: "medicine", price: 680, lifespan: 8, desc: "珍稀養生大藥，服用後壽元上限 +4 年、健康全滿。" },
+  { id: "med_longevity", name: "龜齡延壽丹", type: "medicine", price: 680, lifespan: 4, desc: "珍稀養生大藥，服用後壽元上限 +4 年、健康全滿。" },
   { id: "med_mood", name: "醉仙桃花釀", type: "medicine", price: 65, mood: 5, stamina: 5, desc: "會稽佳釀，獨飲或對酌皆宜，心情 +5、體力 +5。" },
-  { id: "gift_sachet", name: "艾草香囊", type: "gift", price: 42, affinity: 6, desc: "貨郎攤上常見的精巧香囊，物美價廉，前期贈人增友誼 +3。" },
-  { id: "gift_silk", name: "蘇繡絲帕", type: "gift", price: 85, affinity: 8, desc: "江南名工蘇繡冰絲方帕，暗繡蘭草雲紋，贈予心儀之人增友誼 +4 與愛戀。" },
-  { id: "gift_fan", name: "湘妃竹折扇", type: "gift", price: 110, affinity: 7, desc: "名家題詩折扇，贈予文人雅士極易博得歡心。" },
-  { id: "gift_jade", name: "羊脂白玉珮", type: "gift", price: 220, affinity: 7, desc: "溫潤無瑕的古玉，贈予心儀之人好感大增。" },
-  { id: "gift_sword", name: "青釭佩劍", type: "gift", price: 280, affinity: 8, combat: 7, desc: "寒光凜冽的寶劍，既可自佩增戰力，也可贈予武將結交。" },
-  { id: "gift_horse", name: "照夜玉獅子", type: "horse", price: 460, affinity: 8, combat: 9, desc: "日行千里的西域駿馬，大幅縮短跨郡行旅耗時並提升戰力。" },
+  { id: "gift_sachet", name: "艾草香囊", type: "gift", price: 42, affinity: 3, desc: "貨郎攤上常見的精巧香囊，物美價廉，前期贈人增友誼 +3。" },
+  { id: "gift_silk", name: "蘇繡絲帕", type: "gift", price: 85, affinity: 4, desc: "江南名工蘇繡冰絲方帕，暗繡蘭草雲紋，贈予心儀之人增友誼 +4 與愛戀。" },
+  { id: "gift_fan", name: "湘妃竹折扇", type: "gift", price: 110, affinity: 4, desc: "名家題詩折扇，贈予文人雅士極易博得歡心（友誼 +4）。" },
+  { id: "gift_jade", name: "羊脂白玉珮", type: "gift", price: 220, affinity: 5, desc: "溫潤無瑕的古玉，贈予心儀之人好感大增（友誼 +5）。" },
+  { id: "gift_sword", name: "青釭佩劍", type: "gift", price: 280, affinity: 5, combat: 5, desc: "寒光凜冽的寶劍，既可自佩增戰力，也可贈予武將結交（友誼 +5）。" },
+  { id: "gift_horse", name: "照夜玉獅子", type: "horse", price: 460, affinity: 5, combat: 5, desc: "日行千里的西域駿馬，大幅縮短跨郡行旅耗時並提升戰力（贈予友誼 +5）。" },
   // Intimate Relics (12 collectible romance artifacts)
   { id: "relic_oil", name: "沉水香玉露油", type: "relic", price: 220, charmBonus: 8, desc: "以南海沉香與茶油秘製，溫熱潤滑，令歡好纏綿倍添旖旎。" },
   { id: "relic_ribbon", name: "鮫綃紅綾帶", type: "relic", price: 260, charmBonus: 7, desc: "柔滑勝雪的紅綃絲帶，輕纏腕間便令帳中情趣橫生。" },
@@ -1303,27 +1303,27 @@ const REVENGE_ACTS = [
   {
     act: 1, title: "第一卷 · 廢墟殘牌", clueReq: 1, tierHint: "市井外圍線索（1–4條）：打工、說書、茶肆、市井奇遇偶有所獲（至少隔 3 月）",
     summary: "在殘破祖宅的瓦礫與茶肆流言中，你發現當年截殺車隊的「黑風寨」匪徒身佩軍中制式短弩，絕非尋常流寇。",
-    rewardRep: 7, rewardSilver: 90
+    rewardRep: 4, rewardSilver: 90
   },
   {
     act: 2, title: "第二卷 · 鬼童蹤跡", clueReq: 3, tierHint: "市井外圍線索（1–4條）：拼湊市井目擊與匪幫運贓風聲，查明當夜領隊匪首",
     summary: "順著暗市線索查出當夜帶隊劫殺的頭目正是盤踞山林的「鬼童丸」，他手裡竟握有你族當年的地契與半塊兵符。",
-    rewardRep: 8, rewardSilver: 140
+    rewardRep: 4, rewardSilver: 140
   },
   {
     act: 3, title: "第三卷 · 湘楚軍師", clueReq: 6, tierHint: "暗網深查線索（5–9條）：市井流言已難觸及核心，須憑暗探密諜、私獄審訊、別房密網、鬼市或買通匪線追查（至少隔 2 月）",
     summary: "逼問匪眾後得知真正調度截殺路線的幕後軍師乃長沙黑風寨的「茶朔洵」，此人與京中權貴密信往來長達五年。",
-    rewardRep: 9, rewardSilver: 200
+    rewardRep: 5, rewardSilver: 200
   },
   {
     act: 4, title: "第四卷 · 朝堂密卷", clueReq: 10, tierHint: "朝堂高階鐵證（10–14條）：須藉刑部覆審、御史巡按、朝堂密案事件，或家族達四階且暗探計謀≥75／塢堡圍牆Lv.3+私獄深審取得",
     summary: "結合大理寺舊檔與暗市帳冊，真相昭然若揭：當年你族掌握了朝中貪墨軍餉與勾結叛軍的鐵證，才遭借匪之手滅門封口。",
-    rewardRep: 9, rewardSilver: 260
+    rewardRep: 5, rewardSilver: 260
   },
   {
     act: 5, title: "終卷 · 血債血償", clueReq: 15, tierHint: "終戰昭雪（15條）：集滿 10 條鐵證後親率義師擊破長沙黑風總寨方可昭雪滿門",
     summary: "平定黑風匪巢、於金殿呈上血證昭雪滿門！先祖牌位重入太廟配享，家族沉冤得雪，世家威名響徹九州。",
-    rewardRep: 9, rewardSilver: 320
+    rewardRep: 5, rewardSilver: 320
   }
 ];
 
@@ -2597,4 +2597,262 @@ const PERSONALITY_ARCHETYPES = {
     desc: "步步試探、挑逗攻心、獨佔欲深，算盡天下卻唯獨向你交出底牌。",
     friendDesc: "棋逢對手、亦師亦友，最愛與你合謀拆局反坑權貴，表面損友嘴毒實則最靠得住。"
   }
+};
+
+// 5 Progressive Lewdness Tiers (0-100) governing sexual responsiveness, vocalizations, dirty talk & daring theme unlocks
+const LEWDNESS_TIERS = [
+  { tier: 0, min: 0, title: "清貞初涉", pillClass: "pill-cyan", desc: "尚守世家端方矜持，情事經驗尚淺，輕觸即耳根發紅，聲音克制羞赧。" },
+  { tier: 1, min: 20, title: "初解風情", pillClass: "pill-jade", desc: "漸諳雙男魚水之妙，外雖端雅自持，私下經撩撥撫慰便很快軟腰動情。" },
+  { tier: 2, min: 40, title: "諳熟魚水", pillClass: "pill-gold", desc: "身軀已牢記情慾律動，敏感處極易點燃，主動索吻迎合且低吟漸放。" },
+  { tier: 3, min: 60, title: "春潮難抑", pillClass: "pill-plum", desc: "動情極快、濕熱難收，偏愛深重刺激、秘器情趣與變換花樣，叫床直白纏綿。" },
+  { tier: 4, min: 80, title: "沉淪極樂", pillClass: "pill-crimson", desc: "骨血為情慾所馴，對各種體位、多人同衾與秘戲食髓知味，易達連綿絕頂與潮吹。" }
+];
+
+// Curated ancient-adapted consensual 1v1 intimacy play themes (excludes bestiality, incest, modern sci-fi/electronics, and 1v1 gang humiliation)
+// Works symmetrically whether protagonist acts as Top or Bottom; special modes unlock by lewdness or physiological state (pregnancy/lactation)
+const INTIMACY_PLAY_THEMES = [
+  { id: "theme_classic", name: "靈肉相融 · 經典溫存", cat: "tender", minLewd: 0, lewdGain: 2, desc: "順應場景自然鋪陳，細膩前戲與深情交合。" },
+  { id: "theme_oral", name: "唇舌侍奉 · 口交吮含", cat: "oral", minLewd: 0, lewdGain: 2, desc: "以溫軟唇舌細細含吞挑逗，濕熱吮吸直衝天靈。" },
+  { id: "theme_69", name: "六九互吮 · 雙向銷魂", cat: "oral", minLewd: 10, lewdGain: 3, desc: "頭腳相對同時以唇舌彼此取悅，雙重快感交疊。" },
+  { id: "theme_frottage", name: "雙玉相磨 · 互撫共慰", cat: "tender", minLewd: 0, lewdGain: 2, desc: "面對面緊貼以熱刃互磨並交手撫慰，黏膩水光四溢後再深埋。" },
+  { id: "theme_massage", name: "沉香推拿 · 情色按摩", cat: "tender", minLewd: 0, lewdGain: 2, desc: "溫熱沉香油抹遍肩背腰臀細細推拿，令身軀軟如春水後緩緩沒入。" },
+  { id: "theme_nipple", name: "乳首開發 · 酥麻失神", cat: "sensory", minLewd: 15, lewdGain: 3, desc: "反覆揉捏拉扯與舌尖舔弄胸前紅櫻，激出令人顫抖的頂尖敏感。" },
+  { id: "theme_rimming", name: "秘處吻舐 · 毒龍撩撥", cat: "oral", minLewd: 25, lewdGain: 3, desc: "以溫濕靈舌細細愛撫舔弄後穴褶皺與深處，逼出滿口羞恥泣吟。" },
+  { id: "theme_edging", name: "寸止控韻 · 欲仙欲死", cat: "control", minLewd: 25, lewdGain: 3, desc: "屢次將對方推至高潮邊緣卻驟然停手，直逼得淚眼央求方准釋放。" },
+  { id: "theme_milking", name: "極致榨精 · 連綿承歡", cat: "control", minLewd: 35, lewdGain: 3, desc: "受方主動絞緊腰臀吞吐索求，接連榨出數股滾燙濃精方肯罷休。" },
+  { id: "theme_dirtytalk", name: "枕畔淫語 · 耳語撩撥", cat: "sensory", minLewd: 20, lewdGain: 3, desc: "貼耳呢喃露骨情話與羞恥挑逗，令理智在字字灼心間徹底潰散。" },
+  { id: "theme_wild", name: "竹林假山 · 庭院野戰", cat: "scene", minLewd: 30, lewdGain: 3, noPregnant: true, desc: "於夜色假山竹林間屏息交合，隨時恐被僕役撞破的禁忌張力。" },
+  { id: "theme_carriage", name: "雕花馬車 · 行途暗歡", cat: "scene", minLewd: 25, lewdGain: 3, noPregnant: true, desc: "寬大軟轎與雕花馬車行進微晃，隨車輪顛簸暗中深頂承歡。" },
+  { id: "theme_icefire", name: "冰玉溫酒 · 冰火刺激", cat: "sensory", minLewd: 30, lewdGain: 3, noPregnant: true, desc: "以冰涼寒玉與溫熱花雕交替含吻劃過敏感處，冰火激盪魂飛天外。" },
+  { id: "theme_crossdress", name: "霓裳雲袖 · 華服反串", cat: "roleplay", minLewd: 20, lewdGain: 3, desc: "換上輕薄緋紅雲裳與珠釵描黛，絕美男兒身姿更添致命誘惑。" },
+  { id: "theme_lingerie", name: "薄紗肚兜 · 透膚羅衫", cat: "roleplay", minLewd: 15, lewdGain: 3, desc: "半透蘇繡冰絲羅衫與紅紗繫帶若隱若現，不卸半衣直接破入。" },
+  { id: "theme_beads_toy", name: "暖玉拉珠 · 秘器連環", cat: "toy", minLewd: 35, lewdGain: 3, noPregnant: true, desc: "先以溫熱連心拉珠與暖玉勢層層開拓抽拉，將幽道撩至汁水淋漓。" },
+  { id: "theme_bondage", name: "紅綾縛腕 · 束縛懸吊", cat: "bdsm", minLewd: 40, lewdGain: 3, noPregnant: true, desc: "以鮫綃紅綾反縛四肢或高懸腕間，在無力閃躲中承受步步逼近的深愛。" },
+  { id: "theme_bdsm", name: "主奴調教 · 戒尺輕拍", cat: "bdsm", minLewd: 45, lewdGain: 4, noPregnant: true, desc: "合意主奴情趣，玉尺輕拍臀肉與低聲喝令交錯，痛感化作滾燙快意。" },
+  { id: "theme_petplay", name: "絲帶頸環 · 跪伏犬侍", cat: "bdsm", minLewd: 50, lewdGain: 4, noPregnant: true, desc: "繫上錦繡鈴鐺頸帶，合意跪伏承歡侍主，羞恥感令春潮翻湧不止。" },
+  { id: "theme_mirror_shame", name: "菱鏡觀歡 · 羞恥潮吹", cat: "sensory", minLewd: 45, lewdGain: 4, noPregnant: true, desc: "正對銅鏡被迫直視交合浪態，羞恥疊加直逼失控潮吹與微顫失禁。" },
+  { id: "theme_wrestle", name: "榻上角力 · 摔跤壓制", cat: "rough", minLewd: 25, lewdGain: 3, noPregnant: true, desc: "雙雄榻上較力拉扯、翻身搶壓，汗水交融間將對方牢牢釘入錦褥。" },
+  { id: "theme_choke_rough", name: "掐頸深頂 · 粗暴掠奪", cat: "rough", minLewd: 50, lewdGain: 4, noPregnant: true, desc: "合意粗暴深撞並輕掐咽喉帶來微醺缺氧快感，每一次貫穿皆直抵極限。" },
+  { id: "theme_squirting", name: "深處貫頂 · 無限絕頂", cat: "sensory", minLewd: 60, lewdGain: 4, noPregnant: true, desc: "專攻體內最深紅心連番猛頂不休，逼得受方連綿潮吹、眼尾翻白失神。" },
+  { id: "theme_swap_role", name: "倒掛易位 · 同場互換", cat: "versatile", minLewd: 30, lewdGain: 4, versatileOnly: true, desc: "互攻雙方於同一場纏綿中前後反轉互換攻受，各自嘗盡貫穿與被填滿的極樂。" },
+  { id: "theme_pregnant_care", name: "妊娠溫存 · 孕期秘歡", cat: "physiology", minLewd: 0, lewdGain: 2, pregnantOnly: true, desc: "孕中第五至十月限定：小心托護微隆孕腹，側臥淺抽細碾，體驗孕期獨有的脹滿與敏銳。" },
+  { id: "theme_lactation", name: "泌乳調教 · 吮乳採漿", cat: "physiology", minLewd: 0, lewdGain: 3, lactationOnly: true, desc: "孕晚期（第9–10月）或產後18月泌乳期限定：脹奶滲乳、揉捏擠乳、唇舌飲漿、玉盅採乳與撞擊高潮噴奶。" }
+];
+
+// Songzhu Pavilion (ancient brothel) expanded patronage modes supporting Top, Bottom & Versatile protagonists
+const BROTHEL_PLAY_MODES = [
+  { id: "brothel_classic", name: "紅帳點牌 · 獨處春宵", baseCost: 150, qingCost: 260, stamina: 4, lewdGain: 3, multiCourtesan: false, desc: "點定花魁臨水精舍獨處，絲竹暖香相伴共度完整一夜。" },
+  { id: "brothel_nyotaimori", name: "玉體花宴 · 人體盛品酒", baseCost: 200, qingCost: 300, stamina: 4, lewdGain: 3, multiCourtesan: false, desc: "於赤裸溫潤的玉體鎖骨與腰腹擺置花瓣蜜果與暖酒，邊品珍饈邊親唇舔拭再入紅帳。" },
+  { id: "brothel_gloryhole", name: "花屏暗洞 · 秘壁尋歡", baseCost: 190, qingCost: 280, stamina: 4, lewdGain: 4, multiCourtesan: false, desc: "松竹館密室雕花屏風開有圓孔，隔屏盲探口含或穿屏深頂，不見全貌反倍添禁忌刺激。" },
+  { id: "brothel_chair", name: "合歡春宮椅 · 絲竹助興", baseCost: 200, qingCost: 290, stamina: 4, lewdGain: 3, multiCourtesan: false, desc: "借巧匠特製的鏤空搖晃合歡椅省力深頂，配合節奏晃蕩直搗最深處。" },
+  { id: "brothel_horse", name: "木馬紅綾 · 秘閣調教", baseCost: 230, qingCost: 320, stamina: 5, lewdGain: 4, noPregnant: true, multiCourtesan: false, desc: "於松竹館暗閣啟用雕花三角木馬與紅綾束縛，輪番挑弄秘處至顫抖求饒後深埋。" },
+  { id: "brothel_double_dildo", name: "雙頭暖玉 · 雙牌共器", baseCost: 280, qingCost: 360, stamina: 5, lewdGain: 4, noPregnant: true, multiCourtesan: true, desc: "加邀館中另一名花魁同席，以雙頭羊脂暖玉勢連繫雙受並排承歡，或由家主一御雙美。" },
+  { id: "brothel_wine_party", name: "醉玉酒會 · 雙牌同侍", baseCost: 320, qingCost: 400, stamina: 5, lewdGain: 4, noPregnant: true, multiCourtesan: true, desc: "豪擲千金包場辦起醉玉酒會，同時點兩位名花魁陪酒交歡（可家主一攻御二、二攻寵家主或互攻三人同歡）。" }
+];
+
+// Multi-partner (NP: 3P/4P) consensual play themes
+const NP_PLAY_THEMES = [
+  { id: "np_classic", name: "錦帳同歡 · 默契交融", minLewd: 0, lewdGain: 4, desc: "多伴侶溫存交替寵愛，情感與感官細膩層層堆疊。" },
+  { id: "np_creampie_chain", name: "連續內射 · 輪番灌滿", minLewd: 25, lewdGain: 4, desc: "多攻接力無縫進出，將熱精層層灌滿體內至合不攏口。" },
+  { id: "np_breed_focus", name: "讓他懷孕 · 接力播種", minLewd: 30, lewdGain: 4, desc: "鎖定受方深處子宮口輪番深頂內射，全力求結世家異瞳珠胎。" },
+  { id: "np_wine_party", name: "花廳酒宴 · 醉夜群歡", minLewd: 20, lewdGain: 4, desc: "推杯換盞微醺失控，酒液淋身於錦榻間展開荒唐銷魂群歡。" },
+  { id: "np_spouse_swap", name: "共寵換侶 · 雙雙交歡", minLewd: 40, lewdGain: 5, desc: "兩對伴侶緊挨並排同歡並中途互換伴侶，醋意與刺激齊飛。" },
+  { id: "np_ntr_roleplay", name: "橫刀奪愛 · 當面爭寵", minLewd: 45, lewdGain: 5, desc: "合意扮演當面奪愛戲碼，在枕邊人注視下被另一人強硬深頂索歡。" },
+  { id: "np_all_night_aph", name: "合歡迷香 · 徹夜狂歡", minLewd: 50, lewdGain: 5, noPregnant: true, desc: "滿室暖玉爐燃盡合歡香，眾人忘情纏綿晝夜不歇、無數次絕頂。" },
+  { id: "np_bondage_group", name: "紅綾束縛 · 群擁調教", minLewd: 45, lewdGain: 5, noPregnant: true, desc: "以鮫綃紅綾輕縛手腕，在眾人唇掌齊攻與低語哄慰下徹底融化。" },
+  { id: "np_lactation_group", name: "泌乳共飲 · 帳底吮漿", minLewd: 0, lewdGain: 4, lactationOnly: true, desc: "當帳內有處於孕晚期或產後18月泌乳期之人時開放：一人吮乳飲漿、一人深頂衝撞至高潮噴奶。" }
+];
+
+// Full 125 Duo Positions & Techniques Catalog (authentic ancient Chinese labels, role-agnostic {top}/{bot} dynamic templates)
+const DUO_POSITIONS_POOL = [
+  { id: "pos_001", name: "傳教士體位", cat: "gentle", pregSafe: true, cue: "{top}俯身嚴絲合縫覆壓在仰躺的{bot}身上，胸膛相貼十指緊扣，正面穩穩深埋研磨" },
+  { id: "pos_002", name: "雙腿纏腰傳教士體位", cat: "gentle", pregSafe: true, cue: "{bot}主動抬起修長雙腿緊緊盤住{top}勁腰，將每一記深頂都鎖進最裡頭" },
+  { id: "pos_003", name: "抬臀傳教士體位", cat: "deep", pregSafe: false, cue: "{top}在{bot}腰下墊高軟枕令臀線高抬，順著上翹的角度長驅直入刮過最深紅心" },
+  { id: "pos_004", name: "跪立傳教士體位", cat: "deep", pregSafe: false, cue: "{top}雙膝跪立於{bot}腿間，居高臨下托起其臀瓣大開大合地重重撞擊" },
+  { id: "pos_005", name: "墊臀式", cat: "gentle", pregSafe: true, cue: "厚實錦枕墊穩在{bot}腰臀之下，令幽口完全綻露迎接{top}既深且準的每一次沒入" },
+  { id: "pos_006", name: "雙腿上舉式", cat: "deep", pregSafe: false, cue: "{top}將{bot}修長白皙的雙腿高高舉向胸口摺疊，幾乎垂直的角度直搗小腹最深處" },
+  { id: "pos_007", name: "雙腿架肩式", cat: "deep", pregSafe: false, cue: "{bot}兩條修長玉腿穩穩架在{top}寬闊雙肩之上，每一次沉腰都帶來令人失神的貫穿感" },
+  { id: "pos_008", name: "大字式", cat: "gentle", pregSafe: true, cue: "{bot}四肢舒展成大字仰臥錦被，毫無防備地承受{top}居高臨下的深情佔有" },
+  { id: "pos_009", name: "大開式", cat: "deep", pregSafe: false, cue: "{bot}雙膝極致分開展露最羞恥的秘處，令{top}一覽無遺地看著交合處水光四溢" },
+  { id: "pos_010", name: "十字交叉式", cat: "gentle", pregSafe: true, cue: "兩人身軀呈優雅十字交叉側疊，{top}斜向切入不斷摩擦內壁最脆弱的一側軟肉" },
+  { id: "pos_011", name: "勺舀式", cat: "gentle", pregSafe: true, cue: "{top}如捧珍寶般托起{bot}臀腿微微兜高，以溫柔兜轉的力道反覆勾磨體內紅心" },
+  { id: "pos_012", name: "湯匙式", cat: "gentle", pregSafe: true, cue: "兩人如湯匙般嚴密側臥相貼，{top}自背後環抱護住{bot}胸腹，緩慢深磨耳鬢廝磨" },
+  { id: "pos_013", name: "反向湯匙式", cat: "gentle", pregSafe: true, cue: "{bot}側臥背身微微旋腰迎合，讓{top}在極度放鬆的貼合裡將每寸熱度磨進骨髓" },
+  { id: "pos_014", name: "側位性交", cat: "gentle", pregSafe: true, cue: "兩人面對面側臥相擁，視線與唇舌時刻不離，雙腿交纏間緩緩深入交融" },
+  { id: "pos_015", name: "側臥後入式", cat: "gentle", pregSafe: true, cue: "{bot}側躺微曲一膝，{top}緊貼其汗濕背脊自後方穩穩沒入，掌心同步愛撫前胸" },
+  { id: "pos_016", name: "側臥嵌合式", cat: "gentle", pregSafe: true, cue: "兩人修長四肢如榫卯般緊密嵌合側臥，每一次微幅抽送都緊貼得密不透風" },
+  { id: "pos_017", name: "後入式", cat: "deep", pregSafe: false, cue: "{bot}雙手撐枕塌腰跪伏，{top}雙掌死死掐緊那截勁瘦細腰，自後方大開大合狠撞" },
+  { id: "pos_018", name: "俯臥後入式", cat: "deep", pregSafe: false, cue: "{bot}整個人趴伏在鬆軟錦褥上，{top}自上方覆壓貼緊，緊窄夾角令每寸進出都更顯窒息緊緻" },
+  { id: "pos_019", name: "抬腿後入式", cat: "deep", pregSafe: false, cue: "{top}自後方托高{bot}一條修長玉腿，單側徹底打開的角度令深頂直逼極限" },
+  { id: "pos_020", name: "蛙蹲後入式", cat: "deep", pregSafe: false, cue: "{bot}如伏蛙般雙膝微張低伏榻上，臀線高翹迎向{top}沉穩狠辣的連環貫穿" },
+  { id: "pos_021", name: "鬥牛犬式", cat: "rough", pregSafe: false, cue: "{bot}伏低上身雙肘撐榻，{top}扣緊其腰窩如猛獸般發狠衝撞，拍擊聲震響羅帳" },
+  { id: "pos_022", name: "公羊衝刺式", cat: "rough", pregSafe: false, cue: "{top}雙腿蹬穩借力，扶著{bot}高抬的臀胯如公羊衝陣般疾速深頂" },
+  { id: "pos_023", name: "騎乘位", cat: "versatile", pregSafe: true, cue: "{bot}主動跨坐於仰躺的{top}勁腰之上，雙手撐著對方結實胸膛自主起落吞吐" },
+  { id: "pos_024", name: "反向騎乘位", cat: "versatile", pregSafe: false, cue: "{bot}背對{top}跨坐吞入深處，展露光潔汗濕的蝶骨脊線隨起伏上下搖曳" },
+  { id: "pos_025", name: "前傾騎乘位", cat: "gentle", pregSafe: true, cue: "{bot}跨坐俯身緊貼{top}胸口交換深吻，腰臀小幅扭動研磨將深處填得滿滿當當" },
+  { id: "pos_026", name: "後仰騎乘位", cat: "deep", pregSafe: false, cue: "{bot}跨坐時雙手向後撐住{top}膝側仰起白皙脖頸，令頂端斜斜頂向最要命的前壁敏感點" },
+  { id: "pos_027", name: "側坐騎乘位", cat: "gentle", pregSafe: true, cue: "{bot}側身斜跨在{top}腰間緩緩轉腰吞吐，奇異的偏角摩擦惹得兩人齊齊倒抽冷氣" },
+  { id: "pos_028", name: "蹲姿騎乘位", cat: "deep", pregSafe: false, cue: "{bot}腳掌踩穩榻面採蹲姿跨在{top}上方自主深坐，整根吞盡至根部不留半分" },
+  { id: "pos_029", name: "反向蹲姿騎乘位", cat: "deep", pregSafe: false, cue: "{bot}背對{top}蹲跨起落，每一次下坐都清晰展現紅潤幽口緊緊咬吞熱刃的艷色" },
+  { id: "pos_030", name: "俯臥騎乘位", cat: "gentle", pregSafe: true, cue: "{bot}伏貼於仰臥的{top}身上雙腿交纏，以細密綿長的腰胯揉磨換取極致貼合" },
+  { id: "pos_031", name: "騎師式", cat: "deep", pregSafe: false, cue: "{bot}如策駿馬般跨坐挺腰疾速起伏，{top}反手托緊臀肉由下往上猛力迎頂" },
+  { id: "pos_032", name: "野馬式", cat: "rough", pregSafe: false, cue: "{bot}跨坐於上失控般縱情搖晃，{top}緊扣細腰發狠頂撞，兩人如駿馬奔騰般汗如雨下" },
+  { id: "pos_033", name: "駿馬式", cat: "deep", pregSafe: false, cue: "{top}穩坐撐托，令{bot}雙腿盤緊腰身縱情起伏，每下顛簸皆直撞深心" },
+  { id: "pos_034", name: "蓮花式", cat: "gentle", pregSafe: true, cue: "{top}盤膝而坐，{bot}面對面跨坐懷中雙臂環頸相擁，呼吸相融如並蒂紅蓮緊鎖" },
+  { id: "pos_035", name: "仰臥蓮花式", cat: "gentle", pregSafe: true, cue: "{bot}仰臥屈腿呈蓮瓣舒展之態，{top}伏身相貼深吻慢磨，溫柔與深邃兼得" },
+  { id: "pos_036", name: "面對面坐式", cat: "furniture", pregSafe: true, cue: "{top}穩坐雕花紅木椅上，{bot}跨坐其大腿面對面相擁，借重力緩緩吞盡深處" },
+  { id: "pos_037", name: "坐姿後入式", cat: "furniture", pregSafe: true, cue: "{bot}背對坐於{top}結實大腿上被從下頂入，雙手緊抓對方臂膀承受連番托頂" },
+  { id: "pos_038", name: "太師椅坐擁式", cat: "furniture", pregSafe: true, cue: "{top}慵懶倚在寬大黃花梨太師椅中，令{bot}跨坐其上承受自下而上的精準深頂" },
+  { id: "pos_039", name: "羅漢榻支撐式", cat: "furniture", pregSafe: true, cue: "{bot}倚靠在鋪錦羅漢榻扶手邊微微抬腰，{top}單膝跪入深處沉穩進出" },
+  { id: "pos_040", name: "躺椅式", cat: "furniture", pregSafe: true, cue: "兩人依偎在寬大春宮軟榻斜坡上，{top}托高{bot}膝彎從容深入研磨" },
+  { id: "pos_041", name: "床邊式", cat: "furniture", pregSafe: false, cue: "{bot}仰躺床沿將臀線懸出少許，站立的{top}雙手扣腰發力，大開大合深頂不停" },
+  { id: "pos_042", name: "床邊抽送式", cat: "furniture", pregSafe: false, cue: "{top}立於雕花拔步床沿前，架起{bot}雙腿以站姿優勢展開疾風驟雨般的連番深抽" },
+  { id: "pos_043", name: "蝴蝶式", cat: "furniture", pregSafe: false, cue: "{bot}背靠床沿抬起雙腿搭上{top}肩頭如蝶翼舒展，每一次進入都深得令人眼尾飆淚" },
+  { id: "pos_044", name: "桌邊式", cat: "furniture", pregSafe: false, cue: "{bot}被抱上微涼紅木長案，雙腿分開勾住站立的{top}腰身，震得案頭茶具輕響" },
+  { id: "pos_045", name: "俯身家具式", cat: "furniture", pregSafe: false, cue: "{bot}雙手撐住紫檀長案或窗台俯身翹臀，{top}緊貼身後大步沉腰狠狠釘入" },
+  { id: "pos_046", name: "站立後入式（靠牆）", cat: "standing", pregSafe: false, cue: "{bot}汗濕的胸膛被壓在微涼牆壁或屏風上，{top}自後方扣緊腰肢強硬貫穿" },
+  { id: "pos_047", name: "站立後入式（彎腰）", cat: "standing", pregSafe: false, cue: "{bot}站立彎腰扶住榻沿，{top}自後分開修長雙腿重重頂進最幽深處" },
+  { id: "pos_048", name: "站立前彎式", cat: "standing", pregSafe: false, cue: "{bot}立定前彎露出緊實圓潤的臀線，{top}穩穩扶腰一舉破關長驅直入" },
+  { id: "pos_049", name: "面對面站立式", cat: "standing", pregSafe: false, cue: "兩人相擁站立，{top}托起{bot}一條長腿架於腰側，正面深吻著連連頂撞" },
+  { id: "pos_050", name: "倚靠站立式", cat: "standing", pregSafe: false, cue: "{bot}後背抵住朱漆廊柱借力站穩，{top}正面壓近托臀深埋，汗水順著柱身滑落" },
+  { id: "pos_051", name: "抵牆釘入式", cat: "standing", pregSafe: false, cue: "{top}將{bot}雙腿離地高舉抵在牆壁之上，憑著驚人臂力懸空如釘木般重重深貫" },
+  { id: "pos_052", name: "火車便當", cat: "standing", pregSafe: false, cue: "{top}雙臂牢牢兜住{bot}臀腿將人整個凌空抱起面對面深頂，失重感令內壁咬得更死" },
+  { id: "pos_053", name: "反向火車便當", cat: "standing", pregSafe: false, cue: "{top}自背後凌空托抱起背對自己的{bot}，每一下顛簸下墜都讓熱刃吃進最盡頭" },
+  { id: "pos_054", name: "芭蕾舞者式", cat: "standing", pregSafe: false, cue: "{bot}單足踮立，另一條修長玉腿被{top}高高托起如舞者舒展，搖晃間深頂不止" },
+  { id: "pos_055", name: "樹式", cat: "standing", pregSafe: false, cue: "{bot}如藤蔓攀樹般緊緊掛在站立的{top}懷中，雙臂環頸承受穩健有力的托頂" },
+  { id: "pos_056", name: "亞馬遜式", cat: "versatile", pregSafe: false, cue: "{top}仰臥屈膝打開雙腿，{bot}反客為主俯身壓上主導上下套弄吞吐，掌控感十足" },
+  { id: "pos_057", name: "反向亞馬遜式", cat: "versatile", pregSafe: false, cue: "{bot}背對反壓於屈腿仰臥的{top}身前，自主把控深淺與節奏直榨至對方失神" },
+  { id: "pos_058", name: "木樁式", cat: "deep", pregSafe: false, cue: "{bot}肩背撐榻將腰臀高高倒立舉起，{top}居高臨下如打樁般垂直沉重貫穿" },
+  { id: "pos_059", name: "反向打樁式", cat: "rough", pregSafe: false, cue: "{top}將倒立高抬臀部的{bot}雙踝扣緊，以極致垂直重力展開狂風驟雨般的深搗" },
+  { id: "pos_060", name: "釘釘子式", cat: "rough", pregSafe: false, cue: "{bot}側身屈膝高抬上腿，{top}站跪居高如鐵錘釘釘般又準又重地直鑿深處" },
+  { id: "pos_061", name: "鑽頭式", cat: "deep", pregSafe: false, cue: "{top}每回深入皆刻意旋轉腰胯研磨，如鑽頭般將體內每一寸敏感褶皺盡數刮遍" },
+  { id: "pos_062", name: "螺旋式", cat: "deep", pregSafe: false, cue: "兩人腰臀以細膩螺旋軌跡錯動，頂端一圈圈掃過內壁紅心激出止不住的哭喘" },
+  { id: "pos_063", name: "攪奶油式", cat: "deep", pregSafe: false, cue: "{top}整根深埋不拔，僅在最裡頭高速畫圓攪動研磨，把濕熱內壁碾成一片泥濘春水" },
+  { id: "pos_064", name: "種付式", cat: "rough", pregSafe: false, cue: "{top}將{bot}雙腿極致壓折至肩側，整個人重重覆壓死鎖腰臀，深抵最盡頭誓要灌滿播種" },
+  { id: "pos_065", name: "壓迫式", cat: "rough", pregSafe: false, cue: "{top}以全身重量將{bot}牢牢壓實於錦褥之間，窒息般的緊貼感令每一記頂弄直擊靈魂" },
+  { id: "pos_066", name: "半壓式", cat: "gentle", pregSafe: true, cue: "{top}單肘撐床半覆於{bot}身側，既予安心壓迫又留出接吻與愛撫胸口的空間" },
+  { id: "pos_067", name: "全尼爾森式", cat: "rough", pregSafe: false, cue: "{top}雙臂穿過{bot}膝彎緊扣其後頸將人徹底折鎖懷中，毫無閃躲餘地地連續深頂" },
+  { id: "pos_068", name: "鐵砧式", cat: "deep", pregSafe: false, cue: "{bot}雙腳併攏架在{top}胸肩上被徹底折緊，如鐵砧般承受雷霆萬鈞的垂直深鑿" },
+  { id: "pos_069", name: "維也納牡蠣式", cat: "deep", pregSafe: false, cue: "{bot}柔韌地將雙腳高越耳側打開，{top}俯身深埋將整具身軀折疊成最誘人的姿態" },
+  { id: "pos_070", name: "椒鹽捲餅式", cat: "deep", pregSafe: false, cue: "{bot}側躺將上腿高繞過{top}腰際，兩人以精巧交錯的角度直抵最敏感側壁" },
+  { id: "pos_071", name: "扭轉式", cat: "deep", pregSafe: false, cue: "{bot}下半身側翻、上身仍正面仰望{top}，扭轉的腰線讓內壁收得格外緊窄" },
+  { id: "pos_072", name: "拱橋式", cat: "deep", pregSafe: false, cue: "{bot}雙肩與雙足撐榻將修長腰腹高高拱起如玉橋，迎向{top}由下托舉的深沉頂弄" },
+  { id: "pos_073", name: "彩虹拱橋式", cat: "deep", pregSafe: false, cue: "{top}托著{bot}拱成優美長虹的纖腰緩緩進出，每一記深頂都激得橋身劇烈戰慄" },
+  { id: "pos_074", name: "天堂之門式", cat: "deep", pregSafe: false, cue: "{bot}高抬雙膝外展如開門戶，{top}低頭親吻其腳踝並順勢直抵靈魂深處" },
+  { id: "pos_075", name: "哈欠式", cat: "deep", pregSafe: false, cue: "{bot}雙腿大幅伸展斜架於{top}肩臂，極度敞開的姿態令每一下抽送清脆響亮" },
+  { id: "pos_076", name: "青蛙式", cat: "deep", pregSafe: false, cue: "{bot}仰臥屈膝雙足相抵如青蛙外展，令幽口完全敞開迎納{top}毫不費力的深埋" },
+  { id: "pos_077", name: "跳蛙式", cat: "deep", pregSafe: false, cue: "{bot}屈膝微蹲前傾，{top}從後方雙手兜腰托頂，彈跳般的節奏帶來連綿衝擊" },
+  { id: "pos_078", name: "烏龜式", cat: "gentle", pregSafe: false, cue: "{bot}俯身縮膝似伏龜般將腰線塌成弧度，{top}覆上背脊貼緊每一寸肌膚深磨" },
+  { id: "pos_079", name: "象式體位", cat: "gentle", pregSafe: false, cue: "{bot}俯臥伸直雙腿並微墊軟枕，{top}自上方覆壓密合，沉穩深厚的進出格外醉人" },
+  { id: "pos_080", name: "虎步", cat: "rough", pregSafe: false, cue: "{top}如猛虎踏步般單膝前屈跨進，穩健而極具壓迫感地連續破入{bot}濕熱深處" },
+  { id: "pos_081", name: "猿搏", cat: "deep", pregSafe: false, cue: "{top}雙手牢牢扣住{bot}雙肩與腿彎高舉交錯，剛健奔放地連環頂弄不歇" },
+  { id: "pos_082", name: "魚接鱗", cat: "gentle", pregSafe: true, cue: "古春宮雅式「魚接鱗」：兩人如游魚貼鱗般側臥交疊，輕緩深入卻緊密無縫" },
+  { id: "pos_083", name: "鳳翔", cat: "deep", pregSafe: false, cue: "古春宮雅式「鳳翔」：{bot}修長雙腿如鳳翼展開高舉，{top}展臂攬腰縱情深翔" },
+  { id: "pos_084", name: "龜騰", cat: "gentle", pregSafe: true, cue: "古春宮雅式「龜騰」：{top}以穩沉厚重的節奏緩進急磨，直將溫熱送入腹心" },
+  { id: "pos_085", name: "龍翻", cat: "deep", pregSafe: false, cue: "古春宮雅式「龍翻」：{top}托起{bot}雙腿盤繞過肩如遊龍翻雲，極深極重" },
+  { id: "pos_086", name: "蟬附", cat: "gentle", pregSafe: true, cue: "古春宮雅式「蟬附」：{top}如秋蟬緊附柳枝般從後嚴密貼住{bot}背脊，細細深頂" },
+  { id: "pos_087", name: "鶴交頸", cat: "gentle", pregSafe: true, cue: "古春宮雅式「鶴交頸」：兩人坐擁交頸纏吻，額首相抵間腰胯緊密共振" },
+  { id: "pos_088", name: "推車式", cat: "rough", pregSafe: false, cue: "{bot}雙手撐於錦褥支撐上身，{top}站立托起其雙腿如推車般凌空自後狠頂" },
+  { id: "pos_089", name: "跪姿推車式", cat: "deep", pregSafe: false, cue: "{top}跪撐托高{bot}雙腿自後進出，節奏更穩且每一記都精準撞上敏感紅心" },
+  { id: "pos_090", name: "跪姿後抱式", cat: "gentle", pregSafe: true, cue: "兩人相擁同跪錦褥，{top}自背後緊緊環抱{bot}胸膛，一邊輕咬耳廓一邊穩穩深頂" },
+  { id: "pos_091", name: "跪姿擁抱式", cat: "gentle", pregSafe: true, cue: "兩人面對面跪坐緊緊相擁，胸口緊貼著以極近距離交換熱吻與深埋" },
+  { id: "pos_092", name: "蜘蛛式", cat: "versatile", pregSafe: false, cue: "兩人對坐各自雙手撐後、雙腿交錯環抱如蟹蛛相嵌，彼此迎合抽插視野一覽無遺" },
+  { id: "pos_093", name: "蟹抱式", cat: "gentle", pregSafe: true, cue: "兩人坐臥相抱四肢層層鎖緊，微幅而綿密的研磨讓每一秒都充滿親密窒息感" },
+  { id: "pos_094", name: "雪天使式", cat: "deep", pregSafe: false, cue: "{bot}仰臥將雙腿高繞過背向的{top}雙肩，新奇反向角度令深處快意驟增" },
+  { id: "pos_095", name: "犁式", cat: "deep", pregSafe: false, cue: "{bot}肩背貼榻雙腿架在跪立的{top}肩臂上，宛如深耕般一寸寸鑿開濕軟秘徑" },
+  { id: "pos_096", name: "搖搖木馬式", cat: "gentle", pregSafe: true, cue: "兩人面對面坐擁如木馬般前後輕晃搖曳，深處始終緊密相連不斷打轉研磨" },
+  { id: "pos_097", name: "腹對腹式", cat: "gentle", pregSafe: true, cue: "兩人平坦緊實的小腹嚴絲合縫相貼摩擦，{top}每一下推進皆伴隨熾熱肌膚貼壓" },
+  { id: "pos_098", name: "性交對齊技巧", cat: "gentle", pregSafe: true, cue: "{top}刻意上移身位緊貼壓磨，以骨盆細密節奏持續摩擦前端與深處敏感點" },
+  { id: "pos_099", name: "原地抽送式", cat: "deep", pregSafe: false, cue: "兩人保持緊貼不動，唯獨腰胯如疾風般原地小幅高頻抽送，逼出連綿泣吟" },
+  { id: "pos_100", name: "蹲姿抽送式", cat: "deep", pregSafe: false, cue: "{top}雙足蹲穩發力，自下而上將高挑的力道盡數送進{bot}發軟的濕熱深處" },
+  { id: "pos_101", name: "梯子式", cat: "deep", pregSafe: false, cue: "{bot}雙腿逐級高架於{top}臂彎與肩頭，由淺入深層層遞進地徹底佔滿" },
+  { id: "pos_102", name: "階梯式", cat: "furniture", pregSafe: false, cue: "借著拔步床腳踏與榻沿的高低落差，{top}居高順勢將{bot}壓於階沿深頂" },
+  { id: "pos_103", name: "誘惑者式", cat: "gentle", pregSafe: true, cue: "{bot}單腿高勾住{top}腰際並仰頸索吻，{top}半跪貼合極盡溫柔挑逗" },
+  { id: "pos_104", name: "疊膝縱頂式", cat: "deep", pregSafe: false, cue: "{bot}仰臥屈膝緊夾並微偏臀角，{top}跪扣雙膝發力縱頂，收窄的通道爽得兩人直顫" },
+  { id: "pos_105", name: "劈竹式", cat: "deep", pregSafe: false, cue: "{top}將{bot}一條修長玉腿高高豎直壓向胸口、另一腿貼平榻面，如劈竹般直透深心" },
+  { id: "pos_106", name: "鉸鏈式", cat: "deep", pregSafe: false, cue: "{bot}仰臥高舉雙腿併攏，{top}俯伏其上雙腿分開如鉸鏈開合般深沉抽送" },
+  { id: "pos_107", name: "醉舟式", cat: "gentle", pregSafe: true, cue: "{bot}雙腿交疊輕晃如隨波醉舟，{top}順著搖曳弧度時緩時急地深埋研磨" },
+  { id: "pos_108", name: "鴕鳥尾式", cat: "deep", pregSafe: false, cue: "{bot}俯身抬臀並高翹一足，{top}自後穩穩接住並順勢深插到底" },
+  { id: "pos_109", name: "螳螂式", cat: "deep", pregSafe: false, cue: "{bot}仰臥將膝蓋緊收至胸前，{top}雙掌扶膝居高臨下以精巧力道反覆搗弄" },
+  { id: "pos_110", name: "環腿式", cat: "gentle", pregSafe: true, cue: "{bot}修長雙腿緊密纏繞鎖死在{top}腰胯之間，令兩人每一下呼吸皆毫無縫隙" },
+  { id: "pos_111", name: "錨式", cat: "deep", pregSafe: false, cue: "{top}以雙腿穩穩鎖住{bot}下肢如定船之錨，令懷中人無處躲閃地承接深撞" },
+  { id: "pos_112", name: "瀑布式", cat: "deep", pregSafe: false, cue: "{bot}肩頸微垂榻沿、腰臀高留榻上如飛瀑傾瀉，充血微暈的快感令高潮加倍猛烈" },
+  { id: "pos_113", name: "鞦韆式", cat: "standing", pregSafe: false, cue: "{bot}雙腿高掛於{top}彎曲的臂肘間隨節奏前後輕盪，在懸空搖曳裡被一頂到底" },
+  { id: "pos_114", name: "響尾蛇式", cat: "deep", pregSafe: false, cue: "{top}將{bot}緊密併攏的雙腿高架肩頭，細密快速的抖動衝刺激得後穴死命絞吸" },
+  { id: "pos_115", name: "纏繞式", cat: "gentle", pregSafe: true, cue: "兩人四肢如青藤交纏臥於錦被，貼耳輕吻間以極致緩慢的節奏彼此吞嚥" },
+  { id: "pos_116", name: "魔法山式", cat: "gentle", pregSafe: true, cue: "將厚軟錦枕疊成小丘墊於{bot}腹胯之下，{top}從後方溫柔覆壓深磨，既省力又直擊紅心" },
+  { id: "pos_117", name: "丁字式", cat: "gentle", pregSafe: true, cue: "兩人身體呈丁字直角平躺相接，{top}輕抬{bot}修長大腿搭在自己腰腹間優雅深頂" },
+  { id: "pos_118", name: "交錯剪刀式", cat: "gentle", pregSafe: true, cue: "兩人雙腿如玉剪般交錯相嵌斜臥，彼此正面相望感受濕熱交融的細膩摩擦" },
+  { id: "pos_119", name: "六八式", cat: "oral", pregSafe: true, cue: "{bot}仰躺將雙腿跨過{top}肩頭，專心享受{top}滾燙靈舌對後穴與前陰的極致侍奉後再深埋" },
+  { id: "pos_120", name: "跪姿幹嘴", cat: "oral", pregSafe: true, cue: "{bot}跪伏榻前仰起微紅眼尾，張開濕軟紅唇吞吐承接{top}滾燙硬挺的口腔抽插，再轉身納入後穴" },
+  { id: "pos_121", name: "站立六九式", cat: "oral", pregSafe: false, cue: "{top}憑驚人臂力將{bot}倒抱懸空成站立六九互吮，失重暈眩中雙雙吞吐至情潮沸騰再落榻貫穿" },
+  { id: "pos_122", name: "側臥六九式", cat: "oral", pregSafe: true, cue: "兩人舒適側臥成六九對位，不疾不徐地以唇舌彼此吮含愛撫至水光淋漓後翻身合為一體" },
+  { id: "pos_123", name: "包皮套合", cat: "gentle", pregSafe: true, cue: "兩人面對面緊貼將兩根滾燙昂揚的前端相抵套合研磨，滑膩清液交融激起強烈酥麻後再入深處" },
+  { id: "pos_124", name: "臀交熱狗式", cat: "gentle", pregSafe: true, cue: "{top}先將滾燙硬挺夾入{bot}抹滿香油的緊實滑膩臀縫間反覆抽磨，直磨得穴口發燙難耐才破關直入" },
+  { id: "pos_125", name: "雙膝併攏後壓式", cat: "deep", pregSafe: false, cue: "{bot}俯臥將修長雙膝緊緊併攏，{top}覆壓其上以極窄夾角緩緩鑿入，每一寸都緊窒得令人窒息" }
+];
+
+// Full 37 Multi-Partner (NP) Formations Catalog (explicitly male anatomy & adaptable to protagonist as Bottom, Top, or Versatile)
+const NP_POSITIONS_POOL = [
+  // Group A: Double / Triple Anal Penetration (13 items — high stretch/tear risk, max 1 per session)
+  { id: "np_dp_01", name: "雙龍同入", cat: "double_pen", minTops: 2, highRisk: true, extraFatigue: 2, cue: "兩名攻方同時將滾燙硬挺並排擠入受方同一處後穴，極致撐開的窒息緊窄與雙重脈動令雙方瞬間失神" },
+  { id: "np_dp_02", name: "三龍極限同入", cat: "double_pen", minTops: 3, highRisk: true, extraFatigue: 3, cue: "三名攻方極限壓近，三根灼熱男根同時塞擠進受方同一處極致綻開的後穴，驚人的膨脹與撕裂邊緣感逼出震天哭吟" },
+  { id: "np_dp_03", name: "雙重肛門插入", cat: "double_pen", minTops: 2, highRisk: true, extraFatigue: 2, cue: "受方跨騎於仰臥攻方身上並微微前傾，另一名攻方跪於後方順勢並排擠入同一後穴，上下交替深搗" },
+  { id: "np_dp_04", name: "三男雙插式", cat: "double_pen", minTops: 2, highRisk: true, extraFatigue: 2, cue: "三人呈緊密堆疊陣型，受方後仰靠在仰臥攻方胸膛，第三人自上方與前方切入，雙龍齊進同一處後穴" },
+  { id: "np_dp_05", name: "反向雙插式", cat: "double_pen", minTops: 2, highRisk: true, extraFatigue: 2, cue: "受方正面展開斜靠於下方仰臥攻方身上遭由下頂入後穴，第二名攻方跪於身前順勢擠進同一幽口" },
+  { id: "np_dp_06", name: "坐姿雙插式", cat: "double_pen", minTops: 2, highRisk: true, extraFatigue: 2, cue: "一名攻方穩坐承托，受方背對其緩坐大腿遭由下貫入後穴，另一名攻方跪立身前並排插入同一後穴" },
+  { id: "np_dp_07", name: "摺疊雙插式", cat: "double_pen", minTops: 2, highRisk: true, extraFatigue: 2, cue: "受方後仰躺靠於仰臥攻方身上、雙膝屈起極致張開，前方攻方跪入與下方攻方雙龍同入同一後穴" },
+  { id: "np_dp_08", name: "交叉雙重插入", cat: "double_pen", minTops: 2, highRisk: true, extraFatigue: 2, cue: "兩名攻方呈精妙交叉夾角，一人仰臥在下貫入後穴，另一人偏斜跪入同一幽口，交叉錯磨刮遍內壁" },
+  { id: "np_dp_09", name: "俯臥雙插式", cat: "double_pen", minTops: 2, highRisk: true, extraFatigue: 2, cue: "受方面朝下趴伏於一名仰臥攻方身上，第三人壓於上方自後方切入，兩根灼熱男根皆自後方同入後穴" },
+  { id: "np_dp_10", name: "湯匙式雙插", cat: "double_pen", minTops: 2, highRisk: true, extraFatigue: 2, cue: "受方側臥夾在後方湯匙緊貼之攻方與前方正面之攻方之間，採騎乘疊合令雙龍並排擠入同一後穴" },
+  { id: "np_dp_11", name: "站立三明治式", cat: "double_pen", minTops: 2, highRisk: true, extraFatigue: 3, cue: "前方攻方面對面凌空抱舉支撐受方雙腳離地，後方攻方貼緊切入，兩人前後夾緊懸空雙龍同入後穴" },
+  { id: "np_dp_12", name: "懸空雙插式", cat: "double_pen", minTops: 2, highRisk: true, extraFatigue: 3, cue: "受方全身離地被兩名站立攻方合力托抱於中間，一人托腿一人撐背，兩根熱刃懸空並排同入後穴" },
+  { id: "np_dp_13", name: "全封式", cat: "double_pen", minTops: 3, highRisk: true, extraFatigue: 3, cue: "三名攻方同時出擊，兩人雙龍同入後穴、第三人同時深插口腔，前後上下全數封死令受方徹底失聲戰慄" },
+  // Group B: Spitroast (Oral + Anal Simultaneous Penetration, 10 items)
+  { id: "np_sp_01", name: "串燒式", cat: "spitroast", minTops: 2, highRisk: false, extraFatigue: 1, cue: "受方居中四肢著地跪伏，後方遭一名攻方後入深頂後穴，同時張開紅唇含吞前方攻方灼熱男根" },
+  { id: "np_sp_02", name: "雙柱拱橋式", cat: "spitroast", minTops: 2, highRisk: false, extraFatigue: 1, cue: "受方居中跪伏前後同時承受口交與後入，兩名站立或跪立攻方抬臂於受方背上十指相扣成高拱之姿" },
+  { id: "np_sp_03", name: "坐姿前後夾攻式", cat: "spitroast", minTops: 2, highRisk: false, extraFatigue: 1, cue: "受方背對坐於後方攻方大腿遭由下頂入後穴，同時俯身前傾為站在前方的第二名攻方口交含吞" },
+  { id: "np_sp_04", name: "站立前後夾攻式", cat: "spitroast", minTops: 2, highRisk: false, extraFatigue: 2, cue: "受方站立自腰部向前俯身，後方遭攻方站立後入深頂，同時前方含納另一名站立攻方的灼熱抽插" },
+  { id: "np_sp_05", name: "躺臥前後夾擊式", cat: "spitroast", minTops: 2, highRisk: false, extraFatigue: 1, cue: "受方居中慵懶側臥，後方遭跪姿攻方穩穩深埋後穴，同時側首為跪在頭側的第二名攻方口交吮吸" },
+  { id: "np_sp_06", name: "跪姿前後夾攻式", cat: "spitroast", minTops: 2, highRisk: false, extraFatigue: 1, cue: "三人皆採跪姿，受方於兩名攻方之間挺直雪白上身，後方承接深頂、前方同時張口含納另一根熱刃" },
+  { id: "np_sp_07", name: "打樁式雙重插入", cat: "spitroast", minTops: 2, highRisk: false, extraFatigue: 3, cue: "受方以肩背著地倒立高抬臀線，一名攻方蹲踞上方垂直貫穿後穴，另一名攻方自側面深插口腔" },
+  { id: "np_sp_08", name: "拱橋式雙重插入", cat: "spitroast", minTops: 2, highRisk: false, extraFatigue: 3, cue: "受方於仰臥攻方上方撐起高拱玉橋承接由下深頂後穴，第三人跪於頭端將熱刃送入受方口中" },
+  { id: "np_sp_09", name: "推車式雙重插入", cat: "spitroast", minTops: 2, highRisk: false, extraFatigue: 3, cue: "受方雙手撐榻、雙腿由後方站立攻方高舉後入肛交，第三人自前方身下仰身貫穿口腔" },
+  { id: "np_sp_10", name: "後入式疊六九式", cat: "spitroast", minTops: 2, highRisk: false, extraFatigue: 2, cue: "一人仰臥在下，受方以六九對位蹲伏其上方互相口交，第三名攻方跪於後方貫穿受方高抬之後穴" },
+  // Group C: Chain, Rotation & Surround Formations (8 items)
+  { id: "np_ch_01", name: "開火車", cat: "chain_group", minTops: 2, highRisk: false, extraFatigue: 2, cue: "眾人首尾相接排成一列，居中互攻之人前方深埋進前伴後穴、後方同時被身後攻方狠狠貫穿內射" },
+  { id: "np_ch_02", name: "疊羅漢", cat: "chain_group", minTops: 2, highRisk: false, extraFatigue: 2, cue: "三人上下交疊緊貼，居於中間或下方之人承受上方攻方層層疊加體重的深重頂弄與內射" },
+  { id: "np_ch_03", name: "交替伴侶式", cat: "chain_group", minTops: 2, highRisk: false, extraFatigue: 1, cue: "受方置身於兩名攻方之間，兩人快速無縫交替抽出與頂入，讓濕熱後穴一刻不得空虛並輪番內射" },
+  { id: "np_ch_04", name: "群交排隊式", cat: "chain_group", minTops: 2, highRisk: false, extraFatigue: 2, cue: "受方四肢著地塌腰跪伏，數名攻方依序於身後輪替接力後入衝刺，將滾燙濃精一股接一股灌滿腹腔" },
+  { id: "np_ch_05", name: "集體顏射圍圈式", cat: "chain_group", minTops: 2, highRisk: false, extraFatigue: 1, cue: "受方跪於圍繞成圈的攻方中央輪番口含侍奉並承受集體白濁顏射，隨後被壓倒輪替後入內射" },
+  { id: "np_ch_06", name: "反向群交", cat: "chain_group", minTops: 2, highRisk: false, extraFatigue: 1, cue: "受方仰臥居中，一人坐跨臉側強迫口交或毒龍、另一攻方抬腿深埋後穴內射，其餘在旁揉捏胸腰" },
+  { id: "np_ch_07", name: "騎乘坐臉式", cat: "chain_group", minTops: 2, highRisk: false, extraFatigue: 1, cue: "受方仰臥承接一名攻方跨坐臉部口交挑逗，另一人跨騎髖部磨蹭撩撥，旋即抬腿後入深頂內射" },
+  { id: "np_ch_08", name: "坐腿跪姿式", cat: "chain_group", minTops: 2, highRisk: false, extraFatigue: 1, cue: "受方跨坐於坐姿攻方大腿上下吞吐起伏，另一攻方跪於身側唇手並用揉吮乳首、前陰或輪替插入" },
+  // Group D: Dual-Bottom Side-by-Side Formations (6 items — great for Protagonist as Top loving 2+ bottoms, OR Protagonist + fellow bottom!)
+  { id: "np_db_01", name: "並排後入式", cat: "dual_bottom", minTops: 1, highRisk: false, extraFatigue: 1, cue: "兩名受方並排四肢著地趴跪於錦榻，攻方跪於後方在兩具紅潤濕熱的後穴之間交替深抽並輪流內射" },
+  { id: "np_db_02", name: "站立一字排列式", cat: "dual_bottom", minTops: 1, highRisk: false, extraFatigue: 1, cue: "兩名受方並排站立倚榻向前彎腰，攻方立於身後一左一右輪流進出兩具溫軟身軀直搗深處" },
+  { id: "np_db_03", name: "雙人坐腿騎乘式", cat: "dual_bottom", minTops: 2, highRisk: false, extraFatigue: 1, cue: "兩名坐姿攻方並肩倚於寬大羅漢榻上，兩名受方各自跨坐其大腿並排上下騎乘吞吐，互望浪態羞恥銷魂" },
+  { id: "np_db_04", name: "雙人並排式", cat: "dual_bottom", minTops: 2, highRisk: false, extraFatigue: 1, cue: "兩對伴侶緊挨於同一張寬闊拔步大床並排採用相同雙人體位，肩臂相觸、喘息交織成一幅香艷春宮" },
+  { id: "np_db_05", name: "四六九式", cat: "dual_bottom", minTops: 2, highRisk: false, extraFatigue: 2, cue: "兩名受方上下疊合採六九互吮，一名攻方跪於上方受方高翹臀後深插，另一攻方於下方受方雙膝間切入" },
+  { id: "np_db_06", name: "雙組前後夾擊式", cat: "dual_bottom", minTops: 2, highRisk: false, extraFatigue: 2, cue: "兩名受方並排四肢著地於同一榻面，各自承受前方口交與後方後入的鏡像雙組夾擊，泣吟此起彼落" }
+];
+
+// Non-consensual violation scenario overlays strictly confined to abduction/prison/hostile ambush
+// Strictly enforces 1v1 exclusion of bystander gang-rape & ragdoll ruin; reserves extreme gang themes for multi-aggressor abductions only
+const CAPTIVE_VIOLATION_THEMES = {
+  single: [
+    { id: "cap_dry_force", name: "強迫乾插 · 掙扎受創", extraInjury: 2, desc: "不予潤滑強硬破入、壓制掙扎與耳光威嚇" },
+    { id: "cap_drugged_cage", name: "軟筋合歡散 · 監禁調教", extraInjury: 1, desc: "灌服軟筋催情藥湯，在神志迷離與羞憤交織下被迫失控高潮" },
+    { id: "cap_suspension_whip", name: "鐵鏈懸吊 · 鞭打窒息", extraInjury: 3, desc: "精鋼鎖鏈高懸雙腕、皮革抽打與掐頸窒息式粗暴深撞" },
+    { id: "cap_wooden_horse", name: "三角木馬 · 人體傢俱折辱", extraInjury: 2, desc: "被迫跨坐暗閣刑具木馬並充作人體酒几折辱後強硬貫穿" },
+    { id: "cap_forced_breed", name: "強制播種 · 深頂灌腹", extraInjury: 1, desc: "惡徒折高雙腿以種付壓迫姿態死命深頂子宮口，揚言必令其懷上仇種" }
+  ],
+  multi: [
+    { id: "cap_m_gang_dry", name: "群惡輪姦 · 不潤滑突襲受創", extraInjury: 3, desc: "多名惡徒合力按壓毆打掙扎，不經潤滑輪番強硬破入撕裂" },
+    { id: "cap_m_relay", name: "暗室車輪戰 · 徹夜接力內射", extraInjury: 3, desc: "數名匪徒排隊輪替接力貫穿數個時辰，精液反覆灌滿外溢" },
+    { id: "cap_m_double_seal", name: "雙龍同入與全封夾擊", extraInjury: 4, desc: "兩名以上惡徒強行雙龍並入後穴兼封口腔，帶來極高撕裂創傷與窒息絕望" },
+    { id: "cap_m_drug_ragdoll", name: "灌藥徹夜 · 抹布輪辱與精液覆身", extraInjury: 3, desc: "強灌烈性合歡春藥淪為群惡發洩工具，輪番徹底玩壞、渾身塗滿濃精" },
+    { id: "cap_m_breed_gang", name: "輪番深灌 · 強迫受孕折辱", extraInjury: 2, desc: "群惡輪流壓折雙腿以種付式深頂內射，競相要把仇種灌進腹中" },
+    { id: "cap_m_bystander", name: "暗寨圍觀 · 嘍囉輪番凌辱", extraInjury: 3, desc: "被拖至暗寨堂口當眾受辱，領頭與手下匪眾圍成一圈顏射並接力後入" }
+  ]
 };

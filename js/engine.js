@@ -168,6 +168,130 @@ const GameEngine = (() => {
     };
   }
 
+  // Resolve lewdness tier metadata (0-100) for protagonist or NPC
+  function getLewdnessSummary(charObj) {
+    const raw = (charObj && charObj.gauges && typeof charObj.gauges.lewdness === "number")
+      ? charObj.gauges.lewdness
+      : (charObj && typeof charObj.lewdness === "number" ? charObj.lewdness : 0);
+    const score = clamp(Math.round(raw), 0, 100);
+    let picked = LEWDNESS_TIERS[0];
+    for (const t of LEWDNESS_TIERS) {
+      if (score >= t.min) picked = t;
+    }
+    return { score, tier: picked.tier, title: picked.title, pillClass: picked.pillClass, desc: picked.desc };
+  }
+
+  // Increment lewdness smoothly within [-5, +5] per encounter cap
+  function bumpLewdness(charObj, delta = 2) {
+    if (!charObj) return 0;
+    const step = clamp(Math.round(delta), 1, 5);
+    if (charObj.gauges && typeof charObj.gauges === "object") {
+      charObj.gauges.lewdness = clamp((charObj.gauges.lewdness || 0) + step, 0, 100);
+      return charObj.gauges.lewdness;
+    }
+    charObj.lewdness = clamp((charObj.lewdness || 0) + step, 0, 100);
+    return charObj.lewdness;
+  }
+
+  // Resolve active pregnancy month (1-10) and lactation state (late pregnancy months 9-10 or 18-month postpartum)
+  function getPhysiologyStatus(charObj) {
+    if (!charObj) return { pregMonth: 0, isMidLatePreg: false, isLactating: false, lactationMonths: 0 };
+    const pregDays = charObj.pregnancy ? (charObj.pregnancy.days || 1) : 0;
+    const pregMonth = pregDays > 0 ? Math.min(10, Math.floor(pregDays / 28) + 1) : 0;
+    const lactM = Math.max(0, charObj.lactationMonths || 0);
+    return {
+      pregMonth,
+      isMidLatePreg: pregMonth >= 5,
+      isLactating: pregMonth >= 9 || lactM > 0,
+      lactationMonths: lactM
+    };
+  }
+
+  // Pick a duo position from the 125-item catalog matching scene/pregnancy/theme while avoiding recent repeats
+  function pickSmartDuoPosition(positionId, sceneKey, isPregnant, playThemeId) {
+    if (!Array.isArray(DUO_POSITIONS_POOL) || !DUO_POSITIONS_POOL.length) return null;
+    if (!Array.isArray(state.recentPositions)) state.recentPositions = [];
+    if (positionId && positionId !== "auto") {
+      const exact = DUO_POSITIONS_POOL.find(x => x.id === positionId);
+      if (exact && (!isPregnant || exact.pregSafe)) {
+        state.recentPositions = [exact.id, ...state.recentPositions.filter(id => id !== exact.id)].slice(0, 12);
+        return exact;
+      }
+    }
+    let pool = isPregnant ? DUO_POSITIONS_POOL.filter(x => x.pregSafe) : DUO_POSITIONS_POOL.slice();
+    if (!isPregnant) {
+      if (sceneKey === "spring") {
+        const sub = pool.filter(x => x.cat === "standing" || x.cat === "gentle");
+        if (sub.length) pool = sub;
+      } else if (sceneKey === "study_desk") {
+        const sub = pool.filter(x => x.cat === "furniture" || x.cat === "standing");
+        if (sub.length) pool = sub;
+      } else if (playThemeId === "theme_oral" || playThemeId === "theme_69" || playThemeId === "theme_rimming") {
+        const sub = pool.filter(x => x.cat === "oral" || x.cat === "gentle");
+        if (sub.length) pool = sub;
+      } else if (playThemeId === "theme_choke_rough" || playThemeId === "theme_wrestle" || sceneKey === "aphrodisiac" || sceneKey === "drunk") {
+        const sub = pool.filter(x => x.cat === "rough" || x.cat === "deep");
+        if (sub.length) pool = sub;
+      }
+    }
+    const fresh = pool.filter(x => !state.recentPositions.includes(x.id));
+    const chosen = pick(fresh.length ? fresh : pool);
+    if (chosen) state.recentPositions = [chosen.id, ...state.recentPositions.filter(id => id !== chosen.id)].slice(0, 12);
+    return chosen;
+  }
+
+  // Pick a multi-partner formation from the 37-item catalog suited to current role formation and safety rules
+  function pickSmartNpPosition(npPosId, formation, topCount, anyPregnant, playerLewd = 0) {
+    if (!Array.isArray(NP_POSITIONS_POOL) || !NP_POSITIONS_POOL.length) return null;
+    if (npPosId && npPosId !== "auto") {
+      const exact = NP_POSITIONS_POOL.find(x => x.id === npPosId);
+      if (exact && (!anyPregnant || !exact.highRisk) && (topCount >= (exact.minTops || 1) || formation === "all_top")) {
+        return exact;
+      }
+    }
+    let pool = NP_POSITIONS_POOL.filter(x => (!anyPregnant || !x.highRisk));
+    if (formation === "all_top") {
+      const sub = pool.filter(x => x.cat === "dual_bottom" || x.cat === "chain_group");
+      if (sub.length) pool = sub;
+    } else if (formation === "versatile") {
+      const sub = pool.filter(x => x.cat === "chain_group" || x.cat === "spitroast");
+      if (sub.length) pool = sub;
+    } else if (formation === "share_consort") {
+      const sub = pool.filter(x => x.cat === "spitroast" || x.cat === "chain_group" || x.cat === "dual_bottom");
+      if (sub.length) pool = sub;
+    } else {
+      // all_bottom: include double_pen only when high lewdness & >= 2 tops & not pregnant
+      pool = pool.filter(x => (topCount >= (x.minTops || 1)) && (!x.highRisk || (playerLewd >= 50 && !anyPregnant)));
+    }
+    if (!pool.length) pool = NP_POSITIONS_POOL.filter(x => !x.highRisk);
+    return pick(pool);
+  }
+
+  // Evaluate whether a cross-generation JSON backup reminder should be surfaced
+  function getBackupReminderStatus(stOverride = null) {
+    const s = stOverride || state;
+    if (!s || !s.player) return { shouldRemind: false, generation: 1, reason: "" };
+    const gen = s.generation || 1;
+    const lastExp = s.lastBackupExportGen || 0;
+    const lastDis = s.lastBackupDismissGen || 0;
+    const isMilestone = gen >= 2 && (gen === 2 || gen % 5 === 0 || (gen - lastExp) >= 5);
+    const shouldRemind = isMilestone && lastExp < gen && lastDis < gen;
+    return {
+      shouldRemind,
+      generation: gen,
+      lastExportGen: lastExp,
+      reason: gen >= 10
+        ? `宗族已綿延至第 ${gen} 代（百年門閥進度珍貴），建議立即匯出一份 JSON 存檔備份以防瀏覽器快取遺失。`
+        : `家族已傳位至第 ${gen} 代新主，建議匯出 JSON 存檔留底，跨裝置換瀏覽器皆可無縫續玩。`
+    };
+  }
+
+  function dismissBackupReminder() {
+    if (!state) return;
+    state.lastBackupDismissGen = state.generation || 1;
+    emit("update", state);
+  }
+
   // Validate whether a portrait key visually matches an NPC's occupation (respecting story career transitions)
   function isPortraitValidForOccupation(portraitKey, occId, npcObj = null) {
     if (!portraitKey || !NPC_PORTRAIT_MAP[portraitKey]) return false;
@@ -1042,6 +1166,13 @@ const GameEngine = (() => {
     if (s.famineMonths === undefined) s.famineMonths = 0;
     if (s.childPlaydateMonth === undefined) s.childPlaydateMonth = 0;
     if (s.childPlaydateCountMonth === undefined) s.childPlaydateCountMonth = 0;
+    if (s.player && s.player.gauges && s.player.gauges.lewdness === undefined) {
+      s.player.gauges.lewdness = clamp(Math.round((s.statsTracker?.intimacyTotal || 0) * 4), 0, 85);
+    }
+    if (s.player && s.player.lactationMonths === undefined) s.player.lactationMonths = 0;
+    if (!Array.isArray(s.recentPositions)) s.recentPositions = [];
+    if (s.lastBackupExportGen === undefined) s.lastBackupExportGen = 0;
+    if (s.lastBackupDismissGen === undefined) s.lastBackupDismissGen = 0;
     if (Array.isArray(s.npcs)) {
       s.npcs.forEach(n => {
         if (n.violationInjury === undefined) n.violationInjury = false;
@@ -1049,6 +1180,13 @@ const GameEngine = (() => {
         if (n.lastViolatorNpcId === undefined) n.lastViolatorNpcId = null;
         if (n.lastViolatorName === undefined) n.lastViolatorName = null;
         if (n.pendingViolationAftermath === undefined) n.pendingViolationAftermath = false;
+        if (n.lewdness === undefined) {
+          const isVirginBoth = !!(n.virginity?.yuanyang && n.virginity?.chuzi);
+          n.lewdness = n.occId === "occ_courtesan"
+            ? (isVirginBoth ? 12 : 34)
+            : clamp((n.intimacyCount || 0) * 6 + (isVirginBoth ? 0 : 10), 0, 75);
+        }
+        if (n.lactationMonths === undefined) n.lactationMonths = 0;
       });
     }
     if (Array.isArray(s.children)) {
@@ -3812,9 +3950,11 @@ const GameEngine = (() => {
         injury: startInjury,
         wanted: startWanted,
         lust: 10,
+        lewdness: 0,
         harmony: 80
       },
       pregnancy: null,
+      lactationMonths: 0,
       retiredOfficial: null,
       wineLifespanCount: 0,
       courtesyName: null,
@@ -3838,6 +3978,9 @@ const GameEngine = (() => {
       currentPrefId: homePrefId,
       generation: 1,
       dynastyIndex: 0,
+      recentPositions: [],
+      lastBackupExportGen: 0,
+      lastBackupDismissGen: 0,
       date: { year: 1, month: 1, day: 1, season: "冬", totalDays: 1 },
       paused: true,
       speed: 2,
@@ -6636,6 +6779,9 @@ const GameEngine = (() => {
 
   function deliverBaby(preg, carrierIsPlayer, carrierNpc, carrierIsChild = false) {
     const p = state.player;
+    // Start 18-month postpartum lactation window for protagonist or adult NPC who gave birth
+    if (carrierIsPlayer) p.lactationMonths = 18;
+    else if (!carrierIsChild && carrierNpc) carrierNpc.lactationMonths = 18;
     const childName = popAllowedChildName();
     const otherParent = carrierIsPlayer
       ? state.npcs.find(n => n.id === preg.fatherId)
@@ -8439,6 +8585,7 @@ const GameEngine = (() => {
           addLog((n.met || n.followed) ? "player" : "world", `【冤獄得釋】曾遭構陷收押的「${n.name}」終獲洗雪釋放，重獲自由之身。`, [n.name]);
         }
       }
+      if ((n.lactationMonths || 0) > 0) n.lactationMonths = Math.max(0, n.lactationMonths - 1);
     });
     state.children.forEach(c => {
       c.educatedThisMonth = false;
@@ -8535,6 +8682,9 @@ const GameEngine = (() => {
         p.violationInjury = false;
         addLog("player", "【劫傷漸癒 · 破繭重振】歷經數月調養休整，遭擄受辱所留外傷與噩夢漸趨平復，往後定當雪恥復仇！");
       }
+    }
+    if ((p.lactationMonths || 0) > 0) {
+      p.lactationMonths = Math.max(0, p.lactationMonths - 1);
     }
 
     // Monthly autonomous childhood friendship exchanges between clan children and friends' children
@@ -11334,7 +11484,7 @@ const GameEngine = (() => {
     return true;
   }
 
-  function performIntimacy({ npcId, playerActsAs, sceneKey, relicId, useAphrodisiac, useFertility, useContraceptive, deferAutoEvents = false }) {
+  function performIntimacy({ npcId, playerActsAs, sceneKey, relicId, useAphrodisiac, useFertility, useContraceptive, playThemeId = "theme_classic", positionId = "auto", deferAutoEvents = false }) {
     if (!state || state.gameOver || state.pendingEvent || state.activeDuel) return null;
     const pCapLk = getPlayerCaptiveLockReason();
     if (pCapLk) { emit("toast", { kind: "crimson", title: pCapLk.title, body: pCapLk.body }); return null; }
@@ -11415,6 +11565,25 @@ const GameEngine = (() => {
       return null;
     }
 
+    // Validate selected play theme against pregnancy, lactation, versatile role & lewdness gates
+    let effThemeId = playThemeId || "theme_classic";
+    const themeObj = (typeof INTIMACY_PLAY_THEMES !== "undefined") ? INTIMACY_PLAY_THEMES.find(t => t.id === effThemeId) : null;
+    const recPhys = getPhysiologyStatus(receiverObj);
+    const topPhys = getPhysiologyStatus(topObj);
+    if (themeObj) {
+      if (themeObj.pregnantOnly && !recPhys.isMidLatePreg) effThemeId = "theme_classic";
+      if (themeObj.lactationOnly && !recPhys.isLactating && !topPhys.isLactating) effThemeId = "theme_classic";
+      if (themeObj.noPregnant && receiverPregnant) {
+        emit("toast", { kind: "plum", title: "孕期護胎提醒", body: `「${receiverObj.name}」正懷有身孕，不宜進行「${themeObj.name}」，請改擇溫存或孕期專屬玩法！` });
+        return null;
+      }
+      if (themeObj.versatileOnly && !(p.role === "互攻" && (npc.role === "互攻" || (npc.romance || 0) >= 65))) {
+        effThemeId = "theme_classic";
+      }
+    }
+    const finalThemeObj = (typeof INTIMACY_PLAY_THEMES !== "undefined") ? (INTIMACY_PLAY_THEMES.find(t => t.id === effThemeId) || INTIMACY_PLAY_THEMES[0]) : { id: "theme_classic", name: "靈肉相融 · 經典溫存", lewdGain: 2 };
+    const chosenPosition = pickSmartDuoPosition(positionId, sceneKey, receiverPregnant, effThemeId);
+
     if (sceneKey === "wedding" && !npc.isSpouse && !npc.isSideConsort) {
       sceneKey = "chamber";
     }
@@ -11490,10 +11659,13 @@ const GameEngine = (() => {
     }
 
     p.stamina = clamp(p.stamina - 5, 0, 100);
-    p.mood = clamp(p.mood + Math.min(5, 6 + (relic ? 1 : 0) + (usedAph ? 1 : 0) + (anyFirstNight ? 1 : 0) + (hasTrait(p, "貪戀美色") ? 2 : 0)), 0, 100);
+    p.mood = clamp(p.mood + Math.min(5, 4 + (relic || usedAph || anyFirstNight ? 1 : 0)), 0, 100);
     p.gauges.allure = clamp(p.gauges.allure + 2, 0, 100);
-    // Satisfied release soothes pent-up desire (less reduction when aphrodisiac stokes lingering heat)
-    p.gauges.lust = clamp((p.gauges.lust || 20) - (usedAph ? 6 : 9), 0, 100);
+    // Satisfied release soothes pent-up desire (bounded within [-5, +5])
+    p.gauges.lust = clamp((p.gauges.lust || 20) - (usedAph ? 3 : 5), 0, 100);
+    const lewdDelta = Math.min(5, (finalThemeObj.lewdGain || 2) + (usedAph ? 1 : 0) + (relic ? 1 : 0));
+    bumpLewdness(p, lewdDelta);
+    bumpLewdness(npc, lewdDelta);
 
     const classicArtMult = (state.clanClassics || []).some(cl => cl.id === "cls_art") ? 1.08 : 1.0;
     const tokenMult = npc.loveToken ? 1.15 : 1.0;
@@ -11534,7 +11706,8 @@ const GameEngine = (() => {
       relic, usedAphrodisiac: usedAph, usedFertility: usedFert, usedContraceptive: usedContra,
       pregChance: canConceive ? pregChance : 0, conceived, receiverIsPlayer,
       receiverPregnant, receiverOverAge,
-      firstTimeInfo, enemyTension, roleOverride: roleClash, lustSurge
+      firstTimeInfo, enemyTension, roleOverride: roleClash, lustSurge,
+      playThemeId: effThemeId, positionObj: chosenPosition
     });
 
     state.memories.unshift({
@@ -11582,7 +11755,7 @@ const GameEngine = (() => {
     checkAchievements();
     emit("update", state);
     if (!deferAutoEvents) checkAutoBondMilestoneEvents(npc.id);
-    return { story, conceived, receiverPregnant, receiverOverAge, firstNight: anyFirstNight, firstTimeInfo, virginWeddingUnlocked, receiverName: receiverObj.name, pregChance: canConceive ? pregChance : 0 };
+    return { story, conceived, receiverPregnant, receiverOverAge, firstNight: anyFirstNight, firstTimeInfo, virginWeddingUnlocked, receiverName: receiverObj.name, pregChance: canConceive ? pregChance : 0, playThemeName: finalThemeObj.name, positionName: chosenPosition ? chosenPosition.name : "", lewdDelta };
   }
 
   // Return eligible NPCs who may join a multi-partner (NP: 3P/4P) intimacy session with the protagonist
@@ -11603,8 +11776,8 @@ const GameEngine = (() => {
     });
   }
 
-  // Execute a multi-partner (NP: 2-3 NPCs -> 3P/4P) intimacy session with full role, consort-sharing, rivalry, virginity, pregnancy & 3000+ char story support
-  function performNpIntimacy({ npcIds = [], formation = "auto", allowConsortShare = false, sceneKey = "chamber", relicId = "", useAphrodisiac = false, useFertility = false, useContraceptive = false, deferAutoEvents = false, fromEvent = false }) {
+  // Execute a multi-partner (NP: 2-3 NPCs -> 3P/4P) intimacy session with full role, consort-sharing, 37 formations, lewdness & 3000+ char story support
+  function performNpIntimacy({ npcIds = [], formation = "auto", allowConsortShare = false, sceneKey = "chamber", relicId = "", useAphrodisiac = false, useFertility = false, useContraceptive = false, npPlayThemeId = "np_classic", npPositionId = "auto", deferAutoEvents = false, fromEvent = false }) {
     if (!state || state.gameOver || (!fromEvent && state.pendingEvent) || state.activeDuel) return null;
     const pCapLk = getPlayerCaptiveLockReason();
     if (pCapLk) { emit("toast", { kind: "crimson", title: pCapLk.title, body: pCapLk.body }); return null; }
@@ -11963,12 +12136,30 @@ const GameEngine = (() => {
       unlockAchievement("ach_virgin_wedding");
     }
 
+    const npThemeObj = (typeof NP_PLAY_THEMES !== "undefined") ? (NP_PLAY_THEMES.find(t => t.id === npPlayThemeId) || NP_PLAY_THEMES[0]) : { id: "np_classic", name: "錦帳同歡", lewdGain: 4 };
+    let effNpThemeId = npThemeObj.id;
+    if (npThemeObj.noPregnant && anyReceiverPregnant) effNpThemeId = "np_classic";
+    if (npThemeObj.lactationOnly && ![p, ...partners].some(x => getPhysiologyStatus(x).isLactating)) effNpThemeId = "np_classic";
+    const effTopCount = effFormation === "all_top" ? 1 : (effFormation === "all_bottom" ? partners.length : Math.max(1, (topNpcs || []).length + (playerIsTop ? 1 : 0)));
+    const chosenNpPos = pickSmartNpPosition(npPositionId, effFormation, effTopCount, anyReceiverPregnant, p.gauges?.lewdness || 0);
+    const npLewdGain = Math.min(5, (npThemeObj.lewdGain || 4) + (usedAph ? 1 : 0));
+    bumpLewdness(p, npLewdGain);
+    partners.forEach(npc => { bumpLewdness(npc, npLewdGain); });
+    if (chosenNpPos && chosenNpPos.highRisk && !anyReceiverPregnant) {
+      // High-stretch double/triple penetration adds extra stamina strain and gentle health check (bounded <= 5)
+      p.stamina = clamp(p.stamina - Math.min(3, chosenNpPos.extraFatigue || 2), 0, 100);
+      if ((p.gauges.lewdness || 0) < 55 && effFormation === "all_bottom") {
+        p.health = clamp(p.health - 3, 15, 100);
+      }
+    }
+
     const story = NarrativeEngine.buildNpIntimacyStory({
       state, partners, formation: effFormation, topNpcs, bottomNpcs, sceneKey: effScene,
       relic, usedAphrodisiac: usedAph, usedFertility: usedFert, usedContraceptive: usedContra,
       conceivedRecords, anyReceiverPregnant, anyFirstNight,
       firstTimeSummary: firstNotes.join("、"), lustSurge, allSpouses,
-      sharedConsorts, otherTops, playerAlsoTops: playerIsTop, playerAlsoBottoms: playerIsBottom
+      sharedConsorts, otherTops, playerAlsoTops: playerIsTop, playerAlsoBottoms: playerIsBottom,
+      npPlayThemeId: effNpThemeId, npPositionObj: chosenNpPos
     });
 
     const pNames = partners.map(n => n.name);
@@ -12036,7 +12227,10 @@ const GameEngine = (() => {
       firstNight: anyFirstNight,
       virginWeddingUnlocked,
       receiverName: conceivedRecords.length ? conceivedRecords.map(r => `${r.carrierName}（生父：${r.fatherName}）`).join("、") : receivers.map(r => r.name).join("、"),
-      pregChance: displayMaxChance
+      pregChance: displayMaxChance,
+      playThemeName: npThemeObj.name,
+      positionName: chosenNpPos ? chosenNpPos.name : "",
+      lewdDelta: npLewdGain
     };
   }
 
@@ -12133,10 +12327,13 @@ const GameEngine = (() => {
     if (!keepFriendIntent) npc.desire = clamp((npc.desire || 0) + desGain, 0, 100);
     npc.intimacyCount = (npc.intimacyCount || 0) + 1;
     state.statsTracker.intimacyTotal += 1;
-    p.mood = clamp(p.mood + Math.min(5, 6 + (anyFirstNight ? 2 : 0)), 0, 100);
+    p.mood = clamp(p.mood + Math.min(5, 4 + (anyFirstNight ? 1 : 0)), 0, 100);
     p.gauges.allure = clamp(p.gauges.allure + 2, 0, 100);
-    p.gauges.lust = clamp((p.gauges.lust || 20) + Math.min(7, opts.extraLust || 6) - 8, 0, 100);
-    state.resources.affectionPts += Math.min(5, 5 + Math.round((opts.extraAffPts || 0) * 0.3) + (anyFirstNight ? 2 : 0));
+    p.gauges.lust = clamp((p.gauges.lust || 20) - 4, 0, 100);
+    const evtLewdGain = Math.min(5, opts.lewdGain || (sceneKey === "brothel" ? 3 : 2));
+    bumpLewdness(p, evtLewdGain);
+    bumpLewdness(npc, evtLewdGain);
+    state.resources.affectionPts += Math.min(5, 4 + (anyFirstNight ? 1 : 0));
 
     if (anyFirstNight) unlockAchievement("ach_first_night");
     let virginWeddingUnlocked = false;
@@ -12152,6 +12349,7 @@ const GameEngine = (() => {
       unlockAchievement("ach_rain_dew");
     }
 
+    const evtPosObj = opts.positionObj || pickSmartDuoPosition("auto", sceneKey || "chamber", receiverPregnant, opts.playThemeId || "theme_classic");
     const story = NarrativeEngine.buildIntimacyStory({
       state,
       npc,
@@ -12160,6 +12358,7 @@ const GameEngine = (() => {
       relic: null,
       usedAphrodisiac: !receiverPregnant && !!opts.usedAphrodisiac,
       usedFertility: false,
+      usedContraceptive,
       pregChance: canConceive ? pregChance : 0,
       conceived,
       receiverIsPlayer,
@@ -12170,7 +12369,11 @@ const GameEngine = (() => {
       roleOverride: roleClash,
       lustSurge: true,
       festivalName: opts.festivalName || null,
-      isFriendDrunk: !!opts.isFriendDrunk
+      isFriendDrunk: !!opts.isFriendDrunk,
+      playThemeId: opts.playThemeId || "theme_classic",
+      brothelModeId: opts.brothelModeId || null,
+      positionObj: evtPosObj,
+      extraPartnerName: opts.extraPartnerName || null
     });
     if (opts.titlePrefix) story.title = `${opts.titlePrefix}${story.title}`;
 
@@ -12214,8 +12417,8 @@ const GameEngine = (() => {
     return result;
   }
 
-  // Direct Songzhu Pavilion brothel overnight patronage (150 silver regular / 260 silver Qingguan first night)
-  function patronizeSongzhuCourtesan(npcId, rolePref = null, useContraceptive = false) {
+  // Direct Songzhu Pavilion brothel overnight patronage with 7 selectable ancient brothel play modes (Top, Bottom & Versatile compatible)
+  function patronizeSongzhuCourtesan(npcId, rolePref = null, useContraceptive = false, brothelModeId = "brothel_classic") {
     if (!state || state.gameOver) return null;
     if (state.pendingEvent || state.activeDuel) {
       emit("toast", { kind: "gold", title: "尚有待決事件", body: "請先處理當前事件或比武，再赴松竹館點牌留宿。" });
@@ -12268,6 +12471,10 @@ const GameEngine = (() => {
     if (!p.virginity) p.virginity = createVirginity(true, true);
     if (!npc.virginity) npc.virginity = createVirginity(true, true);
 
+    const bMode = (typeof BROTHEL_PLAY_MODES !== "undefined")
+      ? (BROTHEL_PLAY_MODES.find(m => m.id === brothelModeId) || BROTHEL_PLAY_MODES[0])
+      : { id: "brothel_classic", name: "紅帳點牌 · 獨處春宵", baseCost: 150, qingCost: 260, stamina: 4, lewdGain: 3, multiCourtesan: false };
+
     const effectiveRole = p.role === "攻"
       ? "攻"
       : (p.role === "受"
@@ -12279,19 +12486,45 @@ const GameEngine = (() => {
       return null;
     }
     const receiverIsPlayer = (effectiveRole === "受");
-    const isQingguanFirst = (!receiverIsPlayer && !!npc.virginity.chuzi) || (receiverIsPlayer && !!npc.virginity.yuanyang);
-    const silverCost = isQingguanFirst ? 260 : 150;
-    if (state.resources.silver < silverCost) {
-      emit("toast", { kind: "crimson", title: "銀兩不足", body: `於松竹館${isQingguanFirst ? "重金梳攏清倌初夜" : "點牌留宿春宵"}需 ${silverCost} 兩白銀。` });
+    const recCheckObj = receiverIsPlayer ? p : npc;
+    if (bMode.noPregnant && recCheckObj.pregnancy) {
+      emit("toast", { kind: "plum", title: "孕期護胎提醒", body: `「${recCheckObj.name}」目前正懷有身孕，不宜安排「${bMode.name}」，請改擇溫存模式！` });
       return null;
     }
-    if ((p.stamina || 0) < 4) {
-      emit("toast", { kind: "crimson", title: "體力不足", body: "松竹館點牌留宿需消耗 4 點體力。" });
+    const isQingguanFirst = (!receiverIsPlayer && !!npc.virginity.chuzi) || (receiverIsPlayer && !!npc.virginity.yuanyang);
+    const silverCost = isQingguanFirst ? (bMode.qingCost || 260) : (bMode.baseCost || 150);
+    const reqStam = bMode.stamina || 4;
+    if (state.resources.silver < silverCost) {
+      emit("toast", { kind: "crimson", title: "銀兩不足", body: `於松竹館點辦「${bMode.name}」需 ${silverCost} 兩白銀。` });
+      return null;
+    }
+    if ((p.stamina || 0) < reqStam) {
+      emit("toast", { kind: "crimson", title: "體力不足", body: `松竹館「${bMode.name}」需消耗 ${reqStam} 點體力。` });
       return null;
     }
 
+    // For multi-courtesan brothel modes (wine party / double dildo), pair a second living Songzhu courtesan from the roster
+    let secondCourtesan = null;
+    if (bMode.multiCourtesan) {
+      const extraPool = state.npcs.filter(n =>
+        n.alive && n.id !== npc.id && n.occId === "occ_courtesan" && !n.isSpouse && !n.isSideConsort
+        && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !n.violationInjury
+        && !isHostileBandit(n) && !isBloodFeudEnemy(n) && !isPlayerBioKin(n) && !isBiologicalKinPair(n, npc)
+        && !isNpcTakenByOther(n) && !isFriendshipOnlyNpc(n) && canAccessNpcStratum(n, state).allowed
+      );
+      if (extraPool.length) {
+        secondCourtesan = pick(extraPool);
+        secondCourtesan.met = true;
+        if (secondCourtesan.relation === "陌生" || secondCourtesan.relation === "初識") secondCourtesan.relation = "風月知音";
+        secondCourtesan.affinity = clamp((secondCourtesan.affinity || 0) + 3, -100, 100);
+        adjustNpcRomance(secondCourtesan, 3);
+        secondCourtesan.intimacyCount = (secondCourtesan.intimacyCount || 0) + 1;
+        bumpLewdness(secondCourtesan, bMode.lewdGain || 4);
+      }
+    }
+
     state.resources.silver -= silverCost;
-    p.stamina = clamp(p.stamina - 4, 0, 100);
+    p.stamina = clamp(p.stamina - reqStam, 0, 100);
     npc.met = true;
     if (npc.relation === "陌生" || npc.relation === "初識") npc.relation = "風月知音";
     followNpcIfSpace(npc);
@@ -12301,17 +12534,21 @@ const GameEngine = (() => {
 
     // triggerEventIntimacy handles full 3,000+ char story generation and emits eventIntimacy once
     const res = triggerEventIntimacy(npc, "brothel", {
-      titlePrefix: isQingguanFirst ? "【松竹館 · 重金梳攏】" : "【松竹館 · 紅帳點牌】",
+      titlePrefix: isQingguanFirst ? `【松竹館 · ${bMode.name} · 重金梳攏】` : `【松竹館 · ${bMode.name}】`,
       playerActsAsOverride: effectiveRole,
       useContraceptive: !!useContraceptive,
+      brothelModeId: bMode.id,
+      extraPartnerName: secondCourtesan ? secondCourtesan.name : null,
+      lewdGain: bMode.lewdGain || 3,
       extraAff: 2,
       extraSyn: 2,
       extraDesire: 3,
       extraAffPts: 2
     });
     if (!res) return null;
-    addLog("romance", `【松竹館留宿】於松竹館擲銀 ${silverCost} 兩${isQingguanFirst ? "重金梳攏清倌" : "點牌留宿"}「${npc.name}」共度紅帳春宵${(p.officialRank || 0) > 0 ? "（身在官場出入花樓，清譽 -2）" : ""}${useContraceptive ? "（已服玉露避子湯防孕）" : ""}。`, [npc.name]);
-    emit("toast", { kind: "plum", title: `${isQingguanFirst ? "重金梳攏" : "點牌留宿"} · ${npc.name}`, body: `紅帳春宵已成（花費 ${silverCost} 兩）！` });
+    const logNames = secondCourtesan ? [npc.name, secondCourtesan.name] : [npc.name];
+    addLog("romance", `【松竹館留宿 · ${bMode.name}】於松竹館擲銀 ${silverCost} 兩${isQingguanFirst ? "重金梳攏清倌" : "點牌留宿"}「${npc.name}」${secondCourtesan ? `並加邀「${secondCourtesan.name}」同侍` : ""}共度紅帳春宵${(p.officialRank || 0) > 0 ? "（身在官場出入花樓，清譽 -2）" : ""}${useContraceptive ? "（已服玉露避子湯防孕）" : ""}。`, logNames);
+    emit("toast", { kind: "plum", title: `${bMode.name} · ${npc.name}`, body: `紅帳春宵已成（花費 ${silverCost} 兩${secondCourtesan ? ` · 同席 ${secondCourtesan.name}` : ""}）！` });
     emit("update", state);
     return res;
   }
@@ -12549,6 +12786,15 @@ const GameEngine = (() => {
       };
     }
     victim.violatedWhileAbducted = true;
+    // Select non-consensual scenario theme (strictly excluding bystander gang-rape & ragdoll ruin in 1v1)
+    const capPool = (typeof CAPTIVE_VIOLATION_THEMES !== "undefined")
+      ? (isMulti ? CAPTIVE_VIOLATION_THEMES.multi : CAPTIVE_VIOLATION_THEMES.single)
+      : [];
+    const chosenCapTheme = capPool.length ? pick(capPool) : null;
+    const chosenCapNpPos = (isMulti && chosenCapTheme && chosenCapTheme.id === "cap_m_double_seal" && typeof NP_POSITIONS_POOL !== "undefined")
+      ? pick(NP_POSITIONS_POOL.filter(x => x.cat === "double_pen" && (aggressors.length >= (x.minTops || 2))))
+      : null;
+    bumpLewdness(victim, isMulti ? 3 : 2);
 
     const story = NarrativeEngine.buildForcedViolationStory({
       state,
@@ -12565,7 +12811,9 @@ const GameEngine = (() => {
       conceived,
       pregChance,
       receiverPregnant,
-      receiverOverAge
+      receiverOverAge,
+      captiveThemeObj: chosenCapTheme,
+      npPosObj: chosenCapNpPos
     });
 
     const isClanFamilyNpc = !victimIsPlayer && !victimIsChild && !!(victim.isSpouse || victim.isSideConsort || victim.isRetainer || victim.marriedToChildId);
@@ -14697,8 +14945,9 @@ const GameEngine = (() => {
       lastMartialExamPassAbsMonth: c.lastMartialExamPassAbsMonth || 0, martialExamAttemptYear: c.martialExamAttemptYear || 0, martialExamAttemptRank: c.martialExamAttemptRank ?? -1,
       officialRank: Math.max(c.officialRank || 0, Math.floor(Math.max(oldPlayer.officialRank || 0, oldPlayer.retiredOfficial?.rank || 0) * 0.3)), officialMerit: 0,
       nobilityRank: getImperialEdict().hereditaryFief ? oldPlayer.nobilityRank : Math.max(0, oldPlayer.nobilityRank - 1), militaryMerit: 0,
-      gauges: { cleanRep: 40, influence: 25, allure: Math.round(c.stats.cha * 0.45), composure: 80, injury: 0, wanted: 0, lust: 10, harmony: 85 },
+      gauges: { cleanRep: 40, influence: 25, allure: Math.round(c.stats.cha * 0.45), composure: 80, injury: 0, wanted: 0, lust: 10, lewdness: (c.virginity?.chuzi && c.virginity?.yuanyang) ? 0 : 12, harmony: 85 },
       pregnancy: c.pregnancy ? { ...c.pregnancy, isPlayerChild: true, fatherGeneration: Math.max(c.pregnancy.fatherGeneration || 0, c.generation || state.generation) } : null,
+      lactationMonths: 0,
       retiredOfficial: null,
       wineLifespanCount: 0,
       courtesyName: c.courtesyName || null,
@@ -14948,7 +15197,7 @@ const GameEngine = (() => {
     state.gambleAddiction = Math.max(0, state.gambleAddiction - 5);
     state.player.gauges.composure = clamp(state.player.gauges.composure + 4, 0, 100);
     state.player.gauges.cleanRep = clamp(state.player.gauges.cleanRep + 5, 0, 100);
-    addLog("player", `【宗祠戒賭】於先祖牌位前焚香長跪自省，賭癮消減 9%（剩餘 ${state.gambleAddiction}%），心境復歸澄明。`);
+    addLog("player", `【宗祠戒賭】於先祖牌位前焚香長跪自省，賭癮消減 5%（剩餘 ${state.gambleAddiction}%），心境復歸澄明。`);
     emit("toast", { kind: "jade", title: "宗祠靜心戒賭", body: `賭癮降至 ${state.gambleAddiction}%，清譽 +5！` });
     emit("update", state);
   }
@@ -18018,6 +18267,7 @@ const GameEngine = (() => {
           n.violationInjury = false;
           n.pendingViolationAftermath = false;
           n.violationTraumaMonths = Math.max(0, (n.violationTraumaMonths || 0) - regencyYears * 12);
+          if ((n.lactationMonths || 0) > 0) n.lactationMonths = Math.max(0, n.lactationMonths - regencyYears * 12);
           // Resolve time-limited imprisonment and non-indefinite multi-year abductions across the regency time-skip
           if ((n.imprisonedMonths || 0) > 0) {
             n.imprisonedMonths = Math.max(0, n.imprisonedMonths - regencyYears * 12);
@@ -27823,7 +28073,10 @@ const GameEngine = (() => {
     return out;
   }
 
-  function exportJsonString() { return JSON.stringify({ exportedAt: new Date().toISOString(), state }, null, 2); }
+  function exportJsonString() {
+    if (state) state.lastBackupExportGen = state.generation || 1;
+    return JSON.stringify({ exportedAt: new Date().toISOString(), state }, null, 2);
+  }
 
   function importJsonString(str) {
     try {
@@ -35433,7 +35686,7 @@ ${annualHtml}
   }
 
   return {
-    subscribe, getState, getMeta, saveMeta, getAttributeTier, getClanTier, countLivingClanDescendants, getAccessiblePeerClans, getChildPortrait, getNpcChildPortrait, getChildStageLabel, isOfficialPortraitUnlocked, isPortraitValidForOccupation, pickPortraitForOccupation, getVirginitySummary, evaluateMarriageChastity, getMarriageRequirements, getWorldTrend, getDynastyEra, getImperialEdict, getClanOfficialsSummary, isRoyalKinStatus, getWorkWageMultiplier, getMonthlyWorkStatus, isEstablishedHead, getRevengeClueStatus, getMansionStage, getMansionEnvironmentScore, getOfficialStage, getExamScheduleStatus, getSocialStatus, canAccessNpcStratum, getNpcPersonalityArchetype, getRomanceStage, triggerRomanceStageEvent, getFriendshipStage, triggerFriendshipStageEvent, checkAutoBondMilestoneEvents, checkAutoFestivalEvent, checkAutoMarriageEvents, checkPendingNpcBanquetEvent, runAutonomousNpcLifeMonth, runAutonomousNpcDeedsMonth, addNpcDeed, addChildDeed, getDeedMeta, canRespondNpcDeed, respondNpcDeed, getRecentWorldDeeds, getNpcRelationships, getNpcCrisisLockReason, isBloodFeudEnemy, isBiologicalKinPair, isPlayerBioKin, getPlayerCaptiveLockReason, markAsCaptivePlaything, rescueAbductedNpc, rescueAbductedChild, eliminateCaptor, attemptPlayerCaptiveEscape, clearFramedNpc, liberateForcedMarriageNpc, triggerForcedViolation, summonDoctorForTarget, applyPlayerLethalDamage, getNpcExternalPartner, isNpcTakenByOther, setNpcBondIntent, getCanalHydrologyStatus, getMonthlyRoomStatus, getMansionCaps, getFengshuiCost, getMaxRetainers, getStableCap, getFortuneStatus, getClanCohesionStatus, getBankLoanCap, getShopSynergies, getMonthlyFinanceProjection, getLocalCommodityPrice, getPrefectureArbitrageSummary, getQuarterlyGovernanceCase, getSpyIntelForecast, getEndingProgress, getTournamentScore, rollCharacterBundle, hasTrait, getGenerationChar, getAncestralTabletCap, getElderStatesmanBonus, getMerchantGuildStatus, getLibraryBookCap,
+    subscribe, getState, getMeta, saveMeta, getAttributeTier, getClanTier, countLivingClanDescendants, getAccessiblePeerClans, getChildPortrait, getNpcChildPortrait, getChildStageLabel, isOfficialPortraitUnlocked, isPortraitValidForOccupation, pickPortraitForOccupation, getVirginitySummary, getLewdnessSummary, getPhysiologyStatus, getBackupReminderStatus, dismissBackupReminder, evaluateMarriageChastity, getMarriageRequirements, getWorldTrend, getDynastyEra, getImperialEdict, getClanOfficialsSummary, isRoyalKinStatus, getWorkWageMultiplier, getMonthlyWorkStatus, isEstablishedHead, getRevengeClueStatus, getMansionStage, getMansionEnvironmentScore, getOfficialStage, getExamScheduleStatus, getSocialStatus, canAccessNpcStratum, getNpcPersonalityArchetype, getRomanceStage, triggerRomanceStageEvent, getFriendshipStage, triggerFriendshipStageEvent, checkAutoBondMilestoneEvents, checkAutoFestivalEvent, checkAutoMarriageEvents, checkPendingNpcBanquetEvent, runAutonomousNpcLifeMonth, runAutonomousNpcDeedsMonth, addNpcDeed, addChildDeed, getDeedMeta, canRespondNpcDeed, respondNpcDeed, getRecentWorldDeeds, getNpcRelationships, getNpcCrisisLockReason, isBloodFeudEnemy, isBiologicalKinPair, isPlayerBioKin, getPlayerCaptiveLockReason, markAsCaptivePlaything, rescueAbductedNpc, rescueAbductedChild, eliminateCaptor, attemptPlayerCaptiveEscape, clearFramedNpc, liberateForcedMarriageNpc, triggerForcedViolation, summonDoctorForTarget, applyPlayerLethalDamage, getNpcExternalPartner, isNpcTakenByOther, setNpcBondIntent, getCanalHydrologyStatus, getMonthlyRoomStatus, getMansionCaps, getFengshuiCost, getMaxRetainers, getStableCap, getFortuneStatus, getClanCohesionStatus, getBankLoanCap, getShopSynergies, getMonthlyFinanceProjection, getLocalCommodityPrice, getPrefectureArbitrageSummary, getQuarterlyGovernanceCase, getSpyIntelForecast, getEndingProgress, getTournamentScore, rollCharacterBundle, hasTrait, getGenerationChar, getAncestralTabletCap, getElderStatesmanBonus, getMerchantGuildStatus, getLibraryBookCap,
     createNewGame, advanceDays, startTimer, pauseTimer, togglePause, setSpeed, updateGameSetting, dismissPrologue, setCustomPortrait,
     setPersonalAction, setMonthlyWorkDirection, doWorkGig, strollMarket, depositTreasury, withdrawTreasury, setClanStipendPolicy, arrangeChildMarriage, arrangeChildSideConsort, runAutonomousChildSideConsortMonth, runChildInLawInterestMonth, runChildPureLoveEventMonth, isHeadPureLoveLocked, findClanInternalAffairPair, triggerInternalClanAffairIntimacy, runClanInternalAffairMonth, hostMatchmakingContest, enterImperialSelection, romanticDate, exchangeLoveToken, marriedLifeAction, assignHouseholdKeeper, sendAffection, redeemRelicWithAffection, clanDiplomacy, recommendForOffice, grantHereditaryOffice, rallyClanDisciples, recallClanOfficial, recommendRetainerAdvisor, seekClanOfficialAid, executeMinistryDecree, royalCourtAction, petitionImperialChildMatch, claimGazetteAction, evaluateGazetteLead, trackGazetteLead, untrackGazetteLead, investigateGazetteLead, setFiefTaxRate, upgradeBuilding, batchUpgradeMansion, buildMansionGarden, hostSeasonalParty, worshipClanTemple, patrolCapturePrisoner, resolvePrisoner, toggleStewardAuto, buyShop, upgradeShop, batchUpgradeShops, buyFarm, expandFarm, batchExpandFarms, setFarmFocus, fertilizeAllFarms, fulfillFarmProcurement, buyHouse, getRecruitableRetainerCandidates, postRetainerRecruitmentBanner, setHouseRentPolicy, visitTeahouseSalon,
     tradeCommodity, remoteBranchTrade, dispatchClanCaravan, dispatchCanalFleet, signTradeContract, cancelTradeContract, appointGuildRepresentative, completeGuildTask, issueGuildPriceOrder, establishClanBranch, appointBranchLord, callBranchAid, dispatchBranchOrder, relievePrefectureDisaster, studyAtAcademy, depositBookToLibrary, setChildLibraryRead, produceClanCraft, brewClanWine, craftApothecaryMedicine, claimClanMine, takeBankLoan, repayBankLoan, getGrainMarketQuote, buyGrainDirect, sellGrainDirect, buyItem, pawnInventoryItem, redeemPawnTicket, bidClanAntique, hostAntiqueAppraisal, useItem, performOccupationAction,

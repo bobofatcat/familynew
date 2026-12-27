@@ -17,6 +17,7 @@ const GameUI = (() => {
   const uiState = {
     npcFilter: "all",
     logFilter: "all",
+    logSearch: "",
     mobilePane: "hero",
     activeModal: null,
     activeTab: 0,
@@ -52,6 +53,7 @@ const GameUI = (() => {
     monthlyRoomRole: "auto",
     brothelRole: "auto",
     brothelContra: false,
+    brothelMode: "brothel_classic",
     childSocialChildId: null,
     childSocialNpcChildId: null,
     modalQueue: [],
@@ -63,6 +65,10 @@ const GameUI = (() => {
       playerActsAs: "攻",
       sceneKey: "chamber",
       relicId: "",
+      playThemeId: "theme_classic",
+      positionId: "auto",
+      npPlayThemeId: "np_classic",
+      npPositionId: "auto",
       useAphrodisiac: false,
       useFertility: false,
       useContraceptive: false,
@@ -767,6 +773,19 @@ const GameUI = (() => {
         </div>
       </div>
     ` : "";
+    const pLewd = GameEngine.getLewdnessSummary ? GameEngine.getLewdnessSummary(p) : { score: 0, title: "清貞初涉", pillClass: "pill-cyan", desc: "" };
+    const pPhys = GameEngine.getPhysiologyStatus ? GameEngine.getPhysiologyStatus(p) : { pregMonth: 0, isMidLatePreg: false, isLactating: false, lactationMonths: 0 };
+    const backupInfo = GameEngine.getBackupReminderStatus ? GameEngine.getBackupReminderStatus(st) : { shouldRemind: false };
+    const backupBanner = backupInfo.shouldRemind ? `
+      <div style="margin-top:10px; padding:9px 11px; border-radius:9px; background:rgba(229,193,123,0.14); border:1px solid rgba(229,193,123,0.55); font-size:12.5px; color:#f9e6be;">
+        <div style="font-weight:700; color:var(--gold-bright); margin-bottom:4px;">跨世代存檔備份提醒（第 ${backupInfo.generation} 代）</div>
+        <div style="line-height:1.5; margin-bottom:6px;">${esc(backupInfo.reason)}</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-gold" onclick="GameUI.downloadSaveJson()">一鍵匯出 JSON 備份</button>
+          <button class="btn btn-sm" onclick="GameEngine.dismissBackupReminder()">本代暫緩提醒</button>
+        </div>
+      </div>
+    ` : "";
 
     const act = st.currentAction;
     const bondNpc = act.type === "bond" ? st.npcs.find(n => n.id === act.targetNpcId) : null;
@@ -812,6 +831,8 @@ const GameUI = (() => {
         ${traumaBanner}
         ${clanCaptiveBanner}
         ${pregBanner}
+        ${pPhys.isLactating ? `<div style="margin-top:8px; padding:6px 10px; border-radius:8px; background:rgba(216,133,172,0.16); border:1px solid rgba(216,133,172,0.45); font-size:12.5px; color:#ffd8ea;"><strong>泌乳生理期：</strong>${pPhys.pregMonth >= 9 ? "孕晚期脹奶滲乳中" : `產後泌乳期（餘 ${pPhys.lactationMonths} 月）`} · 暖閣歡好已解鎖「泌乳調教」限定劇情。</div>` : ""}
+        ${backupBanner}
 
         <div class="bars-grid">
           <div class="mini-bar-box"><div class="mini-bar-label"><span>健康</span><strong>${Math.round(p.health)}</strong></div><div class="progress-track"><div class="progress-fill fill-jade" style="width:${p.health}%"></div></div></div>
@@ -838,6 +859,7 @@ const GameUI = (() => {
           <div class="gauge-chip"><span>傷病</span><b style="color:${p.gauges.injury > 0 ? "var(--crimson)" : ""}">${Math.round(p.gauges.injury)}</b></div>
           <div class="gauge-chip"><span>僕/衛</span><b>${st.servants || 0}/${st.guards || 0}</b></div>
           <div class="gauge-chip"><span>情動</span><b style="color:var(--plum)">${Math.round(p.gauges.lust)}</b></div>
+          <div class="gauge-chip" title="${esc(pLewd.title)}（${pLewd.score}/100）：${esc(pLewd.desc)}"><span>淫蕩</span><b style="color:${pLewd.score >= 60 ? "var(--crimson)" : "var(--plum)"}">${pLewd.score}</b></div>
           <div class="gauge-chip"><span>和睦</span><b>${Math.round(p.gauges.harmony)}</b></div>
           <div class="gauge-chip" title="每 15 點增朝堂策論戰力 +1；≥80 減緩賭癮增速；≥85 每月穩心情 +3"><span>定力</span><b style="color:var(--cyan)">${Math.round(p.gauges.composure || 50)}</b></div>
           <div class="gauge-chip" title="忌憚≥50吏部暫緩升遷；≥60月遭彈劾罰銀扣望"><span>忌憚</span><b style="color:${(p.gauges.wanted || 0) >= 40 ? "var(--crimson)" : ((p.gauges.wanted || 0) > 0 ? "var(--gold)" : "var(--jade)")}">${(p.gauges.wanted || 0) > 0 ? Math.round(p.gauges.wanted) : "無"}</b></div>
@@ -1275,7 +1297,37 @@ const GameUI = (() => {
       b.onclick = () => { uiState.logFilter = b.dataset.lf; renderRightColumn(); };
     });
 
-    const filtered = uiState.logFilter === "all" ? st.logs : st.logs.filter(l => l.category === uiState.logFilter);
+    const searchInput = $("log-search-input");
+    const clearBtn = $("btn-log-search-clear");
+    if (searchInput && !searchInput.dataset.bound) {
+      searchInput.dataset.bound = "1";
+      searchInput.oninput = (e) => {
+        uiState.logSearch = (e.target.value || "").trim();
+        renderRightColumn();
+      };
+    }
+    if (clearBtn && !clearBtn.dataset.bound) {
+      clearBtn.dataset.bound = "1";
+      clearBtn.onclick = () => {
+        uiState.logSearch = "";
+        if (searchInput) searchInput.value = "";
+        renderRightColumn();
+      };
+    }
+    if (searchInput && searchInput.value !== uiState.logSearch && document.activeElement !== searchInput) {
+      searchInput.value = uiState.logSearch || "";
+    }
+    if (clearBtn) clearBtn.style.display = uiState.logSearch ? "" : "none";
+
+    const byCat = uiState.logFilter === "all" ? st.logs : st.logs.filter(l => l.category === uiState.logFilter);
+    const q = (uiState.logSearch || "").trim().toLowerCase();
+    const filtered = q
+      ? byCat.filter(l => (l.text || "").toLowerCase().includes(q) || (l.dateStr || "").toLowerCase().includes(q) || (Array.isArray(l.npcNames) && l.npcNames.some(nm => nm.toLowerCase().includes(q))))
+      : byCat;
+    const countPill = $("log-count-pill");
+    if (countPill) {
+      countPill.textContent = q ? `檢索 ${filtered.length}/${byCat.length}` : `${Math.min(75, filtered.length)}/${filtered.length}`;
+    }
     // Index NPCs by name once per log render so clickable inline name resolution runs in O(1) per log entry
     const npcByName = new Map();
     for (let i = 0; i < st.npcs.length; i++) {
@@ -1283,6 +1335,10 @@ const GameUI = (() => {
       if (!npcByName.has(x.name) || x.alive) npcByName.set(x.name, x);
     }
 
+    if (!filtered.length) {
+      $("log-list").innerHTML = `<div style="padding:26px 14px; text-align:center; color:var(--text-sub); font-size:13.5px;">${q ? `未查得包含「${esc(uiState.logSearch)}」之履歷紀錄。` : "此分類暫無履歷紀錄。"}</div>`;
+      return;
+    }
     $("log-list").innerHTML = filtered.slice(0, 75).map(l => {
       let htmlText = esc(l.text);
       if (l.npcNames && l.npcNames.length) {
@@ -1388,6 +1444,10 @@ const GameUI = (() => {
       playerActsAs: st.player.role === "攻" ? "攻" : (st.player.role === "受" ? "受" : (npc.role === "攻" ? "受" : "攻")),
       sceneKey: (npc.isSpouse || npc.isSideConsort) ? "wedding" : ((st.mansion.warm_spring || 0) >= 1 ? "spring" : "chamber"),
       relicId: st.inventory.relics[0] || "",
+      playThemeId: "theme_classic",
+      positionId: "auto",
+      npPlayThemeId: "np_classic",
+      npPositionId: "auto",
       useAphrodisiac: false,
       useFertility: false,
       useContraceptive: false,
@@ -1432,6 +1492,10 @@ const GameUI = (() => {
       playerActsAs: st.player.role === "攻" ? "攻" : (st.player.role === "受" ? "受" : (primary.role === "攻" ? "受" : "攻")),
       sceneKey: allSp ? "wedding" : ((st.mansion.warm_spring || 0) >= 1 ? "spring" : "chamber"),
       relicId: st.inventory.relics[0] || "",
+      playThemeId: "theme_classic",
+      positionId: "auto",
+      npPlayThemeId: "np_classic",
+      npPositionId: "auto",
       useAphrodisiac: false,
       useFertility: false,
       useContraceptive: false,
@@ -1945,7 +2009,7 @@ const GameUI = (() => {
               <h4 class="section-band-title">宗族整壽賀壽大典</h4>
               <span class="pill ${canLongevity ? "pill-gold" : "pill-cyan"}">${canLongevity ? `可設 ${curDec * 10} 歲整壽` : `下屆：${nextAge} 歲（現 ${pAge} 歲）`}</span>
             </div>
-            <p class="section-desc">每逢十載整壽於宗祠大開中門設宴受賀（120 兩 · 8 體力）：實收壽禮約 <strong>+${estGift} 兩</strong>，闔府好感與友好世家關係 +4、聲望 +4、和睦 +4（累計大禮 ${st.grandRitesDone || 0} 次）。</p>
+            <p class="section-desc">每逢十載整壽於宗祠大開中門設宴受賀（120 兩 · 4 體力）：實收壽禮約 <strong>+${estGift} 兩</strong>，闔府好感與友好世家關係 +4、聲望 +4、和睦 +4（累計大禮 ${st.grandRitesDone || 0} 次）。</p>
             <button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || !canLongevity || st.resources.silver < 120 || p.stamina < 4 ? "disabled" : ""} onclick="GameEngine.holdLongevityBanquet()">${st.player.abductedByNpcId ? "家主遭擄暫不可辦" : (canLongevity ? `大開 ${curDec * 10} 歲整壽賀典 (120兩 · 4體力)` : (pAge < 30 ? `尚須年滿 30 歲（差 ${30 - pAge} 年）` : `已賀 ${curDec * 10} 歲大壽 · 待 ${nextAge} 歲再啟`))}</button>
           </div>
         </div>
@@ -2045,10 +2109,21 @@ const GameUI = (() => {
         const maxGen = gens.length ? gens[gens.length - 1] : 1;
         const headIdSet = new Set([p.id, ...(st.pastHeads || []).map(h => (st.genealogy.find(g => g.generation === h.generation && g.name === h.name) || {}).id)].filter(Boolean));
         const displayGens = gf === "recent5" ? gens.filter(g => g === 0 || g >= maxGen - 4) : gens;
+        // Pre-index living NPCs by name and living clan children by id for instant genealogy jump links
+        const geneNpcByName = new Map();
+        (st.npcs || []).forEach(n => { if (!geneNpcByName.has(n.name) || n.alive) geneNpcByName.set(n.name, n); });
+        const geneChildById = new Map((st.children || []).filter(c => c.alive && !c.expelled).map(c => [c.id, c]));
+        const renderGeneParentLink = (nm) => {
+          if (!nm) return "";
+          if (nm === p.name) return `<span class="inline-npc" onclick="GameUI.openModal('hero_detail', 0)">${esc(nm)}</span>`;
+          const foundNpc = geneNpcByName.get(nm);
+          if (foundNpc) return `<span class="inline-npc" onclick="GameUI.openNpcDetail('${foundNpc.id}')">${esc(nm)}</span>`;
+          return esc(nm);
+        };
         return `
           ${topBar1}
           <div class="action-strip">
-            <span style="font-size:13px; color:var(--text-sub);">金框：家主／嫡脈 ｜ 青框：庶出 ｜ 藍框：分家別房 ｜ 紫框：外室 ｜ 赤框：牌位</span>
+            <span style="font-size:13px; color:var(--text-sub);">金框：家主／嫡脈 ｜ 青框：庶出 ｜ 藍框：分家別房 ｜ 紫框：外室 ｜ 赤框：牌位（點擊在世族人或親長姓名可快速跳轉）</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-sm ${gf === "all" ? "btn-gold active" : ""}" onclick="GameUI.setGeneFilter('all')">全部世代 (${gens.length}代)</button>
               <button class="btn btn-sm ${gf === "recent5" ? "btn-gold active" : ""}" onclick="GameUI.setGeneFilter('recent5')">近五代焦點</button>
@@ -2065,6 +2140,8 @@ const GameUI = (() => {
               const isCurHead = m.id === p.id;
               const isHeirNode = m.id === st.heirId && m.alive;
               const isCadet = !!m.splitOut;
+              const liveChildObj = geneChildById.get(m.id) || null;
+              const spouseNpcObj = (liveChildObj && liveChildObj.spouseName) ? geneNpcByName.get(liveChildObj.spouseName) : null;
               const bs = m.birthStatus || (m.generation > 0 ? "嫡子" : "");
               const isLegitNode = ["嫡子", "記名嫡子", "過繼嫡嗣"].includes(bs);
               const cardStyle = !m.alive
@@ -2077,7 +2154,12 @@ const GameUI = (() => {
                       ? "border-color:rgba(79,168,130,0.45); background:rgba(15,24,22,0.68);"
                       : "border-color:rgba(216,133,172,0.48); background:rgba(24,16,24,0.68);")));
               const bsPillCls = isLegitNode ? "pill-gold" : (bs === "庶子" ? "pill-jade" : "pill-plum");
-              return `<div class="sub-card" style="${cardStyle}"><h4>${esc(m.name)} <span class="pill ${m.alive ? "pill-jade" : "pill-crimson"}">${m.role}</span>${!m.alive ? (m.expelled ? ' <span class="pill">除名除籍</span>' : (m.enshrined ? ' <span class="pill pill-gold">已供奉靈位</span>' : ' <span class="pill pill-crimson">待製靈位</span>')) : ""}${isCurHead ? ' <span class="pill pill-gold">現任家主</span>' : (isHeirNode ? ' <span class="pill pill-gold">世子</span>' : "")}${isCadet ? ' <span class="pill pill-cyan">分家別房主</span>' : ""}${m.alive && bs && !isCurHead && !isCadet ? ` <span class="pill ${bsPillCls}">${esc(bs)}</span>` : ""}</h4><p style="margin:4px 0;">${esc(m.status)}</p><p style="font-size:13px; margin:4px 0;">功名官職：${esc(m.officialTitle || "無")}</p>${m.fatherName ? `<p style="font-size:13px; color:var(--plum); margin:4px 0 0;">生父：${esc(m.fatherName)} · 懷胎孕育：${esc(m.carrierName)}</p>` : ""}</div>`;
+              const titleHtml = isCurHead
+                ? `<span class="npc-name-link" onclick="GameUI.openModal('hero_detail', 0)">${esc(m.name)}</span>`
+                : (liveChildObj
+                  ? `<span class="npc-name-link" onclick="GameUI.jumpToClanChild('${liveChildObj.id}')">${esc(m.name)}</span>`
+                  : esc(m.name));
+              return `<div class="sub-card" style="${cardStyle}"><h4>${titleHtml} <span class="pill ${m.alive ? "pill-jade" : "pill-crimson"}">${m.role}</span>${!m.alive ? (m.expelled ? ' <span class="pill">除名除籍</span>' : (m.enshrined ? ' <span class="pill pill-gold">已供奉靈位</span>' : ' <span class="pill pill-crimson">待製靈位</span>')) : ""}${isCurHead ? ' <span class="pill pill-gold">現任家主</span>' : (isHeirNode ? ' <span class="pill pill-gold">世子</span>' : "")}${isCadet ? ' <span class="pill pill-cyan">分家別房主</span>' : ""}${m.alive && bs && !isCurHead && !isCadet ? ` <span class="pill ${bsPillCls}">${esc(bs)}</span>` : ""}</h4><p style="margin:4px 0;">${esc(m.status)}</p><p style="font-size:13px; margin:4px 0;">功名官職：${esc(m.officialTitle || "無")}${liveChildObj && liveChildObj.spouseName ? ` ｜ 配偶：${spouseNpcObj ? `<span class="inline-npc" onclick="GameUI.openNpcDetail('${spouseNpcObj.id}')">${esc(liveChildObj.spouseName)}</span>` : esc(liveChildObj.spouseName)}` : ""}</p>${m.fatherName ? `<p style="font-size:13px; color:var(--plum); margin:4px 0 0;">生父：${renderGeneParentLink(m.fatherName)} · 懷胎孕育：${renderGeneParentLink(m.carrierName)}</p>` : ""}${isCurHead ? `<div style="margin-top:6px;"><button class="btn btn-sm btn-gold" onclick="GameUI.openModal('hero_detail', 0)">家主詳情</button></div>` : (liveChildObj ? `<div style="margin-top:6px; display:flex; gap:5px; flex-wrap:wrap;"><button class="btn btn-sm btn-primary" onclick="GameUI.jumpToClanChild('${liveChildObj.id}')">檢視／培養族嗣</button>${spouseNpcObj ? `<button class="btn btn-sm btn-plum" onclick="GameUI.openNpcDetail('${spouseNpcObj.id}')">檢視親家</button>` : ""}</div>` : "")}</div>`;
             }).join("")}</div></div>`;
           }).join("")}
         `;
@@ -2245,8 +2327,51 @@ const GameUI = (() => {
           if (cf === "heir_cand") return !c.abductedByNpcId && c.age >= 15 && c.generation >= st.generation;
           return true;
         });
+        // Aggregate childhood betrothals, ready-to-marry graduated sweethearts, and close playmates across all clan children
+        const betrothalSummaryRows = [];
+        const friendSummaryRows = [];
+        homeAliveKids.forEach(ch => {
+          if (ch.childBetrothedNpcChildId) {
+            const bnc = (st.npcChildren || []).find(x => x.id === ch.childBetrothedNpcChildId && x.alive && !x.graduated);
+            if (bnc) betrothalSummaryRows.push({ type: "young", child: ch, nc: bnc });
+          }
+          if (ch.admiredNpcId && (!ch.spouseName || ch.spouseWidowed)) {
+            const adm = (st.npcs || []).find(n => n.id === ch.admiredNpcId && n.alive && !n.isSpouse && !n.isSideConsort && !n.marriedToChildId && !n.spouseNpcId && !n.fianceNpcId && !n.abductedByNpcId && !(n.imprisonedMonths > 0));
+            if (adm) betrothalSummaryRows.push({ type: "adult", child: ch, npc: adm });
+          }
+          if (Array.isArray(ch.childFriends)) {
+            ch.childFriends.forEach(cf => {
+              const fnc = (st.npcChildren || []).find(x => x.id === cf.npcChildId && x.alive && !x.graduated);
+              if (fnc && (cf.affinity || 0) >= 5) friendSummaryRows.push({ child: ch, nc: fnc, affinity: cf.affinity || 0 });
+            });
+          }
+        });
         return `
           ${topBar2}
+          ${(betrothalSummaryRows.length || friendSummaryRows.length) ? `
+            <div class="section-band band-plum">
+              <div class="section-band-head">
+                <h4 class="section-band-title">竹馬幼約與世交玩伴總覽</h4>
+                <span class="pill pill-plum">幼約／待踐良緣 ${betrothalSummaryRows.length} 對 · 玩伴 ${friendSummaryRows.length} 對</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px; font-size:13px;">
+                ${betrothalSummaryRows.map(row => row.type === "adult"
+                  ? `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 9px; border-radius:7px; background:rgba(216,133,172,0.16); border:1px solid rgba(216,133,172,0.45);">
+                      <span><strong style="color:var(--gold-bright);">【待踐竹馬之約】</strong>「${esc(row.child.name)}」（${row.child.age}歲）× <span class="inline-npc" onclick="GameUI.openNpcDetail('${row.npc.id}')">${esc(row.npc.name)}</span>（${row.npc.age}歲 · ${row.npc.role}）</span>
+                      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="btn btn-sm btn-plum" ${!!st.player.abductedByNpcId || row.child.age < 16 || row.child.pregnancy || row.child.violationInjury || st.resources.silver < 150 ? "disabled" : ""} onclick="GameEngine.arrangeChildMarriage('${row.child.id}', '${row.npc.clanId || ""}', { exactNpcId: '${row.npc.id}' })">${row.child.age < 16 ? `待${row.child.name}年滿16歲` : `一鍵踐約迎娶 (150兩)`}</button>
+                        <button class="btn btn-sm" onclick="GameUI.openNpcDetail('${row.npc.id}')">檢視對象</button>
+                      </div>
+                    </div>`
+                  : `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 9px; border-radius:7px; background:rgba(124,198,235,0.12); border:1px solid rgba(124,198,235,0.38);">
+                      <span><strong style="color:var(--cyan);">【世交童稚幼約】</strong>「${esc(row.child.name)}」（${row.child.age}歲）×「${esc(row.nc.name)}」（${row.nc.age}歲 · 尚待年滿16歲加冠）</span>
+                      <button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId ? "disabled" : ""} onclick="GameUI.openChildSocialModal('${row.child.id}','${row.nc.id}')">安排兩小同遊</button>
+                    </div>`
+                ).join("")}
+                ${friendSummaryRows.length ? `<div style="font-size:12.5px; color:var(--text-sub); margin-top:2px;">竹馬玩伴往來：${friendSummaryRows.slice(0, 8).map(fr => `<span class="pill pill-cyan" style="cursor:pointer;" onclick="GameUI.openChildSocialModal('${fr.child.id}','${fr.nc.id}')">${esc(fr.child.name)} × ${esc(fr.nc.name)}（情誼 ${fr.affinity}）</span>`).join(" ")}</div>` : ""}
+              </div>
+            </div>
+          ` : ""}
           ${batchSchoolKids.length >= 2 ? `
             <div class="section-band band-jade">
               <div class="section-band-head">
@@ -2289,7 +2414,7 @@ const GameUI = (() => {
                 const captorChildObj = c.abductedByNpcId ? st.npcs.find(x => x.id === c.abductedByNpcId && x.alive) : null;
                 const playerHeldByChildCap = !!(captorChildObj && st.player.abductedByNpcId === captorChildObj.id);
                 return `
-                  <div class="sub-card" style="${c.abductedByNpcId ? "border-color:rgba(226,95,112,0.75);" : (isHeir ? "border-color:var(--gold-bright);" : "")}">
+                  <div id="child-card-${c.id}" class="sub-card" style="${c.abductedByNpcId ? "border-color:rgba(226,95,112,0.75);" : (isHeir ? "border-color:var(--gold-bright);" : "")}">
                     <div style="display:flex; gap:12px; align-items:flex-start; margin-bottom:10px;">
                       <img src="${cSrc}" class="npc-avatar" alt="${esc(c.name)}" onclick="GameUI.openLightbox('${cSrc}')">
                       <div style="min-width:0; flex:1;">
@@ -3391,17 +3516,27 @@ const GameUI = (() => {
           ).sort((a, b) => ((b.met ? 30 : 0) + (b.romance || 0) + (b.stats?.cha || 0)) - ((a.met ? 30 : 0) + (a.romance || 0) + (a.stats?.cha || 0))).slice(0, 8);
           const prefRole = pB.role === "互攻" ? (uiState.brothelRole || "auto") : pB.role;
           const contraOn = !!uiState.brothelContra && contraStock > 0;
+          const selBrothelMode = (typeof BROTHEL_PLAY_MODES !== "undefined")
+            ? (BROTHEL_PLAY_MODES.find(m => m.id === (uiState.brothelMode || "brothel_classic")) || BROTHEL_PLAY_MODES[0])
+            : { id: "brothel_classic", name: "紅帳點牌 · 獨處春宵", baseCost: 150, qingCost: 260, stamina: 4, desc: "點定花魁臨水精舍獨處。" };
           return `
             <div class="section-band band-plum">
               <div class="section-band-head">
-                <h4 class="section-band-title">松竹館風月雅坊 · 聽曲品茗與點牌留宿</h4>
+                <h4 class="section-band-title">松竹館風月雅坊 · 聽曲品茗與花樓秘戲</h4>
                 <div class="section-band-meta">
-                  <span class="pill pill-plum">點牌留宿 150兩 · 清倌重金梳攏 260兩</span>
+                  <span class="pill pill-plum">${esc(selBrothelMode.name)} · ${selBrothelMode.baseCost}兩（清倌${selBrothelMode.qingCost}兩）</span>
                   <span class="pill pill-cyan">現銀 ${Math.floor(st.resources.silver)} 兩 · 體力 ${Math.round(pB.stamina)}</span>
                 </div>
               </div>
-              <p class="section-desc">江南名坊「松竹館」晝間品茗聽曲，夜幕低垂則可擲銀點牌留宿、共度紅帳春宵（清倌尚守處子元陽者需 260 兩重金梳攏；在朝為官者出入花樓略折清譽 -2）。</p>
+              <p class="section-desc">江南名坊「松竹館」晝間品茗聽曲，夜幕低垂則可依喜好挑選七種花樓秘戲（單牌獨處、玉體花宴人體盛、花屏暗洞尋歡、合歡春宮椅、木馬紅綾調教、雙頭暖玉共器、醉玉雙牌酒會）點牌留宿，支援家主為攻、為受或互攻（在朝為官者出入花樓略折清譽 -2）。</p>
               ${pureLockedB ? `<div style="padding:9px 12px; border-radius:8px; background:rgba(165,56,102,0.18); border:1px solid var(--border-plum); font-size:13px; color:#ffd8e8; margin-bottom:10px;">當前家主恪守「一生一世一雙人」純愛誓約且已迎立正室，僅可聽曲小敘，不可點牌留宿。</div>` : `
+                <div style="margin-bottom:10px; padding:8px 10px; border-radius:8px; background:rgba(18,12,24,0.72); border:1px solid rgba(216,133,172,0.34);">
+                  <div style="font-size:12.5px; color:var(--gold-bright); font-weight:700; margin-bottom:6px;">擇定松竹館玩法模式：</div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                    ${(typeof BROTHEL_PLAY_MODES !== "undefined" ? BROTHEL_PLAY_MODES : []).map(bm => `<button type="button" class="btn btn-sm ${selBrothelMode.id === bm.id ? "btn-plum active" : ""}" onclick="GameUI.setBrothelMode('${bm.id}')" title="${esc(bm.desc)}">${esc(bm.name.split(" · ")[0])} (${bm.baseCost}兩${bm.multiCourtesan ? "·雙牌" : ""})</button>`).join("")}
+                  </div>
+                  <div style="font-size:12px; color:#f4cde0;"><strong>當前玩法：</strong>${esc(selBrothelMode.name)} — ${esc(selBrothelMode.desc)}（耗 ${selBrothelMode.stamina} 體力）</div>
+                </div>
                 <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:13px;">
                   ${pB.role === "互攻" ? `
                     <span style="color:var(--gold);">留宿攻受方位：</span>
@@ -3420,11 +3555,13 @@ const GameUI = (() => {
                   ${courtesans.map(c => {
                     const effRole = pB.role === "攻" ? "攻" : (pB.role === "受" ? "受" : (prefRole === "攻" || prefRole === "受" ? prefRole : (c.role === "攻" ? "受" : "攻")));
                     const isQing = (effRole === "受" ? !!c.virginity?.yuanyang : !!c.virginity?.chuzi);
-                    const cost = isQing ? 260 : 150;
+                    const cost = isQing ? (selBrothelMode.qingCost || 260) : (selBrothelMode.baseCost || 150);
+                    const reqStamB = selBrothelMode.stamina || 4;
                     const clash = (effRole === "攻" && c.role === "攻") || (effRole === "受" && c.role === "受");
                     const isFriendOnlyC = !!(c.bondIntent === "friendship");
                     const roleArg = prefRole === "攻" || prefRole === "受" ? `'${prefRole}'` : "null";
-                    const disPat = pureLockedB || isFriendOnlyC || !!pB.abductedByNpcId || !!pB.violationInjury || (clash && (c.romance || 0) < 40) || st.resources.silver < cost || pB.stamina < 4;
+                    const disPat = pureLockedB || isFriendOnlyC || !!pB.abductedByNpcId || !!pB.violationInjury || (clash && (c.romance || 0) < 40) || st.resources.silver < cost || pB.stamina < reqStamB;
+                    const cLewd = GameEngine.getLewdnessSummary ? GameEngine.getLewdnessSummary(c) : { score: 0, title: "清貞" };
                     return `
                       <div class="sub-card" style="margin:0;">
                         <div style="display:flex; gap:10px; align-items:flex-start; margin-bottom:7px;">
@@ -3433,13 +3570,13 @@ const GameUI = (() => {
                             <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap; margin-bottom:3px;">
                               <strong class="npc-name-link" onclick="GameUI.openNpcDetail('${c.id}')">${esc(c.name)}</strong>
                               <span class="pill pill-plum">${c.role}</span>
-                              <span class="pill ${isQing ? "pill-jade" : "pill-gold"}">${isQing ? "清倌初夜 · 260兩" : "紅倌留宿 · 150兩"}</span>
+                              <span class="pill ${isQing ? "pill-jade" : "pill-gold"}">${isQing ? `清倌初夜 · ${cost}兩` : `${esc(selBrothelMode.name.split(" · ")[0])} · ${cost}兩`}</span>
                             </div>
-                            <div style="font-size:12px; color:var(--text-sub);">${c.age}歲 · ${esc(c.temperament || "")} · 魅力 ${c.stats?.cha || 70} · 友誼 ${c.affinity || 0} · 愛戀 ${c.romance || 0}</div>
+                            <div style="font-size:12px; color:var(--text-sub);">${c.age}歲 · ${esc(c.temperament || "")} · 魅力 ${c.stats?.cha || 70} · 淫蕩 ${cLewd.score}(${esc(cLewd.title)}) · 友誼 ${c.affinity || 0} · 愛戀 ${c.romance || 0}</div>
                           </div>
                         </div>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                          <button class="btn btn-sm btn-plum" ${disPat ? "disabled" : ""} onclick="GameEngine.patronizeSongzhuCourtesan('${c.id}', ${roleArg}, ${contraOn ? "true" : "false"})">${pureLockedB ? "純愛鎖定" : (isFriendOnlyC ? "純友情路線" : (pB.violationInjury ? "劫傷未癒" : (clash && (c.romance || 0) < 40 ? `本位皆${c.role}` : (isQing ? `重金梳攏 (${cost}兩 · 4體力)` : `點牌留宿 (${cost}兩 · 4體力)`))))}</button>
+                          <button class="btn btn-sm btn-plum" ${disPat ? "disabled" : ""} onclick="GameEngine.patronizeSongzhuCourtesan('${c.id}', ${roleArg}, ${contraOn ? "true" : "false"}, '${selBrothelMode.id}')">${pureLockedB ? "純愛鎖定" : (isFriendOnlyC ? "純友情路線" : (pB.violationInjury ? "劫傷未癒" : (clash && (c.romance || 0) < 40 ? `本位皆${c.role}` : (isQing ? `重金梳攏 (${cost}兩 · ${reqStamB}體力)` : `點牌開局 (${cost}兩 · ${reqStamB}體力)`))))}</button>
                           <button class="btn btn-sm btn-gold" ${!!pB.abductedByNpcId || c.occUsedThisMonth || st.resources.silver < 90 || pB.stamina < 4 ? "disabled" : ""} onclick="GameEngine.performOccupationAction('${c.id}','courtesan_music')">${c.occUsedThisMonth ? "本月已聽曲" : "包場點曲 (90兩)"}</button>
                           <button class="btn btn-sm" onclick="GameUI.openNpcDetail('${c.id}')">詳情</button>
                         </div>
@@ -5353,6 +5490,7 @@ const GameUI = (() => {
             ${isHouseholdKeeper ? `<span class="pill ${isCaptiveOrJailed || isBloodEnemyD ? "pill-crimson" : "pill-jade"}">${isCaptiveOrJailed || isBloodEnemyD ? "掌理中饋 · 暫離值" : "掌理中饋 · 省費20%"}</span>` : ""}
             ${marriedYears > 0 ? `<span class="pill">結髮第 ${marriedYears} 載</span>` : ""}
             ${npc.pregnancy ? `<span class="pill ${npc.pregnancy.isForcedPregnancy ? "pill-crimson" : "pill-plum"}">${npc.pregnancy.isForcedPregnancy ? "劫餘秘胎" : "懷孕"}第 ${Math.floor(npc.pregnancy.days / 30) + 1} 月 · 生父 ${esc(npc.pregnancy.fatherName)}</span>` : ""}
+            ${(() => { const nL = GameEngine.getLewdnessSummary ? GameEngine.getLewdnessSummary(npc) : null; const nP = GameEngine.getPhysiologyStatus ? GameEngine.getPhysiologyStatus(npc) : null; return `${nL ? `<span class="pill ${nL.pillClass}" title="${esc(nL.desc)}">淫蕩 ${nL.score} · ${esc(nL.title)}</span>` : ""}${nP && nP.isLactating ? `<span class="pill pill-plum">${nP.pregMonth >= 9 ? "孕晚期泌乳期" : `產後泌乳期（餘${nP.lactationMonths}月）`}</span>` : ""}`; })()}
           </div>
           <div style="margin-bottom:8px; display:flex; gap:6px; flex-wrap:wrap;">
             <span class="pill pill-gold">氣質：${esc(npc.temperament || npc.personality)}</span>
@@ -5781,6 +5919,7 @@ const GameUI = (() => {
             ${GameEngine.isHeadPureLoveLocked(st) ? `<span class="pill pill-plum">純愛專情（一生一雙人）</span>` : ""}
             ${p.abductedByNpcId ? `<span class="pill pill-crimson">${p.captiveIndefinite ? "禁臠囚禁 · 須滅敵救主" : "禁臠囚禁中"}</span>` : ""}
             <span class="pill ${(p.gauges.lust || 0) >= 65 ? "pill-plum" : ""}">春心 ${Math.round(p.gauges.lust || 0)}${(p.gauges.lust || 0) >= 65 ? " · 情動欲燃" : ""}</span>
+            ${(() => { const hL = GameEngine.getLewdnessSummary ? GameEngine.getLewdnessSummary(p) : null; const hP = GameEngine.getPhysiologyStatus ? GameEngine.getPhysiologyStatus(p) : null; return `${hL ? `<span class="pill ${hL.pillClass}" title="${esc(hL.desc)}">淫蕩 ${hL.score} · ${esc(hL.title)}</span>` : ""}${hP && hP.isLactating ? `<span class="pill pill-plum">${hP.pregMonth >= 9 ? "孕晚期泌乳期" : `產後泌乳期（餘${hP.lactationMonths}月）`}</span>` : ""}`; })()}
           </div>
           ${p.abductedByNpcId ? `
             <div style="margin-bottom:10px; padding:9px 12px; border-radius:8px; background:rgba(198,62,78,0.20); border:1px solid rgba(226,95,112,0.70); color:#ffd8dd; font-size:13.2px;">
@@ -5796,7 +5935,7 @@ const GameUI = (() => {
           ` : ""}
           <p style="margin:0 0 10px; color:var(--text-sub); font-size:14.5px;">攻受定位：${p.role} ｜ 年齡：${p.age} 歲 ｜ 生辰：${p.birthMonth}月${p.birthDay}日 ｜ 裝備兵器：${p.equippedWeapon ? ITEM_CATALOG.find(i => i.id === p.equippedWeapon)?.name : "無"} ｜ 坐騎：${esc(p.horseName || (p.equippedHorse ? ITEM_CATALOG.find(i => i.id === p.equippedHorse)?.name : "無"))}</p>
           ${p.virginity?.firstNightDate ? `<p style="margin:0 0 10px; font-size:14px; color:var(--plum);">初夜印記：${esc(p.virginity.firstNightDate)}${p.virginity.firstTopWith ? ` · 初授元陽予 ${esc(p.virginity.firstTopWith)}` : ""}${p.virginity.firstBottomWith ? ` · 初破處子予 ${esc(p.virginity.firstBottomWith)}` : ""}</p>` : ""}
-          ${(st.gambleAddiction || 0) > 0 ? `<div style="margin-bottom:10px;"><span class="pill pill-crimson">賭癮 ${st.gambleAddiction}%</span> <button class="btn btn-sm btn-jade" style="margin-left:6px;" ${!!p.abductedByNpcId || (st.mansion.ancestral_hall || 0) < 1 || st.player.stamina < 5 ? "disabled" : ""} onclick="GameEngine.cureGambleAddiction()">${p.abductedByNpcId ? "家主遭擄暫不可行" : "宗祠跪香戒賭 (-5體力 · -9%)"}</button></div>` : ""}
+          ${(st.gambleAddiction || 0) > 0 ? `<div style="margin-bottom:10px;"><span class="pill pill-crimson">賭癮 ${st.gambleAddiction}%</span> <button class="btn btn-sm btn-jade" style="margin-left:6px;" ${!!p.abductedByNpcId || (st.mansion.ancestral_hall || 0) < 1 || st.player.stamina < 5 ? "disabled" : ""} onclick="GameEngine.cureGambleAddiction()">${p.abductedByNpcId ? "家主遭擄暫不可行" : "宗祠跪香戒賭 (-5體力 · -5%)"}</button></div>` : ""}
           ${(p.gauges.wanted || 0) > 0 ? `<div style="margin-bottom:10px;"><span class="pill pill-crimson">朝廷忌憚 ${Math.round(p.gauges.wanted)}</span> <span style="font-size:13px; color:var(--text-sub);">（≥50暫緩升官、≥60月遭彈劾；可藉清譽≥50自然消解，或託朝官消忌／暗探闢謠／清流清議／勤王捐輸化解）</span></div>` : ""}
           <div style="margin-bottom:10px; display:flex; gap:6px; flex-wrap:wrap; font-size:13px;">
             <span class="pill pill-cyan">朝堂派系：${esc((COURT_FACTIONS.find(f => f.id === (st.courtFaction || "fac_none")) || COURT_FACTIONS[0]).name.split(" · ")[0])}</span>
@@ -5863,6 +6002,7 @@ const GameUI = (() => {
         : (res.receiverPregnant ? "孕期溫存 · 輕憐蜜愛" : (res.receiverOverAge ? "逾適孕齡 · 溫存相伴" : `被內射受孕判定 ${Math.round(res.pregChance * 100)}%`));
       return `
         <div class="cg-banner"><img src="${res.story.cg}" alt="暖閣纏綿"><div class="cg-caption"><span>${esc(res.story.title)}</span><span>${resultBadge}</span></div></div>
+        ${(res.playThemeName || res.positionName || res.lewdDelta) ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">${res.playThemeName ? `<span class="pill pill-plum">玩法：${esc(res.playThemeName)}</span>` : ""}${res.positionName ? `<span class="pill pill-gold">體位：${esc(res.positionName)}</span>` : ""}${res.lewdDelta ? `<span class="pill pill-cyan">雙方淫蕩值 +${res.lewdDelta}</span>` : ""}</div>` : ""}
         ${res.firstNight ? `<div style="padding:11px 15px; border-radius:9px; background:rgba(229,193,123,0.18); border:1px solid var(--gold); color:#fae5b8; margin-bottom:12px; font-weight:700; font-size:15px;">初夜落紅締結！此番元陽與處子初交已鐫刻為永恆羈絆（愛戀與友誼額外加深 · 默契提升）！</div>` : ""}
         ${res.virginWeddingUnlocked ? `<div style="padding:11px 15px; border-radius:9px; background:rgba(79,168,130,0.22); border:1px solid #4fa882; color:#d2fae5; margin-bottom:12px; font-weight:700; font-size:15px;">花燭落紅 · 完璧良緣達成！大婚後方初破受方冰清處子之身，滿座門閥交口稱譽（聲望 +4 · 清譽 +4 · 和睦 +4）！</div>` : ""}
         ${res.conceived ? `<div style="padding:12px 16px; border-radius:9px; background:rgba(185,68,118,0.28); border:1px solid var(--plum); color:#ffe0ed; margin-bottom:16px; font-weight:700; font-size:15.5px;">喜脈初結！${esc(res.receiverName)}在本次親密內射中成功懷孕！十月懷胎後將為${esc(st.clanName)}誕下新一代異瞳麟兒！</div>` : ""}
@@ -5971,7 +6111,30 @@ const GameUI = (() => {
           <div class="sub-card"><h4>三、選擇場景氛圍</h4><select onchange="GameUI.setIntimacyField('sceneKey', this.value)" style="width:100%; background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:9px; border-radius:7px; font-size:14px;"><option value="chamber" ${cfg.sceneKey === "chamber" || (cfg.sceneKey === "wedding" && !allSp) ? "selected" : ""}>紅燭暖閣 · 多人同衾</option><option value="spring" ${cfg.sceneKey === "spring" ? "selected" : ""}>霧鎖湯池 · 水月共浴</option><option value="drunk" ${cfg.sceneKey === "drunk" ? "selected" : ""}>醉酒微醺 · 放浪沉淪</option><option value="study_desk" ${cfg.sceneKey === "study_desk" ? "selected" : ""}>書齋暗香 · 案畔秘歡</option><option value="pavilion_rain" ${cfg.sceneKey === "pavilion_rain" ? "selected" : ""}>聽雨軒窗 · 共枕承歡</option>${allSp ? `<option value="wedding" ${cfg.sceneKey === "wedding" ? "selected" : ""}>錦帳合歡 · 滿門同心</option>` : ""}</select></div>
           <div class="sub-card"><h4>四、紅塵秘器助興</h4><select onchange="GameUI.setIntimacyField('relicId', this.value)" style="width:100%; background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:9px; border-radius:7px; font-size:14px;"><option value="">不使用秘器（徒手相擁）</option>${st.inventory.relics.map(rid => { const it = ITEM_CATALOG.find(x => x.id === rid); if (!it) return ""; return `<option value="${rid}" ${cfg.relicId === rid ? "selected" : ""}>${it.name}</option>`; }).join("")}</select></div>
         </div>
-        <div class="sub-card" style="margin-bottom:16px;"><h4>五、輔助良藥</h4><div style="display:flex; gap:16px; flex-wrap:wrap; font-size:14px;"><label style="display:flex; align-items:center; gap:7px; cursor:pointer; ${!anyCanConcNp ? "opacity:0.55;" : ""}"><input type="checkbox" ${!anyCanConcNp || (st.inventory.items.med_fertility || 0) < 1 ? "disabled" : ""} ${cfg.useFertility && anyCanConcNp ? "checked" : ""} onchange="GameUI.setIntimacyField('useFertility', this.checked)"><span>服「麒麟送子湯」（庫存 ${st.inventory.items.med_fertility || 0} · 受孕 +25%）</span></label><label style="display:flex; align-items:center; gap:7px; cursor:pointer; ${!anyCanConcNp ? "opacity:0.55;" : ""}"><input type="checkbox" ${!anyCanConcNp || (st.inventory.items.med_contraceptive || 0) < 1 ? "disabled" : ""} ${cfg.useContraceptive && anyCanConcNp ? "checked" : ""} onchange="GameUI.setIntimacyField('useContraceptive', this.checked)"><span>服「玉露避子湯」（庫存 ${st.inventory.items.med_contraceptive || 0} · 受孕降至 0%）</span></label><label style="display:flex; align-items:center; gap:7px; cursor:pointer; ${anyPregNp ? "opacity:0.55;" : ""}"><input type="checkbox" ${anyPregNp || (st.inventory.items.med_aphrodisiac || 0) < 1 ? "disabled" : ""} ${cfg.useAphrodisiac && !anyPregNp ? "checked" : ""} onchange="GameUI.setIntimacyField('useAphrodisiac', this.checked)"><span>燃「合歡醉春散」（庫存 ${st.inventory.items.med_aphrodisiac || 0}${anyPregNp ? " · 孕期禁用" : " · 破例忘情"}）</span></label></div></div>
+        ${(() => {
+          const pLewdNp = GameEngine.getLewdnessSummary ? GameEngine.getLewdnessSummary(p).score : 0;
+          const anyLactNp = [p, ...selPartners].some(x => GameEngine.getPhysiologyStatus && GameEngine.getPhysiologyStatus(x).isLactating);
+          const npThemes = (typeof NP_PLAY_THEMES !== "undefined" ? NP_PLAY_THEMES : []).filter(t => (!t.lactationOnly || anyLactNp) && (!t.noPregnant || !anyPregNp));
+          const npPositions = (typeof NP_POSITIONS_POOL !== "undefined" ? NP_POSITIONS_POOL : []).filter(x => (!anyPregNp || !x.highRisk));
+          const catNamesNp = { spitroast: "前後夾擊", chain_group: "輪替圍攻", dual_bottom: "雙受並排", double_pen: "雙龍／三龍（高刺激）" };
+          return `
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="sub-card">
+            <h4>五、多人玩法主題（家主淫蕩 ${pLewdNp}）</h4>
+            <select onchange="GameUI.setIntimacyField('npPlayThemeId', this.value)" style="width:100%; background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:9px; border-radius:7px; font-size:13.5px;">
+              ${npThemes.map(t => `<option value="${t.id}" ${(cfg.npPlayThemeId || "np_classic") === t.id ? "selected" : ""}>${esc(t.name)}${t.minLewd > pLewdNp ? `（建議淫蕩${t.minLewd}）` : ""}</option>`).join("")}
+            </select>
+          </div>
+          <div class="sub-card">
+            <h4>六、多人陣型體位（37式可選）</h4>
+            <select onchange="GameUI.setIntimacyField('npPositionId', this.value)" style="width:100%; background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:9px; border-radius:7px; font-size:13.5px;">
+              <option value="auto" ${(cfg.npPositionId || "auto") === "auto" ? "selected" : ""}>自動擇陣（依本回攻受方位與淫蕩適配）</option>
+              ${npPositions.map(np => `<option value="${np.id}" ${cfg.npPositionId === np.id ? "selected" : ""}>[${catNamesNp[np.cat] || "陣型"}] ${esc(np.name)}${np.highRisk ? " · 高疲勞檢定" : ""}</option>`).join("")}
+            </select>
+          </div>
+        </div>`;
+        })()}
+        <div class="sub-card" style="margin-bottom:16px;"><h4>七、輔助良藥</h4><div style="display:flex; gap:16px; flex-wrap:wrap; font-size:14px;"><label style="display:flex; align-items:center; gap:7px; cursor:pointer; ${!anyCanConcNp ? "opacity:0.55;" : ""}"><input type="checkbox" ${!anyCanConcNp || (st.inventory.items.med_fertility || 0) < 1 ? "disabled" : ""} ${cfg.useFertility && anyCanConcNp ? "checked" : ""} onchange="GameUI.setIntimacyField('useFertility', this.checked)"><span>服「麒麟送子湯」（庫存 ${st.inventory.items.med_fertility || 0} · 受孕 +25%）</span></label><label style="display:flex; align-items:center; gap:7px; cursor:pointer; ${!anyCanConcNp ? "opacity:0.55;" : ""}"><input type="checkbox" ${!anyCanConcNp || (st.inventory.items.med_contraceptive || 0) < 1 ? "disabled" : ""} ${cfg.useContraceptive && anyCanConcNp ? "checked" : ""} onchange="GameUI.setIntimacyField('useContraceptive', this.checked)"><span>服「玉露避子湯」（庫存 ${st.inventory.items.med_contraceptive || 0} · 受孕降至 0%）</span></label><label style="display:flex; align-items:center; gap:7px; cursor:pointer; ${anyPregNp ? "opacity:0.55;" : ""}"><input type="checkbox" ${anyPregNp || (st.inventory.items.med_aphrodisiac || 0) < 1 ? "disabled" : ""} ${cfg.useAphrodisiac && !anyPregNp ? "checked" : ""} onchange="GameUI.setIntimacyField('useAphrodisiac', this.checked)"><span>燃「合歡醉春散」（庫存 ${st.inventory.items.med_aphrodisiac || 0}${anyPregNp ? " · 孕期禁用" : " · 破例忘情"}）</span></label></div></div>
         <div style="text-align:right;"><button class="btn btn-plum btn-lg" ${selPartners.length < 2 || !!rivalPairWarn || p.stamina < 5 ? "disabled" : ""} onclick="GameUI.confirmIntimacy()">燈燭搖紅 · ${selPartners.length >= 2 ? `${selPartners.length + 1}人共赴巫山` : "請至少擇 2 位伴侶"}</button></div>
       `;
     }
@@ -6023,7 +6186,41 @@ const GameUI = (() => {
         <div class="sub-card"><h4>二、選擇場景氛圍</h4><select onchange="GameUI.setIntimacyField('sceneKey', this.value)" style="width:100%; background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:9px; border-radius:7px; font-size:14.5px;"><option value="chamber" ${cfg.sceneKey === "chamber" || (cfg.sceneKey === "wedding" && !npc.isSpouse && !npc.isSideConsort) ? "selected" : ""}>紅燭暖閣 · 帳底溫存</option><option value="spring" ${cfg.sceneKey === "spring" ? "selected" : ""}>霧鎖湯池 · 水月纏綿</option><option value="drunk" ${cfg.sceneKey === "drunk" ? "selected" : ""}>醉酒微醺 · 情難自禁</option><option value="study_desk" ${cfg.sceneKey === "study_desk" ? "selected" : ""}>書齋暗香 · 硯台壓腰</option><option value="pavilion_rain" ${cfg.sceneKey === "pavilion_rain" ? "selected" : ""}>聽雨軒窗 · 倚欄纏綿</option>${(npc.isSpouse || npc.isSideConsort) ? `<option value="wedding" ${cfg.sceneKey === "wedding" ? "selected" : ""}>花燭洞房 · 永結同心</option>` : ""}</select></div>
         <div class="sub-card"><h4>三、紅塵秘器助興</h4><select onchange="GameUI.setIntimacyField('relicId', this.value)" style="width:100%; background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:9px; border-radius:7px; font-size:14.5px;"><option value="">不使用秘器（徒手相擁）</option>${st.inventory.relics.map(rid => { const it = ITEM_CATALOG.find(x => x.id === rid); if (!it) return ""; return `<option value="${rid}" ${cfg.relicId === rid ? "selected" : ""}>${it.name}</option>`; }).join("")}</select></div>
       </div>
-      <div class="sub-card" style="margin-bottom:16px;"><h4>四、輔助良藥</h4><div style="display:flex; gap:18px; flex-wrap:wrap; font-size:14.5px;"><label style="display:flex; align-items:center; gap:8px; cursor:pointer; ${!canConceive ? "opacity:0.55;" : ""}"><input type="checkbox" ${!canConceive || (st.inventory.items.med_fertility || 0) < 1 ? "disabled" : ""} ${cfg.useFertility && canConceive ? "checked" : ""} onchange="GameUI.setIntimacyField('useFertility', this.checked)"><span>服「麒麟送子湯」（庫存 ${st.inventory.items.med_fertility || 0}${!canConceive ? " · 已孕／逾齡免服" : " · 受孕率 +25%"}）</span></label><label style="display:flex; align-items:center; gap:8px; cursor:pointer; ${!canConceive ? "opacity:0.55;" : ""}"><input type="checkbox" ${!canConceive || (st.inventory.items.med_contraceptive || 0) < 1 ? "disabled" : ""} ${cfg.useContraceptive && canConceive ? "checked" : ""} onchange="GameUI.setIntimacyField('useContraceptive', this.checked)"><span>服「玉露避子湯」（庫存 ${st.inventory.items.med_contraceptive || 0}${!canConceive ? " · 已孕／逾齡免服" : " · 受孕率降至 0%"}）</span></label><label style="display:flex; align-items:center; gap:8px; cursor:pointer; ${alreadyPreg ? "opacity:0.55;" : ""}"><input type="checkbox" ${alreadyPreg || (st.inventory.items.med_aphrodisiac || 0) < 1 ? "disabled" : ""} ${cfg.useAphrodisiac && !alreadyPreg ? "checked" : ""} onchange="GameUI.setIntimacyField('useAphrodisiac', this.checked)"><span>燃「合歡醉春散」（庫存 ${st.inventory.items.med_aphrodisiac || 0}${alreadyPreg ? " · 孕期禁用安胎" : " · 觸發熾烈忘情劇情"}）</span></label></div></div>
+      ${(() => {
+        const pLewd1 = GameEngine.getLewdnessSummary ? GameEngine.getLewdnessSummary(p) : { score: 0, title: "清貞初涉" };
+        const nLewd1 = GameEngine.getLewdnessSummary ? GameEngine.getLewdnessSummary(npc) : { score: 0, title: "清貞初涉" };
+        const recPhys1 = GameEngine.getPhysiologyStatus ? GameEngine.getPhysiologyStatus(receiverObj) : { pregMonth: 0, isMidLatePreg: false, isLactating: false };
+        const topPhys1 = GameEngine.getPhysiologyStatus ? GameEngine.getPhysiologyStatus(topObj) : { pregMonth: 0, isMidLatePreg: false, isLactating: false };
+        const canSwap1 = p.role === "互攻" && (npc.role === "互攻" || (npc.romance || 0) >= 65);
+        const duoThemes = (typeof INTIMACY_PLAY_THEMES !== "undefined" ? INTIMACY_PLAY_THEMES : []).filter(t =>
+          (!t.pregnantOnly || recPhys1.isMidLatePreg)
+          && (!t.lactationOnly || recPhys1.isLactating || topPhys1.isLactating)
+          && (!t.versatileOnly || canSwap1)
+          && (!t.noPregnant || !alreadyPreg)
+        );
+        const duoPositions = (typeof DUO_POSITIONS_POOL !== "undefined" ? DUO_POSITIONS_POOL : []).filter(x => !alreadyPreg || x.pregSafe);
+        const catNamesDuo = { gentle: "溫存", deep: "深頂", standing: "站姿", furniture: "器物", oral: "口吮", rough: "狂野", versatile: "主控" };
+        const selThemeDesc = (duoThemes.find(t => t.id === (cfg.playThemeId || "theme_classic")) || duoThemes[0])?.desc || "";
+        return `
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="sub-card">
+          <h4>四、玩法題材（家主淫蕩 ${pLewd1.score}·${esc(pLewd1.title)} ／ ${esc(npc.name)} ${nLewd1.score}）</h4>
+          <select onchange="GameUI.setIntimacyField('playThemeId', this.value)" style="width:100%; background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:9px; border-radius:7px; font-size:13.5px; margin-bottom:5px;">
+            ${duoThemes.map(t => `<option value="${t.id}" ${(cfg.playThemeId || "theme_classic") === t.id ? "selected" : ""}>${esc(t.name)}${(t.pregnantOnly || t.lactationOnly) ? "【生理限定】" : (t.minLewd > Math.max(pLewd1.score, nLewd1.score) ? `（建議淫蕩${t.minLewd}）` : "")}</option>`).join("")}
+          </select>
+          <div style="font-size:12px; color:var(--text-sub);">${esc(selThemeDesc)}</div>
+        </div>
+        <div class="sub-card">
+          <h4>五、雙人體位與技法（${duoPositions.length}式可選${alreadyPreg ? " · 孕期護胎篩選" : ""}）</h4>
+          <select onchange="GameUI.setIntimacyField('positionId', this.value)" style="width:100%; background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:9px; border-radius:7px; font-size:13.5px; margin-bottom:5px;">
+            <option value="auto" ${(cfg.positionId || "auto") === "auto" ? "selected" : ""}>自動擇勢（依場景防重複精選）</option>
+            ${duoPositions.map(pos => `<option value="${pos.id}" ${cfg.positionId === pos.id ? "selected" : ""}>[${catNamesDuo[pos.cat] || "體位"}] ${esc(pos.name)}</option>`).join("")}
+          </select>
+          <div style="font-size:12px; color:var(--text-sub);">${recPhys1.isLactating || topPhys1.isLactating ? "雙方含泌乳期生理狀態，已自動解鎖並融入「泌乳調教」細節。" : "完整支援家主為攻、為受或互攻動態體位描寫。"}</div>
+        </div>
+      </div>`;
+      })()}
+      <div class="sub-card" style="margin-bottom:16px;"><h4>六、輔助良藥</h4><div style="display:flex; gap:18px; flex-wrap:wrap; font-size:14.5px;"><label style="display:flex; align-items:center; gap:8px; cursor:pointer; ${!canConceive ? "opacity:0.55;" : ""}"><input type="checkbox" ${!canConceive || (st.inventory.items.med_fertility || 0) < 1 ? "disabled" : ""} ${cfg.useFertility && canConceive ? "checked" : ""} onchange="GameUI.setIntimacyField('useFertility', this.checked)"><span>服「麒麟送子湯」（庫存 ${st.inventory.items.med_fertility || 0}${!canConceive ? " · 已孕／逾齡免服" : " · 受孕率 +25%"}）</span></label><label style="display:flex; align-items:center; gap:8px; cursor:pointer; ${!canConceive ? "opacity:0.55;" : ""}"><input type="checkbox" ${!canConceive || (st.inventory.items.med_contraceptive || 0) < 1 ? "disabled" : ""} ${cfg.useContraceptive && canConceive ? "checked" : ""} onchange="GameUI.setIntimacyField('useContraceptive', this.checked)"><span>服「玉露避子湯」（庫存 ${st.inventory.items.med_contraceptive || 0}${!canConceive ? " · 已孕／逾齡免服" : " · 受孕率降至 0%"}）</span></label><label style="display:flex; align-items:center; gap:8px; cursor:pointer; ${alreadyPreg ? "opacity:0.55;" : ""}"><input type="checkbox" ${alreadyPreg || (st.inventory.items.med_aphrodisiac || 0) < 1 ? "disabled" : ""} ${cfg.useAphrodisiac && !alreadyPreg ? "checked" : ""} onchange="GameUI.setIntimacyField('useAphrodisiac', this.checked)"><span>燃「合歡醉春散」（庫存 ${st.inventory.items.med_aphrodisiac || 0}${alreadyPreg ? " · 孕期禁用安胎" : " · 觸發熾烈忘情劇情"}）</span></label></div></div>
       <div style="text-align:right;"><button class="btn btn-plum btn-lg" onclick="GameUI.confirmIntimacy()">燈燭搖紅 · 共赴巫山</button></div>
     `;
   }
@@ -6090,12 +6287,14 @@ const GameUI = (() => {
           allowConsortShare: cfg.npFormation === "share_consort",
           sceneKey: cfg.sceneKey,
           relicId: cfg.relicId,
+          npPlayThemeId: cfg.npPlayThemeId || "np_classic",
+          npPositionId: cfg.npPositionId || "auto",
           useAphrodisiac: cfg.useAphrodisiac,
           useFertility: cfg.useFertility,
           useContraceptive: cfg.useContraceptive,
           deferAutoEvents: true
         })
-      : GameEngine.performIntimacy({ ...cfg, deferAutoEvents: true });
+      : GameEngine.performIntimacy({ ...cfg, playThemeId: cfg.playThemeId || "theme_classic", positionId: cfg.positionId || "auto", deferAutoEvents: true });
     if (res) {
       uiState.intimacyConfig.lastResult = res;
       renderActiveModal();
@@ -7182,7 +7381,7 @@ const GameUI = (() => {
 
   function triggerCustomPortrait(target) { uiState.customPortraitTarget = target; $("custom-portrait-input").click(); }
   function downloadFile(filename, content, mime) { const blob = new Blob([content], { type: mime }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
-  function downloadSaveJson() { const st = GameEngine.getState(); if (!st) return; downloadFile(`${st.clanName}_第${st.date.year}年_存檔.json`, GameEngine.exportJsonString(), "application/json"); }
+  function downloadSaveJson() { const st = GameEngine.getState(); if (!st) return; downloadFile(`${st.clanName}_第${st.date.year}年_存檔.json`, GameEngine.exportJsonString(), "application/json"); renderLeftColumn(); showToast({ kind: "jade", title: "JSON 存檔備份已匯出", body: `已匯出「${st.clanName} · 第 ${st.generation} 代」完整存檔，跨裝置皆可隨時還原。` }); }
   function importIngameJson(input) { const file = input.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { const ok = GameEngine.importJsonString(reader.result); if (ok) closeModal(); else showToast({ kind: "crimson", title: "匯入失敗", body: "JSON 存檔無法解析。" }); }; reader.readAsText(file); }
   function downloadNovel(fmt) {
     const st = GameEngine.getState(); if (!st) return;
@@ -7351,6 +7550,23 @@ const GameUI = (() => {
   function setGeneFilter(mode) { uiState.geneFilter = mode || "all"; renderActiveModal(); }
   function setBrothelRole(role) { uiState.brothelRole = role || "auto"; renderActiveModal(); }
   function setBrothelContra(checked) { uiState.brothelContra = !!checked; renderActiveModal(); }
+  function setBrothelMode(modeId) { uiState.brothelMode = modeId || "brothel_classic"; renderActiveModal(); }
+  function jumpToClanChild(childId) {
+    uiState.childFilter = "all";
+    if (!uiState.subTabs) uiState.subTabs = {};
+    uiState.subTabs.clan2 = 0;
+    openModal("clan", 2);
+    if (childId) {
+      setTimeout(() => {
+        const el = document.getElementById(`child-card-${childId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.style.boxShadow = "0 0 0 2px var(--gold-bright)";
+          setTimeout(() => { el.style.boxShadow = ""; }, 1800);
+        }
+      }, 60);
+    }
+  }
   function setSubTab(key, idx) {
     if (!uiState.subTabs) uiState.subTabs = {};
     uiState.subTabs[key] = idx;
@@ -7361,7 +7577,7 @@ const GameUI = (() => {
 
   return {
     init, openModal, closeModal, openLightbox, openNpcDetail, openIntimacyModal, openNpIntimacyModal, openFestivalInviteModal, submitFestivalInvite, openChildSocialModal, setChildSocialSelection, setMobilePane,
-    pickEventChoice, setIntimacyField, toggleNpPartner, resetIntimacyResult, confirmIntimacy, triggerMonthlyRoom, setMonthlyRoomRole, setBrothelRole, setBrothelContra, setChildFilter, setGeneFilter, setSubTab,
+    pickEventChoice, setIntimacyField, toggleNpPartner, resetIntimacyResult, confirmIntimacy, triggerMonthlyRoom, setMonthlyRoomRole, setBrothelRole, setBrothelContra, setBrothelMode, jumpToClanChild, setChildFilter, setGeneFilter, setSubTab,
     selectMapPref, claimGazetteIntro, trackGazetteLead, untrackGazetteLead, investigateGazetteLead, claimGazetteAd, claimGazetteLiterary, spendLegacy, updateSetting,
     stepDuel, autoResolveDuel, triggerCustomPortrait,
     downloadSaveJson, importIngameJson, downloadNovel, returnToTitle, renderActiveModal

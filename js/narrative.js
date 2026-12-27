@@ -335,13 +335,192 @@ const NarrativeEngine = (() => {
     };
   }
 
+  // Resolve lewdness score (0-100) and tier index (0-4) for either protagonist or NPC
+  function getCharLewdScore(obj) {
+    if (!obj) return 0;
+    if (obj.gauges && typeof obj.gauges.lewdness === "number") return obj.gauges.lewdness;
+    if (typeof obj.lewdness === "number") return obj.lewdness;
+    return Math.min(80, (obj.intimacyCount || 0) * 6);
+  }
+
+  function getLewdTierIdx(score) {
+    if (score >= 80) return 4;
+    if (score >= 60) return 3;
+    if (score >= 40) return 2;
+    if (score >= 20) return 1;
+    return 0;
+  }
+
+  // Generate dynamic sensory & behavioral reaction prose driven by lewdness progression (works symmetrically for Top & Bottom)
+  function buildLewdReactionProse(topObj, botObj, topName, botName, isForced = false) {
+    const botScore = getCharLewdScore(botObj);
+    const topScore = getCharLewdScore(topObj);
+    const bTier = getLewdTierIdx(botScore);
+    const tTier = getLewdTierIdx(topScore);
+    if (isForced) {
+      if (bTier >= 3) {
+        return `更令${botName}感到徹骨羞恥與絕望的，是這具歷經風月調教的敏感身軀早已深記情慾滋味（淫蕩 ${Math.round(botScore)}）——腦海裡明明恨不得生啖眼前惡徒血肉，可當滾燙硬挺反覆重碾過體內敏感處時，濕熱花穴竟背叛理智般自行分泌出大股滑膩春水緊緊咬住對方吸吮，連哭罵聲都變了調，混進了抑不住的甜軟浪吟與顫抖潮熱，身與心的劇烈撕裂將屈辱推向無以復加的深淵。`;
+      }
+      if (bTier >= 1) {
+        return `縱然平日裡已漸諳情事滋味（淫蕩 ${Math.round(botScore)}），可此刻毫無溫情的粗暴掠奪仍讓${botName}既恨且顫；體內敏感帶在連綿衝撞下被迫湧起一絲不受控的酸麻水意，讓他在咬牙咒罵之餘倍添無地自容的羞惱。`;
+      }
+      return `向來清貞自持的${botName}（淫蕩 ${Math.round(botScore)}）從未經歷過如此粗野露骨的折辱，身體本能地劇烈排斥緊繃，每一次粗硬摩擦都帶來撕裂般的劇痛與冰冷眩暈，只能緊咬滲血的唇角死撐著最後一絲清白傲骨。`;
+    }
+    const botReactions = [
+      `${botName}平素清貞克制、涉世尚淺（淫蕩 ${Math.round(botScore)}），此刻面對如此親密貼合仍掩不住滿臉羞赧，光是鎖骨與腰窩被掌心掃過便耳根通紅、呼吸繃得極緊，連壓在喉底的氣音都帶著幾分生澀發顫的純粹動人。`,
+      `已初解魚水之妙的${botName}（淫蕩 ${Math.round(botScore)}）外頭雖仍維持著三分端雅矜持，身子卻比嘴上誠實得多——才被指尖與唇舌細細撫慰沒幾下，腰肢便已悄悄發軟貼近，濕熱深處也自發泛起迎合的微潮與輕顫。`,
+      `早已諳熟枕席歡娛的${botName}（淫蕩 ${Math.round(botScore)}）一入懷抱便迅速燃起滾燙情意，不僅不再羞怯躲閃，反而主動仰起白皙脖頸勾住對方肩頭迎吻，濕軟幽道隨著呼吸有節奏地絞吸吞吐，口中溢出的低吟越發坦率誘人。`,
+      `春潮難抑的${botName}（淫蕩 ${Math.round(botScore)}）對情慾早已極度敏銳，只消幾句低語與指尖輕揉便渾身發燙、眼尾浸出瀲灩水光；修長雙腿自發大幅張開迎納深頂，每一次重碾都惹得他毫不掩飾地放聲嬌喘、小腹劇烈抽搐並直呼還想要得更深更重。`,
+      `徹底沉淪極樂之境的${botName}（淫蕩 ${Math.round(botScore)}）骨血裡俱是勾魂蝕骨的媚態，才剛相貼便已水澤氾濫、主動晃動細腰將滾燙硬挺往最深處生吞到底，口中淫語呢喃與高亢叫床連綿不斷，連指尖與腳趾都在接連湧來的滅頂潮吹快感裡酥麻痙攣。`
+    ];
+    const topFlavor = tTier >= 3
+      ? `而老練熾烈的${topName}（淫蕩 ${Math.round(topScore)}）更深諳如何精準折磨並取悅懷中人的每一寸軟肋，時而放緩研磨釣盡胃口、時而驟然猛力深鑿直逼理智崩潰，口中低啞露骨的調笑句句直擊心尖。`
+      : (tTier >= 1
+        ? `愈發熟稔此道的${topName}（淫蕩 ${Math.round(topScore)}）從容掌控著深淺與緩急，溫熱掌心與腰胯默契配合，總能恰到好處地將懷中人送上一波又一波銷魂浪潮。`
+        : `尚帶幾分青澀卻滿懷赤誠的${topName}（淫蕩 ${Math.round(topScore)}）動作間雖偶有急切，卻始終細心觀察著懷中人的每一聲輕顫與微皺的眉尖，將所有滾燙愛意盡數傾注在每一次深埋之中。`);
+    return `${botReactions[bTier]}${topFlavor}`;
+  }
+
+  // Generate pregnancy (months 5-10) & lactation (months 9-10 or 18-month postpartum) sensory prose for consensual or captive encounters
+  function buildPhysiologyProse(topName, botName, receiverObj, isForced = false, topObj = null) {
+    const parts = [];
+    if (receiverObj) {
+      const pregDays = receiverObj.pregnancy ? (receiverObj.pregnancy.days || 1) : 0;
+      const pregMonth = pregDays > 0 ? Math.min(10, Math.floor(pregDays / 28) + 1) : 0;
+      const isMidLatePreg = pregMonth >= 5;
+      const isLactating = pregMonth >= 9 || (receiverObj.lactationMonths || 0) > 0;
+      if (isMidLatePreg) {
+        if (isForced) {
+          parts.push(`此時${botName}已身懷六甲（孕第 ${pregMonth} 月），微微隆起的溫熱孕腹在冰冷榻影下格外脆弱顯眼。施暴的${topName}眼見其挺腹哀求反更激起殘忍虐意，粗糙大手肆意摩挲過緊繃發燙的孕肚邊緣並逼迫著抬腿承歡，嚇得${botName}雙手死死護住腹中骨血、渾身發冷顫抖，每一記頂撞都讓他在極度驚恐與護胎本能間泣不成聲。`);
+        } else {
+          parts.push(`此刻${botName}腹中血脈已滿第 ${pregMonth} 個月，小腹泛著溫潤而令人心軟的圓潤弧度，全身肌膚因孕氣滋養而愈發白皙敏銳。${topName}不敢有絲毫魯莽，溫熱大掌始終小心翼翼托護在隆起孕腹下緣，一邊低頭輕吻微微繃緊的肚皮與敏感腰側，一邊以緩慢、深沉而滿含憐惜的節奏淺抽輕碾；孕期特有的飽脹充血令${botName}每承接一次溫柔擦碰便酥麻得腳趾微蜷，低泣著靠進寬厚懷抱裡細聲撒嬌。`);
+        }
+      }
+      if (isLactating) {
+        if (isForced) {
+          parts.push(`更教${botName}無地自容的是，${pregMonth >= 9 ? "臨盆在即的孕晚期胸口早已脹滿乳汁" : `正值產後泌乳調養期（餘 ${receiverObj.lactationMonths} 月）`}，胸前殷紅乳首因連日脹奶而紅腫敏銳！${topName}冷笑著探掌粗暴揉捏擠壓那片飽滿微脹的胸肉，幾股溫甜乳白漿液頓時被擠得滲溢而出、順著雪白胸膛蜿蜒滑落；惡徒更是惡劣地俯首狠狠含吮吞飲，在狂暴深頂撞擊間震得晶瑩乳珠四濺飛灑，直到被迫高潮的剎那，胸前雙乳竟隨著下身痙攣一併失控噴湧出細白奶水，與汗水精液混作一處，將屈辱與生理戰慄推向頂點。`);
+        } else {
+          parts.push(`適逢${pregMonth >= 9 ? "孕晚期將近臨盆、胸口微脹滲乳" : `產後泌乳期（尚餘 ${receiverObj.lactationMonths} 月）`}，${botName}白皙胸膛微微泛起飽脹微熱的紅暈，兩點殷紅乳尖早滲出點點晶瑩溫甜的乳珠。${topName}眸光一深，溫熱掌心輕重得宜地覆上胸肉細細揉捏按壓，緩緩擠出甘潤白漿，旋即俯首將紅腫敏感的乳首整顆含進滾燙口中反覆吮吸飲乳，間或取案頭青玉小盅貼近胸側輕輕手擠採乳，清甜奶香很快與沉水薰香融作一室旖旎！每當下方沉腰深頂撞進最深處時，胸前皆會隨劇烈震顫濺出點點乳霧；直至絕頂高潮那一刻，${botName}仰頸高吟，雙乳竟隨體內痙攣一齊失控噴出溫熱奶水灑滿彼此胸膛，與腿間熱精交織出極致香艷的泌乳銷魂畫卷。`);
+        }
+      }
+    }
+    // Also support lactating Top partner (when versatile/postpartum protagonist acts as Top)
+    if (!isForced && topObj && topObj !== receiverObj) {
+      const tPregDays = topObj.pregnancy ? (topObj.pregnancy.days || 1) : 0;
+      const tPregMonth = tPregDays > 0 ? Math.min(10, Math.floor(tPregDays / 28) + 1) : 0;
+      const topLact = tPregMonth >= 9 || (topObj.lactationMonths || 0) > 0;
+      if (topLact) {
+        parts.push(`而俯身主導進出的${topName}本身亦正處泌乳期，胸前飽脹的殷紅乳尖隨著俯衝動作輕晃滲出溫熱乳珠；身下的${botName}伸手捧住對方微脹胸膛細揉並主動仰首含吮飲乳，甘甜乳漿混著急促熱吻滑落鎖骨，激得${topName}腰胯猛地一緊、深頂力道更添幾分銷魂狂熱。`);
+      }
+    }
+    return parts.join("");
+  }
+
+  // Generate authentic ancient-Chinese play theme choreography prose for 1v1 & brothel sessions (Top/Bottom symmetric)
+  function buildPlayThemeProse(playThemeId, brothelModeId, topName, botName, topObj, botObj, extraPartnerName = null) {
+    if (brothelModeId && brothelModeId !== "brothel_classic") {
+      const bMap = {
+        brothel_nyotaimori: `【玉體花宴 · 人體盛品酒】松竹館侍僕早已奉上冰鎮青梅、蜜漬紅荔與溫熱桂花玉盞。${botName}赤裸如玉的身軀舒展在鋪著素白冰絲錦緞的寬榻上，鎖骨窩、平坦小腹與修長大腿內側細緻點綴著鮮嫩海棠花瓣與清甜蜜果。${topName}不疾不徐地俯身，捨去銀箸而直接以滾燙唇舌銜食肌膚上的蜜果與微涼花露，每舔過一寸便惹得${botName}渾身輕顫、胸膛起伏險些晃落酒盞，待滿身殘酒與花香被舔舐殆盡，便順勢分開那雙沾染酒香的長腿一舉深埋到底！`,
+        brothel_gloryhole: `【花屏暗洞 · 秘壁尋歡】精舍中央立著一扇名匠雕琢的九曲牡丹紫檀大屏風，屏心恰好留出一處鑲著軟絨的圓形暗洞。兩人隔屏而立，看不見彼此完整神情，唯有隔著薄木傳來的滾燙喘息與衣料摩挲格外清晰。${topName}先將灼熱昂揚透過絨洞探出，任由屏風另一側的${botName}以濕軟唇舌細細含吞侍奉至水聲四溢；緊接著${botName}背轉身去將圓潤臀線貼緊暗洞，讓${topName}自屏後隔洞長驅直入、盲探深頂！無法直視的未知與隔屏傳來的悶悶泣吟，將禁忌快感無限放大。`,
+        brothel_chair: `【合歡春宮椅 · 絲竹助興】雅閣內早置有一張魯班巧匠特製的紫檀鏤空合歡春宮椅，椅身微弧且嵌著柔軟絲繩滑軌。${topName}落座其上，令${botName}跨坐在鏤空軟帶之間借力起落；絲繩回彈的巧勁讓每一次下坐都省力而又深得驚人，整根灼熱硬挺在輕盈搖晃裡反覆精準鑿過腹內敏感紅心，惹得${botName}雙腳離地無處著力，只能緊抱對方脖頸在滿樓隱約琵琶聲裡放聲嬌吟。`,
+        brothel_horse: `【木馬紅綾 · 秘閣調教】松竹館內閣密室擺著一具打磨得光潤如玉的雕花紫檀三角木馬。徵得彼此心照不宣的興致後，${topName}以鮫綃紅綾輕縛住${botName}手腕，先扶其緩緩跨坐上抹滿溫熱沉香油的圓潤木脊輕輕前後磨蹭。木脊獨特的硬質壓迫直抵股縫敏感穴口，直磨得${botName}腿心泛濫水光、眼尾含淚低聲央求，${topName}方才含笑將人一把抱起壓在木馬側沿，趁著那處已被撩至極致濕軟的當口狠狠破關深頂！`,
+        brothel_double_dildo: `【雙頭暖玉 · 雙牌共器】今夜松竹館特備了一根名貴的「雙頭羊脂暖玉勢」，溫水浸熱後泛著溫潤柔光，並邀來同樓名花魁「${extraPartnerName || "紅倌佳人"}」共入緋帳。在${topName}溫熱掌心的引導下，雙頭暖玉兩端分別塗滿沉水香油、緩緩送入${botName}與${extraPartnerName || "同場佳人"}濕軟緊緻的後穴之中，兩人緊挨腿心以腰胯起伏互相頂送拉扯，激出此起彼落的甜膩哭喘；待兩具身軀皆被玉器開拓得水聲淋漓，${topName}便抽出玉勢親自上陣，在兩人發燙微張的紅潤入口間交替長驅直入、輪流深頂內射！`,
+        brothel_wine_party: `【醉玉酒會 · 雙牌同侍】松竹館臨水大閣紅燭高燃，案上擺滿會稽花雕與西域蒲桃釀，${botName}與同席名花魁「${extraPartnerName || "紅倌佳人"}」皆卸去羅衣半倚錦榻，笑語間衣帶盡散。三人推杯換盞至眼尾緋紅，溫熱酒液沿著白皙鎖骨與腰窩緩緩澆落，唇舌交錯搶飲肌膚上的醇香美酒；很快錦帳垂落，${topName}被兩道絕色身影簇擁纏繞，一邊以唇舌撫慰${extraPartnerName || "同席佳人"}、一邊在${botName}濕熱緊窄的深處大開大合地沉腰猛頂，中途更交替寵愛令兩位佳人齊齊在酒香與極樂浪潮裡失神沉淪！`
+      };
+      if (bMap[brothelModeId]) return bMap[brothelModeId];
+    }
+    const tMap = {
+      theme_oral: `【唇舌侍奉 · 口交吮含】正式合體之前，${botName}便帶著眼尾勾人的笑意緩緩跪伏榻間，微涼修長的手指輕輕托住${topName}早已熱脹昂揚的根部，隨即張開嫣紅微濕的唇瓣一點點含了進去。濕軟靈舌沿著灼熱青筋細細舔舐打轉，雙頰微微內陷賣力吞吐吸吮，口中津液來不及吞嚥便沿著唇角牽出晶瑩水絲，惹得${topName}喉結劇烈滾動、大手扣住對方青絲低喘連連，待將那根熱刃侍奉得水光發亮後才一把將人拉上錦榻深埋。`,
+      theme_69: `【六九互吮 · 雙向銷魂】兩人默契地頭腳相對交疊在鬆軟錦被上，彼此最滾燙隱秘的昂揚正近在唇畔。濕熱唇瓣同時含住對方的炙熱敏感處，靈舌與咽喉齊齊發力吞吐吮吸，清脆濕潤的水聲在安靜帳底交錯迴盪；手掌同步揉捏著彼此緊實彈軟的臀瓣與後穴邊緣，一邊侍奉愛侶一邊承受著源源不斷的滅頂酥麻，直把兩人撩撥得呼吸全亂、渾身發燙才翻身結合。`,
+      theme_rimming: `【秘處吻舐 · 毒龍撩撥】${topName}輕輕分開${botName}白皙勻稱的臀瓣，竟俯下身去將滾燙薄唇徑直貼上了那道隱秘羞怯的嫣紅幽口。柔軟濕熱的舌尖先在細緻褶皺外緣輕輕打轉畫圈，隨即一點點往緊閉的縫隙裡鑽進去舔舐挑弄，口中溫熱吐息盡數撲打在最脆弱的軟肉上！前所未有的羞恥與尖銳酥麻瞬間擊垮了${botName}的防線，激得他十指死死抓緊錦被、腰臀無助上拱哭喘：「唔……別舔那裡……髒……啊嗯、受不了了……」直至秘口被舔得又紅又軟、汁水微溢方才挺入。`,
+      theme_frottage: `【雙玉相磨 · 互撫共慰】兩人面對面緊緊相貼，將兩根同樣滾燙發硬、滲出清亮前液的玉勢嚴絲合縫並在一起，腰胯相貼著緩緩上下研磨摩擦，又彼此以沾滿香油的掌心合握兩根熱刃一同快速套弄！頂端每次相互刮蹭撞擊都迸出令人頭皮發麻的熾熱火花，黏膩水聲在相貼的小腹間不斷響起，直磨得兩人眼底水霧朦朧、幾乎提前失守才順勢破開幽口深埋。`,
+      theme_massage: `【沉香推拿 · 情色按摩】${topName}取來溫得恰到好處的沉水玉露香油，令${botName}舒展俯臥於暖榻之上。溫熱厚實的雙掌蘸滿滑膩油光，自肩胛蝶骨一路順著脊線緩慢推壓至纖細腰窩與飽滿臀肉，指腹熟稔地按揉過大腿內側與股縫邊緣，看似正經推拿實則處處暗藏挑逗。香油在體溫下蒸騰出醉人幽香，直把${botName}揉得渾身骨頭發軟、主動微微翹高臀線無聲邀歡，方才一舉頂進最深處。`,
+      theme_nipple: `【乳首開發 · 酥麻失神】${topName}今夜特意流連在${botName}白皙起伏的胸膛之上，雙指輕輕捏住那兩點早已顫巍巍立起的殷紅茱萸反覆揉搓、輕扯再驟然鬆開，同時滾燙濕舌交替覆上去重重吸吮啃咬，留下幾圈濕紅印記。每當下方腰胯沉重頂進深處一次，指尖便同步惡劣地捻動紅腫發硬的乳尖，雙點共振的強烈快感直把${botName}逼得胸口高挺、眼角飆淚尖喘不斷。`,
+      theme_edging: `【寸止控韻 · 欲仙欲死】${topName}存心逗弄懷中人，每一次將${botName}頂至小腹發緊、瀕臨絕頂的懸崖邊緣，便偏生在最後一瞬猛然抽身停住，僅以灼熱頂端在敏感穴口外緣輕輕敲打磨蹭。反覆三次寸止折磨下來，${botName}早已眼底泛滿焦渴水光、大腿顫抖得合不攏，徹底拋下矜持主動摟緊對方脖頸帶著哭腔央求：「求你……別再折騰我了……快進來讓我去了吧……」這才迎來鋪天蓋地的疾風深頂！`,
+      theme_milking: `【極致榨精 · 連綿承歡】這一回反由${botName}徹底主導節奏，跨坐其上緊緊吞盡整根灼熱硬挺，憑著柔韌腰力與體內一圈圈極富章法的緊緻收縮吸吮，刻意反覆深坐研磨、將${topName}逼得額角冒汗、喉間溢出壓抑不住的粗喘，彷彿要將對方體內積蓄的所有滾燙精元徹底榨乾在自己腹腔最深處才肯甘心！`,
+      theme_dirtytalk: `【枕畔淫語 · 耳語撩撥】帳底交合間，${topName}貼近${botName}燙得驚人的耳廓，故意壓低沉啞嗓音一字一句說著平日裡絕不會出口的露骨情話與羞人調笑，從裡頭有多緊有多濕、到每一聲叫床有多勾人悉數細數個遍。字字句句化作無形火焰鑽進心坎，羞得${botName}渾身泛起大片櫻粉紅潮，理智徹底融化，竟也忍不住含淚回以同樣赤裸軟糯的求歡囈語。`,
+      theme_wild: `【竹林假山 · 庭院野戰】月影婆娑的後園深處，青石假山與密密竹影天然隔出一隅隱秘天地。遠處廊下偶爾傳來巡夜家僕隱約的腳步與梆子聲，兩人卻偏在冰涼山石畔扯開衣襟相貼！${botName}被抵在覆著青苔微涼的假山石壁上，雙手死死捂住嘴生怕洩出一聲高吟，可體內被${topName}壓低身形狠狠深頂的滅頂刺激卻逼得眼淚直流，那份隨時可能被人撞破的禁忌戰慄令後穴絞得格外緊死！`,
+      theme_carriage: `【雕花馬車 · 行途暗歡】寬敞的紫檀四輪馬車正沿著青石官道緩緩前行，厚重雲錦車簾嚴實垂落遮住外界視線，唯有車輪碾過石縫時傳來規律的輕微顛簸。車廂鋪著厚軟狐裘，${botName}跨坐在${topName}大腿之上衣衫半敞，每逢馬車輕晃一顛，埋在體內的灼熱男根便順勢往更深處重重一鑿！隔著一層薄薄車壁便是車夫吆喝與街市微響，逼得${botName}緊咬肩頭不敢高聲，滿車廂盡是壓抑悶熱的暗香與濕滑水聲。`,
+      theme_icefire: `【冰玉溫酒 · 冰火刺激】案頭一邊置著盛滿碎冰的寒玉小盞、一邊煨著滾燙甘醇的桂花熱酒。${topName}先噙了一口冰涼玉水沿著${botName}鎖骨、紅櫻與緊實大腿內側細細吻劃，激得肌膚起滿細小戰慄；轉瞬又含進溫熱花酒渡入唇間並順勢抹上穴口深頂而入！一冷一熱在最脆弱敏感處交替炸開，令${botName}驚喘著弓起細腰，在冰火交織的極致暈眩裡徹底失守。`,
+      theme_crossdress: `【霓裳雲袖 · 華服反串】今夜別出心裁取出一襲輕盈流雲緋紅霓裳與白玉步搖，為容色絕倫的${botName}親手換上並於眼尾細細點上一抹瀲灩胭脂。寬袖雲紗襯著清瘦勁韌的男兒肩背與修長玉腿，竟生出一種雌雄莫辨、顛倒眾生的驚心艷色！${topName}眸色暗紅得幾乎滴火，根本不肯脫去那身半攏雲裳，只撩起層層緋紗裙襬便分開白皙雙腿長驅直入，看著珠釵隨猛烈撞擊叮噹亂顫，更覺銷魂蝕骨。`,
+      theme_lingerie: `【薄紗肚兜 · 透膚羅衫】${botName}身披一件江南巧繡的半透冰絲緋紗羅衫，腰間僅以幾道纖細紅絲帶鬆鬆繫住，白皙胸膛、兩點紅櫻與緊實腰線在薄紗下若隱若現、欲遮還羞。${topName}隔著滑膩冰絲愛撫揉捏得紅紗很快被汗水與水澤浸得半貼皮肉，更不解羅衣便直接撥開下襬直搗深處，絲綢與滾燙肌膚交錯摩擦的奇異觸感惹得懷中人顫喘不止。`,
+      theme_beads_toy: `【暖玉拉珠 · 秘器連環】早以溫水浸暖的「金絲連心暖玉拉珠」塗滿瑩潤香油，${topName}耐心將五顆圓潤玉珠一顆接一顆緩緩送進${botName}濕軟幽道深處，再故意趁著對方呼吸紊亂時猛然一氣連續抽出！每過一顆玉珠都伴隨「啵、啵」的羞恥水聲與強烈內壁翻捲快感，直把幽口撩撥得紅潤微張、汁水淋漓後，滾燙硬挺立刻長驅直入填滿空虛！`,
+      theme_bondage: `【紅綾縛腕 · 束縛懸吊】數尺長的柔軟鮫綃紅綾繞過${botName}纖細雪白的雙腕與腳踝繫成精巧活結，一端高高牽引在拔步床雕花頂柱之上，令那具絕色身軀呈現雙臂高舉、毫無防備的極致脆弱姿態。動彈不得的無力感與對愛侶的全然信賴交織，讓${botName}每一寸神經都成倍放大，只待${topName}掌心剛覆上微涼腰側便已渾身打顫、主動仰頸承受這場被徹底掌控的熾熱掠奪。`,
+      theme_bdsm: `【主奴調教 · 戒尺輕拍】雙方心照不宣展開合意主奴情趣，${topName}手持溫潤紫檀小戒尺，沿著${botName}白皙緊實的臀肉與大腿內側「啪、啪」落下幾記力道精準的輕拍。火辣辣的微痛很快化為一陣陣直竄尾椎的滾燙酥麻，在雪白臀瓣上烙出誘人緋紅掌印與尺痕；每落一下，${topName}便俯身以滾燙唇舌溫柔舔吻安撫，痛癢交錯間直把懷中人調教得雙目迷離、乖順高抬臀線迎合深頂。`,
+      theme_petplay: `【絲帶頸環 · 跪伏犬侍】${botName}頸間繫上一條綴著兩枚迷你金鈴的緋紅織錦絲帶，在滿室暖燭下合意四肢著地跪伏榻間，微微仰起含春的異瞳輕喚主人，舉止間滿是反差極強的羞恥與依戀。${topName}指尖勾著絲帶輕輕一牽，金鈴隨即發出細碎清鳴，順勢自後方貼上汗濕腰線穩穩深埋，每一次撞擊都激得頸間金鈴叮噹亂響，直把這場甜膩羞恥的跪侍推向雲端。`,
+      theme_mirror_shame: `【菱鏡觀歡 · 羞恥潮吹】巨大的鎏金雕花菱花銅鏡被特意搬至榻前，將兩人每一寸赤裸相貼、交合處濕滑吞吐的靡麗畫面纖毫畢現地映了進去。${topName}強硬托起${botName}微紅下巴逼他睜開盈滿淚光的眼眸直視鏡中自己腿大張、眼尾泛紅的浪態！無處遁形的視覺羞恥疊加著深處精準撞擊，終令${botName}徹底失控，前端在劇烈顫抖間竟激射出一股清亮失禁般的潮吹水柱灑落鏡前軟毯！`,
+      theme_wrestle: `【榻上角力 · 摔跤壓制】兩人笑鬧著在寬大錦榻上展開親密角力較勁，雙臂糾纏、長腿交錯互鎖，幾度翻滾間衣帶盡數散開，汗水順著緊實的胸肌與背溝滑落交融。最終${topName}憑著一記俐落翻身牢牢壓制住猶在喘笑掙扎的${botName}，膝蓋強硬頂進雙腿之間將兩隻手腕反壓枕側，帶著勝利者獨有的滾燙野性長驅直入、將猶有餘溫的較勁化作徹底的佔有！`,
+      theme_choke_rough: `【掐頸深頂 · 粗暴掠奪】在彼此十足信任的默契下，今夜捨去溫吞禮數，展開一場酣暢淋漓的粗暴掠奪！${topName}單掌扣住${botName}白皙纖細的咽喉微微收力（精準拿捏分寸不傷性命），令微醺缺氧的眩暈感瞬間放大了體內所有快意；與此同時腰胯如驟雨狂瀾般大開大合地猛烈深撞，逼得${botName}雙目失神泛霧、喉間發出破碎迷離的喘鳴，在近乎失控的壓迫裡攀上最狂野的高潮。`,
+      theme_squirting: `【深處貫頂 · 無限絕頂】${topName}精準鎖定${botName}腹內最深處那塊微凸紅心，不給片刻喘息地展開疾風驟雨般的連環重搗！一波絕頂尚在劇烈痙攣、前端猶自噴灑著清亮愛液與潮吹水光，下一次更深更猛的貫穿已接踵而至；${botName}眼尾翻起失神的水霧、修長身軀如離水之魚般不斷弓起抽搐，在連綿不絕的無限高潮裡徹底喪失時間感，唯餘滿帳水聲與甜啞哭吟。`,
+      theme_swap_role: `【倒掛易位 · 同場互換】同具互攻之姿的兩人今夜絕不甘於單向索取！上半場由${topName}將${botName}按在紅錦深處穩健貫穿、直頂得對方軟腰泣喘、濕熱水聲四溢；正當情潮滾沸之際，眼波流轉的${botName}忽地笑著發力翻身反客為主，將猶自粗喘的${topName}反壓進鬆軟錦枕之下，扶著自己同樣滾燙硬挺的男根一舉挺進對方緊緻濕暖的後穴深頂研磨！同場攻受互換、彼此皆完整品嘗了侵入佔有與被徹底填滿的雙重極樂，將今宵推至無與倫比的圓滿。`
+    };
+    return tMap[playThemeId] || "";
+  }
+
+  // Build dynamic 125-position posture prose for 1v1 & brothel encounters
+  function buildDuoPositionProse(posObj, topName, botName) {
+    if (!posObj || !posObj.cue) return "";
+    const rendered = posObj.cue.replace(/\{top\}/g, topName).replace(/\{bot\}/g, botName);
+    return `【交歡體位 · ${posObj.name}】情潮翻湧之際，兩人流暢變換身姿——${rendered}。隨著這個精妙而契合的角度徹底展開，灼熱男根每一次抽出與重重頂入都沿著截然不同的弧線反覆刮擦過內壁最脆弱的敏感軟點，激起更深沉的脹滿酸麻與濕滑水聲，讓兩人的呼吸與脈動在這一式裡貼合得天衣無縫。`;
+  }
+
+  // Build dynamic 37-formation NP choreography & theme prose adaptable to all 4 NP formations (all_top / all_bottom / versatile / share_consort)
+  function buildNpThemeAndPositionProse(npPosObj, npThemeId, p, partners, formation, topNpcs, bottomNpcs, sharedConsorts, otherTops) {
+    const bits = [];
+    const pJoin = partners.map(x => x.name).join("、");
+    if (npPosObj && npPosObj.cue) {
+      const roleMapDesc = formation === "all_top"
+        ? `今夜由家主「${p.name}」居中主攻，連御「${pJoin}」`
+        : (formation === "all_bottom"
+          ? `今夜由「${pJoin}」齊聚圍寵家主「${p.name}」`
+          : (formation === "share_consort" && sharedConsorts.length
+            ? `今夜由家主「${p.name}」與「${otherTops.map(x => x.name).join("、")}」共寵「${sharedConsorts.map(x => x.name).join("、")}」`
+            : `今夜家主「${p.name}」互攻居中，與「${pJoin}」前後無縫交融`));
+      const riskNote = npPosObj.highRisk
+        ? `此式乃極致刺激的雙龍／多點齊入深陣，入口被撐展至前所未有的極限，緊窒脹滿與幾近撕裂邊緣的酥麻電流同時炸開，逼得承受之人眼角飆淚、十指死死摳進錦褥裡顫抖高吟，眾人皆細心借著滿盈香油與濃精反覆安撫方才徹底融化適應！`
+        : `每一寸角度皆嚴絲合縫，令前後左右皆被滾燙體溫與緊密撞擊徹底填滿，喘息與水聲在紅帳間交織成片。`;
+      bits.push(`【多人陣型 · ${npPosObj.name}】${roleMapDesc}，眾人於寬大拔步床間默契展開「${npPosObj.name}」——${npPosObj.cue}。${riskNote}`);
+    }
+    const npThemeMap = {
+      np_creampie_chain: `【連續內射 · 輪番灌滿】眾人約定今夜絕不留半點餘地，攻方依序無縫接力進出，前一人剛把滾燙濃精全數傾瀉進深處退出、穴口尚在「汩汩」冒著白濁，下一位已立刻挺身頂入借著滿腔熱精繼續衝刺，直至小腹微脹、每一下抽送皆擠出大片黏稠白沫水聲！`,
+      np_breed_focus: `【讓他懷孕 · 接力播種】眾人眼底燃著熾熱的開枝散葉執念，刻意折高受方修長雙腿以深壓姿態死死頂住最深處子宮口輪番灌注濃精，每一回射精皆緊貼深心久久不退，低啞笑語著誓要今宵便在腹中種下承襲雙色異瞳的新生麟兒。`,
+      np_wine_party: `【花廳酒宴 · 醉夜群歡】數壇溫熱花雕與桂花釀在紅帳間傳飲傾倒，琥珀酒液恣意潑灑在眾人白皙起伏的胸腹與腿心，唇舌相爭舔去肌膚上的醇香殘酒，醉意與慾火交疊令這場群歡愈發荒唐放縱。`,
+      np_spouse_swap: `【共寵換侶 · 雙雙交歡】兩對身影緊挨並排在寬闊雲錦大床上同步律動，轉眸便能看見身畔摯友與愛侶同樣眼尾泛紅、承歡低吟的香艷畫面；中途更有默契地順勢交換懷中人繼續深頂，新鮮感與隱秘醋意將快感推至新境。`,
+      np_ntr_roleplay: `【橫刀奪愛 · 當面爭寵】眾人合意演起「當面奪愛」的禁忌戲碼——一人在旁低笑著緊緊擁吻安撫，另一人卻強勢分開修長雙腿當面狠狠深頂索歡，刻意在枕邊人注視下逼出一聲聲又羞又媚的求饒浪吟，背德感令全場血脈徹底沸騰。`,
+      np_all_night_aph: `【合歡迷香 · 徹夜狂歡】暖玉爐裡整夜續添西域合歡醉春散，甜膩異香令眾人不知疲倦地從更初纏綿至五更天明，一次又一次連綿絕頂與接力內射幾乎淹沒了整張紅錦軟榻。`,
+      np_bondage_group: `【紅綾束縛 · 群擁調教】數條柔滑鮫綃紅綾將承歡之人的腕踝輕柔固定在雕花床柱之間，無法躲閃的雪白身軀任由多雙滾燙唇掌上下齊攻、揉捏乳首並輪番深頂，直在滿帳溫柔包圍裡徹底融化失神。`,
+      np_lactation_group: `【泌乳共飲 · 帳底吮漿】帳內正逢泌乳期脹滿微熱的雪白胸膛成了眾人爭相流連的溫柔鄉——一人在下方沉腰深頂激起劇烈震顫，另一人則俯首貪婪含吮滲出甘甜乳汁的紅腫乳首細細飲漿，撞擊與高潮間細白奶霧與精液交灑滿身，香艷至極！`
+    };
+    if (npThemeId && npThemeMap[npThemeId]) bits.push(npThemeMap[npThemeId]);
+    return bits.join("");
+  }
+
+  // Generate authentic ancient-Chinese non-consensual captive violation overlay (strictly for abduction/prison events)
+  function buildCaptiveThemeProse(capThemeObj, isMulti, aggressors, botName, npPosObj = null) {
+    if (!capThemeObj) return "";
+    const n1 = aggressors[0]?.name || "惡徒";
+    const n2 = aggressors[1]?.name || "同黨";
+    const n3 = aggressors[2]?.name || null;
+    const map = {
+      cap_dry_force: `【強迫乾插 · 掙扎受創】惡徒「${n1}」根本不屑費神潤滑，面對${botName}拚死掙扎與怒罵，抬手便是一記重重耳光打得他唇角滲血、眼前發黑，旋即粗暴扯開雙腿憑著蠻力生生乾插破入，劇烈摩擦撕扯帶來火燒刀割般的鑽心劇痛！`,
+      cap_drugged_cage: `【軟筋合歡散 · 監禁調教】「${n1}」捏開${botName}牙關強行灌下一碗滾燙的軟筋合歡藥湯。不過片刻，四肢便像灌了鉛般綿軟無力，小腹深處卻反常竄起灼骨燥熱，令他在神志清醒卻肉體發軟的極致羞辱中被迫承受無止境的深頂折辱！`,
+      cap_suspension_whip: `【鐵鏈懸吊 · 鞭打窒息】冰冷精鋼鎖鏈將${botName}雙腕高高懸吊於密室橫樑，足尖僅能勉強點地。皮鞭呼嘯落下，在白皙腰背與臀腿抽出一道道火辣紅痕；「${n1}」更粗暴扼住其纖細咽喉懸空狠頂，令他在缺氧眩暈與痛楚屈辱間幾欲昏厥！`,
+      cap_wooden_horse: `【三角木馬 · 人體傢俱折辱】「${n1}」命人將${botName}赤身架上暗室冰冷堅硬的三角刑具木馬，生生頂壓得股縫泛紅劇痛、淚流不止，又惡意將酒壺杯盞擺在其顫抖的背脊與腹上充作人體酒几戲弄，隨後按在木馬旁強行貫穿內射！`,
+      cap_forced_breed: `【強制播種 · 深頂灌腹】「${n1}」將${botName}修長雙腿死死壓折過肩採種付壓迫姿態，每一次狠撞都惡意直搗腹內最深子宮口，獰笑著揚言今夜必以濃精灌滿小腹、令向來清貴的${botName}懷上仇敵孽種！`,
+      cap_m_gang_dry: `【群惡輪姦 · 不潤滑突襲受創】「${n1}」「${n2}」${n3 ? `與「${n3}」` : ""}等群惡如狼似虎將${botName}死死按在粗榻上，毫不憐惜地揮掌壓制每一次反抗與掙扎，連半滴油膏也不肯施捨便輪番強硬乾插破入，把緊窒秘處撕扯得紅腫滲血！`,
+      cap_m_relay: `【暗室車輪戰 · 徹夜接力內射】這場噩夢持續了足足三個時辰有餘！惡徒們於榻後排成一列展開毫無間歇的車輪戰，一人射滿退出、下一名立刻踩著滑膩外流的濃精頂進深處繼續衝刺，直把${botName}折騰得嗓音徹底哭啞、渾身抽搐不止！`,
+      cap_m_double_seal: `【${npPosObj ? npPosObj.name : "雙龍同入與全封夾擊"}】更令人魂飛魄散的是，「${n1}」與「${n2}」竟惡劣地同時擠入${botName}同一處早已被撐紅的後穴展開殘酷雙龍並插${n3 ? `，「${n3}」更於前方強撬牙關深插口腔，前後全數封死` : ""}！劇烈的撐裂撕痛與窒息感瞬間沖垮一切防線，痛得${botName}眼前一片慘白、鮮紅血絲混著濃精自撐極的幽口緩緩滲出！`,
+      cap_m_drug_ragdoll: `【灌藥徹夜 · 抹布輪辱與精液覆身】群惡強灌下大劑量烈性合歡散後，將渾身癱軟發燙的${botName}視若任人發洩的玩物，徹夜輪番粗暴玩壞、毫無章法地反覆抽插內射與集體顏射，直將他從臉頰、胸膛到腿間徹底糊滿大片黏膩發腥的白濁濃精！`,
+      cap_m_breed_gang: `【輪番深灌 · 強迫受孕折辱】群惡圍成一圈競相將${botName}折腿壓緊，輪番以種付式死命深頂子宮口傾瀉大量灼熱精液，猖狂賭著究竟誰的孽種會先一步在這具名門玉體腹中生根發芽！`,
+      cap_m_bystander: `【暗寨圍觀 · 嘍囉輪番凌辱】${botName}被剝盡衣衫押至火把通明的暗寨廳堂正中，在「${n1}」與「${n2}」${n3 ? `、「${n3}」` : ""}等眾匪嬉笑圍觀與輪番顏射羞辱下，眾目睽睽被迫跪伏承受接力後入與內射，每一道污穢目光都如利刃凌遲尊嚴！`
+    };
+    return map[capThemeObj.id] || "";
+  }
+
   // Intimate encounter detailed narrative generator
   // Supports Top/Bottom/Switch perspective, Yuanyang & Chuzi virginity first-night scenes,
-  // Lush 3000+ character sensual & romantic intimacy story builder covering 7 intimate scenes,
-  // deep inner monologue, concrete top-insertion & bottom-receiving sensations, personality-driven
-  // dialogue & vocalizations, relic play, Yuanyang/Chuzi first nights, pregnant gentle tenderness,
-  // lust-surge resonance, enemies-to-lovers tension, role reversal, mutual climax & post-ejaculation visuals.
-  function buildIntimacyStory({ state, npc, playerActsAs, sceneKey, relic, usedAphrodisiac, usedFertility, usedContraceptive, pregChance, conceived, receiverIsPlayer, receiverPregnant, receiverOverAge, firstTimeInfo, enemyTension, roleOverride, lustSurge, festivalName = null, isFriendDrunk = false }) {
+  // 125 positions, ancient play themes, brothel modes, lewdness reactions, pregnancy & 18-month lactation play.
+  function buildIntimacyStory({ state, npc, playerActsAs, sceneKey, relic, usedAphrodisiac, usedFertility, usedContraceptive, pregChance, conceived, receiverIsPlayer, receiverPregnant, receiverOverAge, firstTimeInfo, enemyTension, roleOverride, lustSurge, festivalName = null, isFriendDrunk = false, playThemeId = "theme_classic", brothelModeId = null, positionObj = null, extraPartnerName = null }) {
     const p = state.player;
     const season = state.date.season;
     const envDesc = pick(SEASON_ENV[season] || SEASON_ENV["秋"]);
@@ -513,13 +692,23 @@ const NarrativeEngine = (() => {
       `兩人緊密相連得再無半分縫隙，短暫停頓適應過後，${topName}便開始緩慢抽出大半再穩穩深頂到底。每一次抽離都帶出細嫩泛紅的內壁微翻，發出濕潤黏膩的水聲，而緊接而來的深重沒入又將滿腹空虛徹底填滿。${npc.name}眼尾浸著晃動水光，聲音微顫破碎地從微張唇間溢出來：${npcDialog}${p.name}聞言胸口一燙，氣息紊亂地低聲回應：${playerReply}帳內再無白日裡客套克制的世家辭令，只剩最坦誠赤裸的情話與止不住的軟糯呻吟交織迴盪。`
     );
 
-    // Paragraph 8: Scene-Specific Choreography & Rhythm Shift (with gentle prenatal override)
+    // Paragraph 8: Scene-Specific Choreography, Play Theme, Selected 125-Position Posture, Lewdness & Physiology (Pregnancy/Lactation)
+    const topObjRef = topIsPlayer ? p : npc;
+    const botObjRef = topIsPlayer ? npc : p;
+    const themeProse = buildPlayThemeProse(playThemeId, brothelModeId, topName, bottomName, topObjRef, botObjRef, extraPartnerName);
+    const posProse = positionObj ? buildDuoPositionProse(positionObj, topName, bottomName) : "";
+    const lewdProse = buildLewdReactionProse(topObjRef, botObjRef, topName, bottomName, false);
+    const physProse = buildPhysiologyProse(topName, bottomName, botObjRef, false, topObjRef);
+
     if (receiverPregnant) {
       paragraphs.push(
-        `因時刻記掛著${bottomName}腹中孕育的世家骨血，${topName}中途小心翼翼將人轉成側臥依偎的姿態，自己從身後緊密貼合環抱住那具微暖的身軀，一隻手始終穩穩托護在對方微微隆起的小腹下方避免受半分壓迫，另一手輕抬起對方纖細修長的大腿微微分開。沒有急躁狂暴的深撞，取而代之的是綿長、穩重而又恰到好處的緩慢淺抽與深處打轉輕碾。這般極盡溫柔的磨人節奏反而將每一分快感拉得無比細長，激得${bottomName}靠在寬闊溫熱的懷裡軟成一灘春水，回過頭去主動尋著唇瓣索吻，低泣著喚著對方的名姓。`
+        `因時刻記掛著${bottomName}腹中孕育的世家骨血，${topName}中途小心翼翼將人轉成側臥依偎的姿態，自己從身後緊密貼合環抱住那具微暖的身軀，一隻手始終穩穩托護在對方微微隆起的小腹下方避免受半分壓迫，另一手輕抬起對方纖細修長的大腿微微分開。沒有急躁狂暴的深撞，取而代之的是綿長、穩重而又恰到好處的緩慢淺抽與深處打轉輕碾。${posProse}${physProse}`
       );
     } else {
-      paragraphs.push(sc.stageMove);
+      paragraphs.push(`${sc.stageMove}${posProse}`);
+    }
+    if (themeProse || lewdProse || (!receiverPregnant && physProse)) {
+      paragraphs.push(`${themeProse}${!receiverPregnant ? physProse : ""}${lewdProse}`);
     }
 
     // Paragraph 9: Escalation, Intense Vocalizations, Sweat, Scratches & Mutual Surrender
@@ -598,7 +787,8 @@ const NarrativeEngine = (() => {
     state, partners, formation, topNpcs, bottomNpcs, sceneKey, relic,
     usedAphrodisiac, usedFertility, usedContraceptive,
     conceivedRecords, anyReceiverPregnant, anyFirstNight, firstTimeSummary,
-    lustSurge, allSpouses, sharedConsorts = [], otherTops = [], playerAlsoTops = false, playerAlsoBottoms = false
+    lustSurge, allSpouses, sharedConsorts = [], otherTops = [], playerAlsoTops = false, playerAlsoBottoms = false,
+    npPlayThemeId = "np_classic", npPositionObj = null
   }) {
     const p = state.player;
     const season = state.date.season;
@@ -766,18 +956,28 @@ const NarrativeEngine = (() => {
       `暖閣之內早已不復白日裡的半分矜持，只剩濕滑清脆的水聲、密集肉體碰撞聲與露骨滾燙的呢喃交錯迴盪。${moanExchange}幾人的名字在粗重喘息間被反覆呼喚，每一次視線相接與低語挑逗都像往烈火裡再潑一瓢熱油，令彼此的靈魂與肌膚貼合得再無一絲縫隙。`
     );
 
-    // Paragraph 8: Escalating rhythm (with loving prenatal care if any receiver is pregnant, or feverish abandon otherwise)
+    // Paragraph 8: Escalating rhythm + 37-Formation Choreography + NP Theme + Lewdness & Physiology (Pregnancy / Lactation)
+    const npPrimaryBot = isShareConsort
+      ? scLead
+      : (formation === "all_bottom" ? p : (formation === "all_top" ? botLead : p));
+    const npPrimaryTop = isShareConsort
+      ? otLead
+      : (formation === "all_top" ? p : topLead);
+    const npFormBlock = buildNpThemeAndPositionProse(npPositionObj, npPlayThemeId, p, partners, formation, topNpcs || [], bottomNpcs || [], sharedConsorts, otherTops);
+    const npLewdBlock = buildLewdReactionProse(npPrimaryTop, npPrimaryBot, npPrimaryTop?.name || p.name, npPrimaryBot?.name || p.name, false);
+    const npPhysBlock = buildPhysiologyProse(npPrimaryTop?.name || p.name, npPrimaryBot?.name || p.name, npPrimaryBot, false, npPrimaryTop);
+
     if (anyReceiverPregnant) {
       paragraphs.push(
-        `縱然滿室情潮翻湧如浪，眾人掌心觸及有孕之人微隆溫熱的小腹時，仍默契萬分地同時收住猛撞勢頭。大家細心墊高錦枕改採最安穩舒緩的側臥依偎之姿，一人穩穩托護著胎腹避免半分受壓，另一人則以深沉緩慢、極盡溫存的淺抽細碾反覆磨過內壁敏感軟點，同時輕吻安撫著微微發汗的眉心與鬢角。這般既克制又綿長入骨的疼愛，反倒將每一縷酥麻快意拉得格外悠長銷魂，直讓懷中人軟成一灘春水，眼尾浸著幸福淚光輕聲嗚咽。`
+        `縱然滿室情潮翻湧如浪，眾人掌心觸及有孕之人微隆溫熱的小腹時，仍默契萬分地同時收住猛撞勢頭。大家細心墊高錦枕改採最安穩舒緩的側臥依偎之姿，一人穩穩托護著胎腹避免半分受壓，另一人則以深沉緩慢、極盡溫存的淺抽細碾反覆磨過內壁敏感軟點，同時輕吻安撫著微微發汗的眉心與鬢角。${npPhysBlock}${npLewdBlock}`
       );
     } else if (isRough) {
       paragraphs.push(
-        `${usedAphrodisiac ? "合歡醉春散的烈性異香" : "陳年花雕的洶湧酒勁"}徹底燒斷了所有理智的弦！眾人不再講究半點克制，交替變換著仰躺、側臥與跪趴等諸般香艷姿勢，動作驟然變得大開大合、既快且猛！清脆密集的「啪啪」肉體拍擊聲與黏膩水聲在紅帳裡連綿不斷，拔步床頂垂落的鎏金流蘇劇烈晃蕩。滾燙汗珠順著緊繃的肩線、鎖骨與腰窩恣意滑落，在彼此緊貼交錯的胸腹間碾成一片反光水澤，每一次重重深頂都激起一陣控制不住的高亢叫床聲與發顫痙攣。`
+        `${usedAphrodisiac ? "合歡醉春散的烈性異香" : "陳年花雕的洶湧酒勁"}徹底燒斷了所有理智的弦！眾人不再講究半點克制，交替變換著仰躺、側臥與跪趴等諸般香艷姿勢，動作驟然變得大開大合、既快且猛！${npFormBlock}${npPhysBlock}${npLewdBlock}`
       );
     } else {
       paragraphs.push(
-        `隨著眾人漸入佳境，彼此的呼吸與律動越發默契緊密。幾具修長身軀在緋紅蜀錦間流暢變換姿態，時而十指交扣面對面深吻慢磨，時而自背後貼緊肩背沉腰重頂，指尖在汗濕滑膩的肌膚上留下一道道淡紅曖昧的印痕。汗水混著淡雅沉香與肌膚幽香蒸騰滿室，每一下深沉有力的抽送都伴隨著清脆濕軟的水聲與止不住的甜膩泣喘，將錦帳內的情慾熱浪一波高過一波地推向無可挽回的極致頂峰。`
+        `隨著眾人漸入佳境，彼此的呼吸與律動越發默契緊密。幾具修長身軀在緋紅蜀錦間流暢變換姿態，汗水混著淡雅沉香與肌膚幽香蒸騰滿室。${npFormBlock}${npPhysBlock}${npLewdBlock}`
       );
     }
 
@@ -1348,7 +1548,7 @@ const NarrativeEngine = (() => {
   // Full 3,000+ character dramatic vernacular narrative for non-consensual violation scenes (abduction, prison, forced marriage trap)
   // Supports protagonist, NPC (including spouses/consorts/retainers), and adult clan child victims; single or multi-aggressor (1-3) gang violation;
   // explicitly depicts alpha-top victims being overpowered and internally ejaculated into, with post-rescue pregnancy continuity
-  function buildForcedViolationStory({ state, aggressorNpc, aggressorNpcs = null, biologicalFatherNpc = null, victimType = "player", victimObj, victimIsPlayer, sceneKey, contextLabel, topLosesYuanyang, bottomLosesChuzi, conceived, pregChance, receiverPregnant, receiverOverAge }) {
+  function buildForcedViolationStory({ state, aggressorNpc, aggressorNpcs = null, biologicalFatherNpc = null, victimType = "player", victimObj, victimIsPlayer, sceneKey, contextLabel, topLosesYuanyang, bottomLosesChuzi, conceived, pregChance, receiverPregnant, receiverOverAge, captiveThemeObj = null, npPosObj = null }) {
     const rawAggs = (Array.isArray(aggressorNpcs) && aggressorNpcs.length) ? aggressorNpcs.filter(Boolean) : (aggressorNpc ? [aggressorNpc] : []);
     const agg1 = rawAggs[0] || aggressorNpc || { name: "惡徒", rank: 0, occId: "occ_bandit" };
     const agg2 = rawAggs[1] || null;
@@ -1460,6 +1660,12 @@ const NarrativeEngine = (() => {
       paragraphs.push(
         `見身下這向來孤高自傲的男人終於在狂暴掠奪下眼波迷離、哭喘連連，${topName}心底那股扭曲的佔有慾更是膨脹到了極致。他低喘著強行將${botName}翻壓成半跪趴伏在榻邊的羞恥姿勢，一手狠狠按住對方汗濕顫抖的後頸將臉壓進粗布枕畔，另一手揪住細韌腰肢抬高臀線，從後方大開大合地展開更猛烈的衝撞！這個角度讓本就深入的肉刃毫無阻礙地一寸寸頂向最幽深的秘處，每一次重擊都讓${botName}膝蓋發軟幾乎癱倒，卻又被那雙鐵鉗般的大手硬生生提著腰繼續承受。滾燙汗珠順著兩人緊貼交錯的胸背肆意滑落，撞擊聲混著濕膩的水聲與壓抑不住的哭吟交織成一場荒誕又香艷的夢魘。「哈啊……唔嗯……滾開……啊啊啊……不要再進來了……」${botName}雙手死死攥緊身下粗糙床褥，指節泛白，嘴裡明明還在咬牙咒罵，聲線卻早已在連綿不絕的深處頂弄裡碎得不成樣子，每一聲尾音都帶著泣顫與令人血脈噴張的媚啞。`
       );
+      const capOverlaySingle = buildCaptiveThemeProse(captiveThemeObj, false, rawAggs, botName, null);
+      const capPhysSingle = buildPhysiologyProse(topName, botName, victimObj, true);
+      const capLewdSingle = buildLewdReactionProse(agg1, victimObj, topName, botName, true);
+      if (capOverlaySingle || capPhysSingle || capLewdSingle) {
+        paragraphs.push(`${capOverlaySingle}${capPhysSingle}${capLewdSingle}`);
+      }
       paragraphs.push(
         `狂風驟雨般的掠奪持續了不知多少刻，室內的燭火已然燃去大半。${topName}雙眼赤紅，感受著身下甬道越收越緊、燙得幾乎能灼傷人的瘋狂痙攣，明白自己已然逼近頂點，乾脆伸手繞到前方惡意握住${botName}早已在劇烈刺激與羞憤中被迫半昂起、滲出清液的前端，一邊在後方死命專挑深處敏感點發瘋般連續猛撞，一邊粗魯套弄！前後夾擊的滅頂刺激終於徹底擊潰了身體最後一道防線，${botName}猛地睜大盈滿淚光的眼眸，喉間爆發出一聲絕望又沙啞的高亢泣吟：「呃啊啊——！不要……要……唔啊！！」整具修長身軀如離水之魚般劇烈弓起抽搐，在無法自控的極致羞辱與生理高潮裡，前端一陣陣顫抖著噴濺出幾股熾白濃濁的精液，盡數灑在自己劇烈起伏的平坦小腹與身下凌亂床褥上。與此同時，被內部瘋狂絞緊吸吮的${topName}也再也按捺不住，仰頭發出一聲野獸般低沉粗嘎的嘶吼，死死按住${botName}癱軟的腰臀猛力頂至最盡頭，滾燙腫脹的凶器在最深處劇烈脈動，一股接一股炙熱滾燙、黏稠滾沸的大量精液毫無保留地全數噴射澆灌進了${botName}最隱秘的體內深處！`
       );
@@ -1511,6 +1717,12 @@ const NarrativeEngine = (() => {
       const thirdRoundDetail = n3
         ? `待${n2}低吼著將第二肚子滾燙精液全數灌進深處抽出後，守在一旁的「${n3}」更立刻翻過早已淚眼朦朧、無力反抗的${botName}，壓著對方汗濕的脊背從後方毫不留情地展開第三輪強行貫穿！三具男人的灼熱體溫、粗重喘息與連綿不絕的深處頂弄徹底將${botName}拖入滅頂的羞辱與感官風暴之中，直至${n3}也在劇烈衝刺下嘶吼著將第三股濃稠滾沸的精液悉數內射進他發顫的體內！`
         : `在${n2}大開大合的狂暴深撞與${n1}在一旁惡意揉弄胸口與前端的雙重夾擊之下，${botName}被逼到了生理與神志的雙重崩潰邊緣！`;
+      const capOverlayMulti = buildCaptiveThemeProse(captiveThemeObj, true, rawAggs, botName, npPosObj);
+      const capPhysMulti = buildPhysiologyProse(n1, botName, victimObj, true);
+      const capLewdMulti = buildLewdReactionProse(agg1, victimObj, n1, botName, true);
+      if (capOverlayMulti || capPhysMulti || capLewdMulti) {
+        paragraphs.push(`${capOverlayMulti}${capPhysMulti}${capLewdMulti}`);
+      }
       paragraphs.push(
         `${thirdRoundDetail}前後左右避無可避的滅頂刺激最終徹底擊潰了身體最後一道堤防，${botName}猛地仰頭弓起蒼白滿是紅痕的脖頸，發出一聲沙啞破碎的高亢哭吟：「呃啊啊——！！不行了……要……唔啊！！」整個人劇烈痙攣抽搐，在無法自控的極致屈辱高潮裡，前端顫抖著噴出數股清濁白液灑滿自己劇烈起伏的小腹與凌亂褥面！與此同時，最後深埋在體內的${n3 || n2}感受著腸壁瘋狂絞緊吸吮的滅頂爽感，死死按住${botName}癱軟的腰肢狠狠頂至盡頭，低吼著將最後一大股滾燙濃稠的精液全數噴射澆灌進最深處！`
       );
