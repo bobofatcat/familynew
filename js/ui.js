@@ -8,10 +8,13 @@ const GameUI = (() => {
     portraitIdx: 0,
     role: "互攻",
     modeId: "standard",
+    baseStats: { lit: 42, mar: 38, com: 40, art: 38, sch: 42, cha: 86, luc: 50 },
     stats: { lit: 42, mar: 38, com: 40, art: 38, sch: 42, cha: 86, luc: 50 },
     skills: [],
     gifts: [],
-    flaws: []
+    flaws: [],
+    traitPickerOpen: false,
+    traitPickerTab: "skills"
   };
 
   const uiState = {
@@ -389,8 +392,29 @@ const GameUI = (() => {
 
   // ==================== CREATION SCREEN ====================
 
+  function recomputeDraftStats() {
+    const base = draft.baseStats || draft.stats;
+    const stats = { ...base };
+    const clampVal = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    draft.skills.forEach(sk => {
+      const st = TALENT_SKILLS[sk]?.stats;
+      if (st) Object.keys(st).forEach(k => { stats[k] = clampVal(stats[k] + st[k], 10, 100); });
+    });
+    draft.gifts.forEach(gf => {
+      const ef = INNATE_GIFTS[gf]?.effect;
+      if (ef?.chaBonus) stats.cha = clampVal(stats.cha + ef.chaBonus, 10, 100);
+      if (ef?.lucBonus) stats.luc = clampVal(stats.luc + ef.lucBonus, 10, 100);
+    });
+    draft.flaws.forEach(fl => {
+      const flObj = INNATE_FLAWS[fl];
+      if (flObj?.schBonus) stats.sch = clampVal(stats.sch + flObj.schBonus, 10, 100);
+    });
+    draft.stats = stats;
+  }
+
   function rollDraftBundle() {
-    const b = GameEngine.rollCharacterBundle();
+    const b = GameEngine.rollCharacterBundle({ modeId: draft.modeId });
+    draft.baseStats = b.baseStats ? { ...b.baseStats } : { ...b.stats };
     draft.stats = b.stats;
     draft.skills = b.skills;
     draft.gifts = b.gifts;
@@ -416,6 +440,14 @@ const GameUI = (() => {
     };
 
     $("btn-reroll-stats").onclick = rollDraftBundle;
+    const togglePickerBtn = $("btn-toggle-trait-picker");
+    if (togglePickerBtn) {
+      togglePickerBtn.onclick = () => {
+        draft.traitPickerOpen = !draft.traitPickerOpen;
+        togglePickerBtn.textContent = draft.traitPickerOpen ? "收起自選面板" : "自選／微調命格";
+        renderDraftTraitPicker();
+      };
+    }
 
     $("btn-import-start").onclick = () => $("file-import-start").click();
     $("file-import-start").onchange = (e) => {
@@ -488,18 +520,98 @@ const GameUI = (() => {
 
     $("create-traits-bundle").innerHTML = `
       <div class="bundle-box box-skill">
-        <h4><span>隨機才能（專長技藝）</span><span class="pill pill-jade">${draft.skills.length} 項</span></h4>
-        ${draft.skills.map(s => `<div class="bundle-item"><span class="pill pill-jade">${esc(s)}</span><p>${esc(TALENT_SKILLS[s]?.desc || "")}</p></div>`).join("")}
+        <h4><span>才能（專長技藝 · 上限 2 項）</span><span class="pill pill-jade">${draft.skills.length}/2 項</span></h4>
+        ${draft.skills.length ? draft.skills.map(s => `<div class="bundle-item"><span class="pill pill-jade">${esc(s)}</span><p>${esc(TALENT_SKILLS[s]?.desc || "")}</p></div>`).join("") : `<div class="bundle-item"><p style="color:var(--text-muted);">尚未擇定才能（可點右上「自選／微調命格」選取）</p></div>`}
       </div>
       <div class="bundle-box box-gift">
-        <h4><span>隨機天賦（先天命格）</span><span class="pill pill-gold">${draft.gifts.length} 項</span></h4>
-        ${draft.gifts.map(g => `<div class="bundle-item"><span class="pill pill-gold">${esc(g)}</span><p>${esc(INNATE_GIFTS[g]?.desc || "")}</p></div>`).join("")}
+        <h4><span>天賦（先天命格 · 上限 2 項）</span><span class="pill pill-gold">${draft.gifts.length}/2 項</span></h4>
+        ${draft.gifts.length ? draft.gifts.map(g => `<div class="bundle-item"><span class="pill pill-gold">${esc(g)}</span><p>${esc(INNATE_GIFTS[g]?.desc || "")}</p></div>`).join("") : `<div class="bundle-item"><p style="color:var(--text-muted);">尚未擇定天賦（可點右上「自選／微調命格」選取）</p></div>`}
       </div>
       <div class="bundle-box box-flaw">
-        <h4><span>隨機缺陷（命途掣肘）</span><span class="pill pill-crimson">${draft.flaws.length} 項</span></h4>
-        ${draft.flaws.map(f => `<div class="bundle-item"><span class="pill pill-crimson">${esc(f)}</span><p>${esc(INNATE_FLAWS[f]?.desc || "")}</p></div>`).join("")}
+        <h4><span>缺陷（命途掣肘 · 上限 1 項）</span><span class="pill pill-crimson">${draft.flaws.length}/1 項</span></h4>
+        ${draft.flaws.length ? draft.flaws.map(f => `<div class="bundle-item"><span class="pill pill-crimson">${esc(f)}</span><p>${esc(INNATE_FLAWS[f]?.desc || "")}</p></div>`).join("") : `<div class="bundle-item"><p style="color:var(--text-muted);">無先天缺陷（或可自選 1 項增加劇情張力）</p></div>`}
       </div>
     `;
+    renderDraftTraitPicker();
+  }
+
+  function renderDraftTraitPicker() {
+    const box = $("create-trait-picker");
+    if (!box) return;
+    if (!draft.traitPickerOpen) {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+    const tab = draft.traitPickerTab || "skills";
+    const allSelected = [...draft.skills, ...draft.gifts, ...draft.flaws];
+    const catalogMap = {
+      skills: { list: Object.keys(TALENT_SKILLS), dict: TALENT_SKILLS, selected: draft.skills, max: 2, pill: "pill-jade", label: "才能" },
+      gifts: { list: Object.keys(INNATE_GIFTS), dict: INNATE_GIFTS, selected: draft.gifts, max: 2, pill: "pill-gold", label: "天賦" },
+      flaws: { list: Object.keys(INNATE_FLAWS), dict: INNATE_FLAWS, selected: draft.flaws, max: 1, pill: "pill-crimson", label: "缺陷" }
+    };
+    const cfg = catalogMap[tab] || catalogMap.skills;
+    const isPureMode = draft.modeId === "pure_love";
+
+    box.innerHTML = `
+      <div class="sub-card" style="margin:0; border-color:rgba(229,193,123,0.45); background:rgba(12,16,24,0.92);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm ${tab === "skills" ? "btn-jade" : ""}" data-tptab="skills">才能 (${draft.skills.length}/2 · 共${Object.keys(TALENT_SKILLS).length}項)</button>
+            <button type="button" class="btn btn-sm ${tab === "gifts" ? "btn-gold" : ""}" data-tptab="gifts">天賦 (${draft.gifts.length}/2 · 共${Object.keys(INNATE_GIFTS).length}項)</button>
+            <button type="button" class="btn btn-sm ${tab === "flaws" ? "btn-crimson" : ""}" data-tptab="flaws">缺陷 (${draft.flaws.length}/1 · 共${Object.keys(INNATE_FLAWS).length}項)</button>
+          </div>
+          <span style="font-size:12.5px; color:var(--text-sub);">點選即可增減或替換，系統將自動鎖定互相衝突之詞條</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(225px, 1fr)); gap:8px; max-height:300px; overflow-y:auto; padding-right:4px;">
+          ${cfg.list.map(name => {
+            const picked = cfg.selected.includes(name);
+            const conflictWith = !picked ? allSelected.find(t => GameEngine.areTraitsConflicting && GameEngine.areTraitsConflicting(t, name)) : null;
+            const pureBlocked = !picked && tab === "flaws" && isPureMode && (name === "貪戀美色" || name === "薄情寡恩");
+            const disabled = !!(conflictWith || pureBlocked);
+            const desc = cfg.dict[name]?.desc || "";
+            const badgeText = picked ? "已選" : (pureBlocked ? "純愛模式排除" : (conflictWith ? `與「${conflictWith}」衝突` : "可選"));
+            return `
+              <button type="button" class="trait-pick-card" data-tpname="${esc(name)}" ${disabled ? "disabled" : ""} style="text-align:left; padding:8px 10px; border-radius:8px; cursor:${disabled ? "not-allowed" : "pointer"}; border:1px solid ${picked ? "var(--gold-bright)" : "rgba(255,255,255,0.12)"}; background:${picked ? "rgba(229,193,123,0.18)" : (disabled ? "rgba(20,22,28,0.45)" : "rgba(20,25,36,0.78)")}; opacity:${disabled ? "0.48" : "1"}; color:var(--text-main);">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                  <span class="pill ${cfg.pill}">${esc(name)}</span>
+                  <span style="font-size:11.5px; color:${picked ? "var(--gold-bright)" : (disabled ? "#ff9aa6" : "var(--text-muted)")};">${esc(badgeText)}</span>
+                </div>
+                <div style="font-size:12px; color:var(--text-sub); line-height:1.45;">${esc(desc)}</div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+
+    box.querySelectorAll("[data-tptab]").forEach(btn => {
+      btn.onclick = () => {
+        draft.traitPickerTab = btn.dataset.tptab;
+        renderDraftTraitPicker();
+      };
+    });
+    box.querySelectorAll("[data-tpname]").forEach(btn => {
+      btn.onclick = () => {
+        const name = btn.dataset.tpname;
+        const arr = tab === "skills" ? draft.skills : (tab === "gifts" ? draft.gifts : draft.flaws);
+        const idx = arr.indexOf(name);
+        if (idx >= 0) {
+          arr.splice(idx, 1);
+        } else {
+          if (tab === "flaws") {
+            draft.flaws = [name];
+          } else if (arr.length >= cfg.max) {
+            showToast({ kind: "gold", title: `${cfg.label}已達上限（${cfg.max} 項）`, body: `請先點選取消已選的${cfg.label}，再選取「${name}」。` });
+            return;
+          } else {
+            arr.push(name);
+          }
+        }
+        recomputeDraftStats();
+        renderDraftStatsAndTraits();
+      };
+    });
   }
 
   function renderDraftModes() {
@@ -511,7 +623,16 @@ const GameUI = (() => {
       </div>
     `).join("");
     $("create-modes").querySelectorAll(".sel-card").forEach(el => {
-      el.onclick = () => { draft.modeId = el.dataset.mid; renderDraftModes(); };
+      el.onclick = () => {
+        draft.modeId = el.dataset.mid;
+        if (draft.modeId === "pure_love") {
+          const before = draft.flaws.length;
+          draft.flaws = draft.flaws.filter(f => f !== "貪戀美色" && f !== "薄情寡恩");
+          if (draft.flaws.length !== before) recomputeDraftStats();
+        }
+        renderDraftModes();
+        renderDraftStatsAndTraits();
+      };
     });
   }
 
@@ -520,14 +641,25 @@ const GameUI = (() => {
   function bindGlobalEvents() {
     $("btn-toggle-pause").onclick = () => GameEngine.togglePause();
     document.querySelectorAll(".speed-btn").forEach(b => { b.onclick = () => GameEngine.setSpeed(parseInt(b.dataset.speed, 10)); });
-    $("btn-skip-10").onclick = () => GameEngine.advanceDays(10);
-    $("btn-skip-30").onclick = () => GameEngine.advanceDays(30);
-    $("btn-seclude").onclick = () => {
-      if (!GameEngine.getState()) return;
-      const elapsed = GameEngine.advanceDays(60);
-      if (elapsed > 0) {
-        showToast({ kind: "jade", title: elapsed >= 60 ? "閉門進修兩月" : `進修暫停（已歷 ${elapsed} 日）`, body: elapsed >= 60 ? "已依當前個人行動推進 60 日。" : `已推進 ${elapsed} 日，途中觸發世家要事先行暫停。` });
+    const safeAdvanceDays = (days, onDone) => {
+      const stNow = GameEngine.getState();
+      if (!stNow) return;
+      const pNow = stNow.player;
+      if (pNow && (pNow.postpartumRestDays || 0) > 0 && stNow.currentAction?.type !== "rest" && !pNow.abductedByNpcId) {
+        const ok = window.confirm(`家主正值產後坐月靜養（尚餘 ${pNow.postpartumRestDays} 日），目前日常行動非「閉閣靜養」！若直接推進 ${days} 日將持續觸風勞損並累積「月子虧虛」（日後再孕易滑胎／難產）。\n\n按「確定」仍強制推進，按「取消」先切回靜養。`);
+        if (!ok) return;
       }
+      const elapsed = GameEngine.advanceDays(days);
+      if (onDone) onDone(elapsed);
+    };
+    $("btn-skip-10").onclick = () => safeAdvanceDays(10);
+    $("btn-skip-30").onclick = () => safeAdvanceDays(30);
+    $("btn-seclude").onclick = () => {
+      safeAdvanceDays(60, (elapsed) => {
+        if (elapsed > 0) {
+          showToast({ kind: "jade", title: elapsed >= 60 ? "閉門進修兩月" : `進修暫停（已歷 ${elapsed} 日）`, body: elapsed >= 60 ? "已依當前個人行動推進 60 日。" : `已推進 ${elapsed} 日，途中觸發世家要事先行暫停。` });
+        }
+      });
     };
 
     $("btn-clan-badge").onclick = () => openModal("clan", 0);
@@ -2847,8 +2979,9 @@ const GameUI = (() => {
         { stage: 2, label: "三階 · 亂世塢堡", cg: CG_BANNERS.mansion_fortress, req: "正房/圍牆Lv.3／總階14" },
         { stage: 3, label: "四階 · 柱國華府", cg: CG_BANNERS.mansion_palace, req: "正房Lv.6／總階32" }
       ];
+      const buildDiscM = GameEngine.hasTrait(st.player, "堪輿營造") ? 0.88 : 1.0;
       const mUpCands = MANSION_BUILDINGS
-        .map(b => { const lv = st.mansion[b.id] || 0; return lv < b.maxLv ? { lv, cost: Math.round(b.baseCost * Math.pow(1.48, lv)) } : null; })
+        .map(b => { const lv = st.mansion[b.id] || 0; return lv < b.maxLv ? { lv, cost: Math.round(b.baseCost * Math.pow(1.48, lv) * buildDiscM) } : null; })
         .filter(Boolean)
         .sort((a, b) => (a.lv === 0 && b.lv > 0 ? -1 : (b.lv === 0 && a.lv > 0 ? 1 : a.cost - b.cost)));
       let mDiscCnt = 0, mDiscSum = 0;
@@ -2882,7 +3015,7 @@ const GameUI = (() => {
         ];
         const renderBldCard = (b) => {
           const lv = st.mansion[b.id] || 0;
-          const cost = Math.round(b.baseCost * Math.pow(1.48, lv));
+          const cost = Math.round(b.baseCost * Math.pow(1.48, lv) * buildDiscM);
           const label = lv === 0 ? b.ruinedName : `${b.name} Lv.${lv}/${b.maxLv}`;
           return `<div class="sub-card" style="margin:0; ${lv === 0 ? "border-color:rgba(218,92,108,0.38);" : (lv >= b.maxLv ? "border-color:rgba(79,168,130,0.45);" : "")}">
             <h4 style="font-size:14.5px; margin:0 0 5px;">${label}</h4>
@@ -4895,8 +5028,9 @@ const GameUI = (() => {
     const missingTroops = Math.max(0, cap - (st.fief.troops || 0));
     const fillAdd = Math.min(missingTroops, Math.floor(st.resources.silver / 6));
     const fillCost = fillAdd * 6;
+    const buildDiscF = GameEngine.hasTrait(p, "堪輿營造") ? 0.88 : 1.0;
     const fiefCands = FIEF_BUILDINGS
-      .map(bDef => { const lv = fb[bDef.id] || 0; return lv < bDef.maxLv ? { bDef, lv, baseCost: Math.round(bDef.baseCost * Math.pow(1.45, lv)) } : null; })
+      .map(bDef => { const lv = fb[bDef.id] || 0; return lv < bDef.maxLv ? { bDef, lv, baseCost: Math.round(bDef.baseCost * Math.pow(1.45, lv) * buildDiscF) } : null; })
       .filter(Boolean)
       .sort((a, b) => a.baseCost - b.baseCost);
     let fiefBatchCnt = 0;
@@ -5069,7 +5203,7 @@ const GameUI = (() => {
         <div class="grid-2">
           ${FIEF_BUILDINGS.map(bDef => {
             const lv = fb[bDef.id] || 0;
-            const cost = Math.round(bDef.baseCost * Math.pow(1.45, lv));
+            const cost = Math.round(bDef.baseCost * Math.pow(1.45, lv) * buildDiscF);
             return `
               <div class="sub-card" style="margin:0; ${lv > 0 ? "border-color:rgba(95,180,152,0.5);" : ""}">
                 <h4 style="font-size:14.5px; margin:0 0 5px;">${esc(bDef.name)} <span class="pill ${lv >= bDef.maxLv ? "pill-jade" : "pill-gold"}">Lv.${lv}/${bDef.maxLv}</span></h4>
@@ -5240,7 +5374,15 @@ const GameUI = (() => {
     let list = st.npcs.filter(n => n.alive);
     if (uiState.peopleSearch.trim()) {
       const q = uiState.peopleSearch.trim();
-      list = list.filter(n => n.name.includes(q) || (n.temperament || "").includes(q) || (n.hairstyle || "").includes(q) || (OCCUPATION_CATALOG[n.occId]?.name || "").includes(q) || (n.origin && n.origin.name.includes(q)));
+      list = list.filter(n => n.name.includes(q)
+        || (n.temperament || "").includes(q)
+        || (n.hairstyle || "").includes(q)
+        || (OCCUPATION_CATALOG[n.occId]?.name || "").includes(q)
+        || (n.origin && n.origin.name.includes(q))
+        || (n.traits || []).some(t => t.includes(q))
+        || (n.skills || []).some(t => t.includes(q))
+        || (n.gifts || []).some(t => t.includes(q))
+        || (n.flaws || []).some(t => t.includes(q)));
     }
     if (uiState.peopleRole !== "all") list = list.filter(n => n.role === uiState.peopleRole);
     if (uiState.peopleOcc !== "all") list = list.filter(n => n.occId === uiState.peopleOcc);
@@ -5259,6 +5401,7 @@ const GameUI = (() => {
     else if (uiState.peopleScope === "sworn") list = list.filter(n => n.isSwornBrother);
     else if (uiState.peopleScope === "retainer") list = list.filter(n => n.isRetainer);
     else if (uiState.peopleScope === "virgin") list = list.filter(n => n.virginity && n.virginity.yuanyang && n.virginity.chuzi);
+    else if (uiState.peopleScope === "fragrance") list = list.filter(n => GameEngine.hasTrait(n, "體有異香") || GameEngine.hasTrait(n, "招蜂引蝶"));
     else if (uiState.peopleScope === "featured") list = list.filter(n => n.featured);
 
     list.sort((a, b) => {
@@ -5284,11 +5427,12 @@ const GameUI = (() => {
         </div>
       </div>
       <div class="people-filter-bar">
-        <input id="ppl-search" type="text" placeholder="搜姓名/職業/髮型/氣質……" value="${esc(uiState.peopleSearch)}" style="${selStyle}">
+        <input id="ppl-search" type="text" placeholder="搜姓名/職業/氣質/特質（如體有異香）……" value="${esc(uiState.peopleSearch)}" style="${selStyle}">
         <select id="ppl-scope" style="${selStyle}">
           <option value="all" ${uiState.peopleScope === "all" ? "selected" : ""}>全部九州男兒</option>
           <option value="featured" ${uiState.peopleScope === "featured" ? "selected" : ""}>${NPC_PORTRAIT_CATALOG.length} 款立繪核心群英</option>
           <option value="npc_children" ${uiState.peopleScope === "npc_children" ? "selected" : ""}>九州他族幼裔（非異瞳孩童）</option>
+          <option value="fragrance" ${uiState.peopleScope === "fragrance" ? "selected" : ""}>異香／招蜂體質</option>
           <option value="virgin" ${uiState.peopleScope === "virgin" ? "selected" : ""}>元陽處子雙全</option>
           <option value="orphan" ${uiState.peopleScope === "orphan" ? "selected" : ""}>劫後遺孤出身</option>
           <option value="met" ${uiState.peopleScope === "met" ? "selected" : ""}>已結識</option>

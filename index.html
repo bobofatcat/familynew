@@ -63,17 +63,21 @@
         <div id="create-roles" class="choice-grid-3"></div>
       </div>
 
-      <!-- 3. Random Roll: 7 Stats + Skills + Gifts + Flaws -->
+      <!-- 3. Random Roll or Custom Pick: 7 Stats + 74 Traits (24 Skills + 26 Gifts + 24 Flaws) -->
       <div class="creation-section">
         <h3 class="section-title">
-          <span>三、隨機抽取：七維天資、才能、天賦與缺陷</span>
-          <button id="btn-reroll-stats" type="button" class="btn btn-primary">重新隨機抽取</button>
+          <span>三、天資與命格：七維資質、才能、天賦與缺陷</span>
+          <span style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-toggle-trait-picker" type="button" class="btn btn-gold">自選／微調命格</button>
+            <button id="btn-reroll-stats" type="button" class="btn btn-primary">重新隨機抽取</button>
+          </span>
         </h3>
         <p style="margin:0 0 12px; color:var(--text-sub); font-size:14px;">
-          主角與九州 487 位名流男兒（469 款獨立立繪，共 720 位角色名錄）皆會隨機生成專屬「才能、天賦、缺陷」，且諸多世間人物亦擁有「劫後遺孤」等亂世出身背景。
+          內含 24 項才能、26 項天賦與 24 項缺陷（共 74 項且自動迴避矛盾詞條）；主角與九州 487 位名流男兒（469 款獨立立繪，共 720 位角色名錄）皆具專屬命格，後代子嗣亦有機會遺傳父母血脈才能與天賦。
         </p>
         <div id="create-stats" class="stat-roll-bar"></div>
         <div id="create-traits-bundle" class="trait-bundle-grid"></div>
+        <div id="create-trait-picker" style="display:none; margin-top:12px;"></div>
       </div>
 
       <!-- 4. Destiny Modes -->

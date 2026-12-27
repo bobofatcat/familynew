@@ -5651,6 +5651,7 @@ const NarrativeEngine = (() => {
     const contestChild = state.children.find(c => isHomeKid(c) && c.age >= 12) || null;
     const siblingPairKids = state.children.filter(c => isHomeKid(c) && c.age >= 10);
     const heroHasFragrance = Array.isArray(p.traits) && p.traits.includes("體有異香");
+    const heroHasLure = Array.isArray(p.traits) && p.traits.includes("招蜂引蝶");
     const outingChild = state.children.find(c => isHomeKid(c) && !c.abductedByNpcId && c.age >= 18 && !c.pregnancy && Array.isArray(c.traits) && c.traits.includes("體有異香"))
       || state.children.find(c => isHomeKid(c) && !c.abductedByNpcId && c.age >= 18 && !c.pregnancy)
       || state.children.find(c => isHomeKid(c) && !c.abductedByNpcId && c.age >= 12 && !c.pregnancy && Array.isArray(c.traits) && c.traits.includes("體有異香"))
@@ -6455,15 +6456,15 @@ const NarrativeEngine = (() => {
       }
     }
     let chosen = pick(tonePool.length ? tonePool : candidates);
-    // Protagonist with innate "體有異香" significantly attracts abduction & harassment ambush events when guards/escorts are light
-    if (heroHasFragrance && !p.abductedByNpcId && (p.postpartumRestDays || 0) <= 0) {
+    // Protagonist with innate "體有異香" or "招蜂引蝶" attracts abduction & harassment ambush events when guards/escorts are light
+    if ((heroHasFragrance || heroHasLure) && !p.abductedByNpcId && (p.postpartumRestDays || 0) <= 0) {
       const fragIds = ["evt_fragrance_abduct", "evt_life_abducted", "evt_pas_bandit_abduct", "evt_pas_forced_banquet", "evt_pas_noble_harass"];
       const fragPool = candidates.filter(e => fragIds.includes(e.id));
       if (fragPool.length) {
         const fragRisk = (typeof GameEngine !== "undefined" && GameEngine.getFragranceAbductRisk)
           ? GameEngine.getFragranceAbductRisk(p, state).riskPct
-          : 22;
-        if (Math.random() < Math.min(0.42, Math.max(0.08, fragRisk / 100))) {
+          : (heroHasFragrance ? 22 : 12);
+        if (Math.random() < Math.min(0.42, Math.max(0.06, fragRisk / 100))) {
           chosen = pick(fragPool);
         }
       }
@@ -7111,9 +7112,9 @@ const NarrativeEngine = (() => {
     const marProb = Math.min(86, Math.max(22, Math.round(18 + p.stats.mar * 0.60 + p.stats.sch * 0.14 + luckyBoost)));
     const comProb = Math.min(86, Math.max(22, Math.round(18 + p.stats.com * 0.58 + p.stats.sch * 0.16 + luckyBoost)));
     const artProb = Math.min(86, Math.max(22, Math.round(18 + p.stats.art * 0.60 + p.stats.cha * 0.12 + luckyBoost)));
-    const witProb = Math.min(86, Math.max(22, Math.round(18 + (p.stats.lit + p.stats.sch) * 0.37 + luckyBoost)));
+    const witProb = Math.min(88, Math.max(22, Math.round(18 + (p.stats.lit + p.stats.sch) * 0.37 + luckyBoost + ((p.gifts || []).includes("巧舌如簧") ? 8 : 0))));
     const medProb = Math.min(88, witProb + ((p.skills || []).includes("杏林妙手") ? 12 : 0));
-    const lawProb = Math.min(86, Math.max(22, Math.round(16 + (p.stats.lit + p.stats.sch) * 0.36 + Math.max(p.officialRank || 0, p.retiredOfficial?.rank || 0) * 3 + luckyBoost)));
+    const lawProb = Math.min(88, Math.max(22, Math.round(16 + (p.stats.lit + p.stats.sch) * 0.36 + Math.max(p.officialRank || 0, p.retiredOfficial?.rank || 0) * 3 + luckyBoost + ((p.skills || []).includes("律法刑名") ? 10 : 0))));
 
     // 1. Official & Gentry Salon Celebrity Clue (replaces instant direct visit)
     if (clue.id === "lead_social") {

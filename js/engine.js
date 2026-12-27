@@ -245,6 +245,9 @@ const GameEngine = (() => {
     const health = typeof charObj.health === "number" ? clamp(Math.round(charObj.health), 5, 100) : 88;
     const cold = hasTrait(charObj, "氣血偏寒");
     const blessed = hasTrait(charObj, "多子福澤");
+    const herbalGuard = hasTrait(charObj, "岐黃安胎") ? 8 : 0;
+    const fortuneGuard = hasTrait(charObj, "福澤綿長") ? 8 : 0;
+    const frailLaborRisk = hasTrait(charObj, "舊疾畏勞") ? 5 : 0;
     const captive = !!(charObj.abductedByNpcId || (charObj.imprisonedMonths || 0) > 0);
     const age = charObj.age || 24;
     const ageRisk = age >= 42 ? 12 : (age >= 36 ? 5 : 0);
@@ -254,13 +257,13 @@ const GameEngine = (() => {
 
     let miscarriagePct = 0;
     if (injury > 0 || fetal < 75 || cold || captive) {
-      const rawM = injury * 0.42 + Math.max(0, 72 - fetal) * 0.85 + (cold ? 7 : 0) + (captive ? 12 : 0) - (blessed ? 6 : 0) - decreeRelief - springRelief;
+      const rawM = injury * 0.42 + Math.max(0, 72 - fetal) * 0.85 + (cold ? 7 : 0) + (captive ? 12 : 0) - (blessed ? 6 : 0) - herbalGuard - fortuneGuard - decreeRelief - springRelief;
       miscarriagePct = clamp(Math.round(rawM), injury > 0 ? 6 : 0, 75);
     }
 
     let dystociaPct = 0;
-    if (injury > 0 || fetal < 72 || health < 62 || ageRisk > 0 || cold || captive) {
-      const rawD = (injury > 0 ? 14 + injury * 0.52 : 0) + Math.max(0, 70 - fetal) * 0.72 + Math.max(0, 62 - health) * 0.45 + ageRisk + (cold ? 6 : 0) + (captive ? 12 : 0) - (blessed ? 6 : 0) - decreeRelief;
+    if (injury > 0 || fetal < 72 || health < 62 || ageRisk > 0 || cold || frailLaborRisk > 0 || captive) {
+      const rawD = (injury > 0 ? 14 + injury * 0.52 : 0) + Math.max(0, 70 - fetal) * 0.72 + Math.max(0, 62 - health) * 0.45 + ageRisk + (cold ? 6 : 0) + frailLaborRisk + (captive ? 12 : 0) - (blessed ? 6 : 0) - herbalGuard - fortuneGuard - decreeRelief;
       dystociaPct = clamp(Math.round(rawD), injury > 0 ? 14 : 0, 82);
     }
 
@@ -280,12 +283,13 @@ const GameEngine = (() => {
     return { miscarriagePct, dystociaPct, level, label, pillClass, postpartumInjury: injury, fetalHealth: fetal };
   }
 
-  // Compute abduction attraction risk driven by the innate trait "體有異香" (mitigated by guards, shadow escorts, troops & martial skill)
+  // Compute abduction attraction risk driven by innate "體有異香" and/or "招蜂引蝶" (mitigated by guards, shadow escorts, troops, martial skill & shadow tracking)
   function getFragranceAbductRisk(charObj, stOverride = null) {
     const s = stOverride || state;
     const hasFrag = !!(charObj && hasTrait(charObj, "體有異香"));
-    if (!hasFrag) {
-      return { hasFragrance: false, riskPct: 0, level: "none", label: "無異香招劫", pillClass: "pill-jade", guardMitigation: 0, tip: "" };
+    const hasLure = !!(charObj && hasTrait(charObj, "招蜂引蝶"));
+    if (!hasFrag && !hasLure) {
+      return { hasFragrance: false, hasExactFragrance: false, hasLure: false, riskPct: 0, level: "none", label: "無異香招劫", pillClass: "pill-jade", guardMitigation: 0, tip: "" };
     }
     const guards = (s && s.guards) || 0;
     const escortLv = (s && s.escortLevel) || 0;
@@ -294,24 +298,28 @@ const GameEngine = (() => {
     const mar = (charObj.stats && charObj.stats.mar) || 35;
     const curPref = s && Array.isArray(s.prefectures) ? s.prefectures.find(pr => pr.id === s.currentPrefId) : null;
     const banditHeat = curPref && !curPref.pacified ? Math.max(0, (curPref.banditLevel || 2) * 3) : 0;
-    const guardMitigation = Math.min(34, guards * 4 + escortLv * 7 + wallLv * 3 + Math.floor(troops / 45) * 2 + Math.floor(mar / 25) * 2);
-    const riskPct = clamp(Math.round(36 + banditHeat - guardMitigation), 6, 48);
+    const trackRelief = hasTrait(charObj, "暗影追蹤") ? 6 : 0;
+    const guardMitigation = Math.min(38, guards * 4 + escortLv * 7 + wallLv * 3 + Math.floor(troops / 45) * 2 + Math.floor(mar / 25) * 2 + trackRelief);
+    const baseRisk = (hasFrag && hasLure) ? 44 : (hasFrag ? 36 : 22);
+    const riskPct = clamp(Math.round(baseRisk + banditHeat - guardMitigation), hasFrag ? 6 : 4, hasFrag ? 52 : 34);
+    const riskHead = (hasFrag && hasLure) ? "異香桃花招劫" : (hasFrag ? "異香招劫" : "招蜂引蝶招劫");
     let level = "low";
-    let label = "異香招劫 · 低危（防備周密）";
+    let label = `${riskHead} · 低危（防備周密）`;
     let pillClass = "pill-jade";
     if (riskPct >= 26) {
       level = "high";
-      label = "異香招劫 · 高危（極易引匪強擄）";
+      label = `${riskHead} · 高危（極易引匪強擄）`;
       pillClass = "pill-crimson";
     } else if (riskPct >= 15) {
       level = "medium";
-      label = "異香招劫 · 中危（外出宜慎）";
+      label = `${riskHead} · 中危（外出宜慎）`;
       pillClass = "pill-gold";
     }
+    const traitTitle = (hasFrag && hasLure) ? "「體有異香」兼「招蜂引蝶」" : (hasFrag ? "「體有異香」" : "「招蜂引蝶」");
     const tip = riskPct >= 15
-      ? "天生「體有異香」十里難掩，外出閒逛、跨郡行旅或護院不足時極易引來悍匪權貴垂涎強擄；請增僱護院、修築塢堡圍牆或訓練玄影暗衛護駕！"
-      : "雖身具「體有異香」，幸賴府中護院暗衛戒備森嚴，大幅壓制宵小窺伺之險。";
-    return { hasFragrance: true, riskPct, level, label, pillClass, guardMitigation, tip };
+      ? `身具${traitTitle}引人垂涎，外出閒逛、跨郡行旅或護院不足時極易引來悍匪權貴窺伺強擄；請增僱護院、修築塢堡圍牆或訓練玄影暗衛護駕！`
+      : `雖身具${traitTitle}，幸賴府中護院暗衛戒備森嚴，大幅壓制宵小窺伺之險。`;
+    return { hasFragrance: true, hasExactFragrance: hasFrag, hasLure, riskPct, level, label, pillClass, guardMitigation, tip };
   }
 
   let _ppPenalizedInActionCall = false;
@@ -1581,6 +1589,20 @@ const GameEngine = (() => {
     if (typeof ev.id === "string" && ev.id.startsWith("evt_child_post_violation_return_") && ev.targetChildId) {
       const tc = (state.children || []).find(c => c.id === ev.targetChildId && isHomeChild(c));
       if (!tc || tc.abductedByNpcId) return false;
+    }
+    // Validate queued miscarriage / difficult labor events so dead or no-longer-pregnant carriers never fire stale crises
+    if (typeof ev.id === "string" && (ev.id.startsWith("evt_pregnancy_miscarriage_crisis_") || ev.id.startsWith("evt_childbirth_dystocia_"))) {
+      const cType = ev.targetCarrierType || "player";
+      const carrier = cType === "player"
+        ? state.player
+        : (cType === "child"
+          ? (state.children || []).find(c => c.id === ev.targetCarrierId && isHomeChild(c))
+          : state.npcs.find(n => n.id === ev.targetCarrierId && n.alive));
+      if (!carrier || !carrier.pregnancy) return false;
+    }
+    // Drop queued player abduction ambush events if the protagonist is already captive
+    if (typeof ev.id === "string" && (ev.id.startsWith("evt_fragrance_ambush_") || ev.id === "evt_fragrance_abduct" || ev.id === "evt_life_abducted" || ev.id === "evt_pas_bandit_abduct")) {
+      if (state.player && state.player.abductedByNpcId) return false;
     }
     return true;
   }
@@ -3296,9 +3318,10 @@ const GameEngine = (() => {
     const clanTier = getClanTier(state.resources.reputation);
     const tierDiscountAff = clanTier.rank >= 5 ? 8 : 0;
     const cleanRepDisc = (state.player.gauges.cleanRep || 0) >= 75 ? 5 : 0;
+    const nobleAuraDisc = hasTrait(state.player, "龍章鳳姿") ? 5 : 0;
     const swornDisc = npc.isSwornBrother ? 5 : 0;
     const baseReq = isPromotingSide ? 55 : (asMainSpouse ? 65 : 50);
-    const reqRom = Math.max(20, baseReq - (disc ? 15 : 0) - tierDiscountAff - cleanRepDisc - swornDisc - effRiteAffDisc + (chEval ? chEval.reqAffDelta : 0));
+    const reqRom = Math.max(20, baseReq - (disc ? 15 : 0) - tierDiscountAff - cleanRepDisc - nobleAuraDisc - swornDisc - effRiteAffDisc + (chEval ? chEval.reqAffDelta : 0));
     const reqFriend = isPromotingSide ? 35 : (asMainSpouse ? 40 : 30);
     const baseCost = isPromotingSide ? 120 : (asMainSpouse ? 320 : 180);
     const cost = Math.max(40, Math.round(baseCost * (disc ? 0.7 : 1.0)) - effRiteSilverCredit);
@@ -3739,14 +3762,58 @@ const GameEngine = (() => {
     try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {}
   }
 
-  function rollCharacterBundle() {
+  // Check whether two trait names are mutually exclusive according to TRAIT_CONFLICT_PAIRS
+  function areTraitsConflicting(a, b) {
+    if (!a || !b || a === b) return false;
+    const pairs = (typeof TRAIT_CONFLICT_PAIRS !== "undefined" && Array.isArray(TRAIT_CONFLICT_PAIRS)) ? TRAIT_CONFLICT_PAIRS : [];
+    return pairs.some(pr => (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a));
+  }
+
+  function hasConflictWithList(cand, existingList) {
+    if (!cand || !Array.isArray(existingList) || !existingList.length) return false;
+    return existingList.some(t => t === cand || areTraitsConflicting(t, cand));
+  }
+
+  function rollCharacterBundle(opts = {}) {
     const skillKeys = Object.keys(TALENT_SKILLS);
     const giftKeys = Object.keys(INNATE_GIFTS);
-    const flawKeys = Object.keys(INNATE_FLAWS);
+    const pureMode = !!(opts && (opts.modeId === "pure_love" || opts.isPureLove));
+    const flawKeys = Object.keys(INNATE_FLAWS).filter(fl => !pureMode || (fl !== "貪戀美色" && fl !== "薄情寡恩"));
 
-    const skills = pickUnique(skillKeys, randInt(1, 2));
-    const gifts = pickUnique(giftKeys, randInt(1, 2));
-    const flaws = pickUnique(flawKeys, 1);
+    const skills = [];
+    const gifts = [];
+    const flaws = [];
+    const pickedAll = () => [...skills, ...gifts, ...flaws];
+
+    // Optional bloodline inheritance for newborn children (32% chance to inherit 1 signature Talent or Innate Gift from parents)
+    const pA = opts && opts.parentA ? opts.parentA : null;
+    const pB = opts && opts.parentB ? opts.parentB : null;
+    if ((pA || pB) && Math.random() < 0.34) {
+      const parentSkills = [...(pA?.skills || []), ...(pB?.skills || [])].filter(s => TALENT_SKILLS[s]);
+      const parentGifts = [...(pA?.gifts || []), ...(pB?.gifts || [])].filter(g => INNATE_GIFTS[g]);
+      if (parentGifts.length && Math.random() < 0.58) {
+        const inhG = pick(parentGifts);
+        if (!hasConflictWithList(inhG, pickedAll())) gifts.push(inhG);
+      } else if (parentSkills.length) {
+        const inhS = pick(parentSkills);
+        if (!hasConflictWithList(inhS, pickedAll())) skills.push(inhS);
+      }
+    }
+
+    const wantSkills = randInt(1, 2);
+    while (skills.length < wantSkills) {
+      const avail = skillKeys.filter(k => !hasConflictWithList(k, pickedAll()));
+      if (!avail.length) break;
+      skills.push(pick(avail));
+    }
+    const wantGifts = randInt(1, 2);
+    while (gifts.length < wantGifts) {
+      const avail = giftKeys.filter(k => !hasConflictWithList(k, pickedAll()));
+      if (!avail.length) break;
+      gifts.push(pick(avail));
+    }
+    const availFlaws = flawKeys.filter(k => !hasConflictWithList(k, pickedAll()));
+    if (availFlaws.length) flaws.push(pick(availFlaws));
 
     const stats = {
       lit: randInt(28, 62),
@@ -3757,6 +3824,7 @@ const GameEngine = (() => {
       cha: randInt(72, 95), // Protagonist is a peerless beauty
       luc: randInt(34, 76)
     };
+    const baseStats = { ...stats };
 
     skills.forEach(sk => {
       const st = TALENT_SKILLS[sk]?.stats;
@@ -3772,7 +3840,7 @@ const GameEngine = (() => {
       if (flObj?.schBonus) stats.sch = clamp(stats.sch + flObj.schBonus, 10, 100);
     });
 
-    return { skills, gifts, flaws, stats };
+    return { skills, gifts, flaws, stats, baseStats };
   }
 
   function hasTrait(charObj, name) {
@@ -3803,11 +3871,18 @@ const GameEngine = (() => {
       used.add(fp.name);
       const occId = fp.occId || "occ_noble";
       const origin = pickCoherentOrigin(occId, idx, idx < 20);
-      const rolledSkills = pickUnique(skillKeys, randInt(1, 2));
       const baseGifts = (fp.traits || []).filter(t => INNATE_GIFTS[t]);
       const gifts = baseGifts.length ? baseGifts : pickUnique(giftKeys, 1);
-      const baseFlaws = (fp.traits || []).filter(t => INNATE_FLAWS[t]);
-      const flaws = baseFlaws.length ? baseFlaws : pickUnique(flawKeys, 1);
+      const rolledSkills = [];
+      const wantNpcSk = randInt(1, 2);
+      while (rolledSkills.length < wantNpcSk) {
+        const avSk = skillKeys.filter(k => !hasConflictWithList(k, [...gifts, ...rolledSkills]));
+        if (!avSk.length) break;
+        rolledSkills.push(pick(avSk));
+      }
+      const baseFlaws = (fp.traits || []).filter(t => INNATE_FLAWS[t] && !hasConflictWithList(t, [...gifts, ...rolledSkills]));
+      const avNpcFl = flawKeys.filter(k => !hasConflictWithList(k, [...gifts, ...rolledSkills]));
+      const flaws = baseFlaws.length ? baseFlaws : (avNpcFl.length ? [pick(avNpcFl)] : []);
       const pMeta = NPC_PORTRAIT_CATALOG.find(x => x.id === fp.portraitKey) || NPC_PORTRAIT_CATALOG[idx % NPC_PORTRAIT_CATALOG.length];
 
       npcs.push({
@@ -4156,7 +4231,10 @@ const GameEngine = (() => {
 
     const bundle = (config.skills && config.gifts && config.flaws && config.stats)
       ? { skills: [...config.skills], gifts: [...config.gifts], flaws: [...config.flaws], stats: { ...config.stats } }
-      : rollCharacterBundle();
+      : rollCharacterBundle({ modeId: config.modeId });
+    if ((config.modeId || "standard") === "pure_love") {
+      bundle.flaws = bundle.flaws.filter(f => f !== "貪戀美色" && f !== "薄情寡恩");
+    }
 
     const stats = {
       lit: clamp(bundle.stats.lit + meta.talents.stats * 4, 10, 100),
@@ -4193,9 +4271,12 @@ const GameEngine = (() => {
 
     const startHealth = 92
       - (bundle.flaws.includes("體弱多病") ? 14 : 0)
-      - (bundle.flaws.includes("匪傷舊疾") ? 12 : 0);
+      - (bundle.flaws.includes("匪傷舊疾") ? 12 : 0)
+      - (bundle.flaws.includes("舊疾畏勞") ? 5 : 0);
     const startInjury = bundle.flaws.includes("匪傷舊疾") ? 18 : 0;
-    const startWanted = bundle.flaws.includes("天生反骨") ? 10 : 0;
+    const startWanted = (bundle.flaws.includes("天生反骨") ? 10 : 0) + (bundle.flaws.includes("好勇鬥狠") ? 4 : 0);
+    const startAllure = clamp(Math.round(stats.cha * 0.45) + (bundle.gifts.includes("冰肌玉骨") ? 5 : 0) + (bundle.flaws.includes("招蜂引蝶") ? 5 : 0), 0, 100);
+    const startComposure = clamp(75 + (bundle.gifts.includes("心如止水") ? 5 : 0) + (bundle.flaws.includes("薄情寡恩") ? 5 : 0), 0, 100);
 
     const startPortraitSrc = config.portraitSrc || FOUNDER_PORTRAITS[0].src;
     const playerObj = {
@@ -4242,8 +4323,8 @@ const GameEngine = (() => {
       gauges: {
         cleanRep: 20,
         influence: 5,
-        allure: Math.round(stats.cha * 0.45),
-        composure: 75,
+        allure: startAllure,
+        composure: startComposure,
         injury: startInjury,
         wanted: startWanted,
         lust: 10,
@@ -6631,7 +6712,7 @@ const GameEngine = (() => {
         act.progress = 0;
         return;
       }
-      const bonus = 1 + (doc === "doc_scholar" ? 0.16 : 0) + (hasTrait(p, "權謀機變") ? 0.20 : 0) + (hasTrait(p, "察言觀色") ? 0.14 : 0) + (hasTrait(p, "神機妙算") ? 0.15 : 0);
+      const bonus = 1 + (doc === "doc_scholar" ? 0.16 : 0) + (hasTrait(p, "權謀機變") ? 0.20 : 0) + (hasTrait(p, "察言觀色") ? 0.14 : 0) + (hasTrait(p, "神機妙算") ? 0.15 : 0) + (hasTrait(p, "奇骨貫頂") ? 0.15 : 0) + (hasTrait(p, "暗影追蹤") ? 0.10 : 0) + (hasTrait(p, "鴻鵠之志") ? 0.16 : 0) + (hasTrait(p, "靈心慧眼") ? 0.18 : 0);
       act.progress += (7.2 + (p.stats.lit + p.stats.sch) * 0.024) * bonus;
       if (act.progress >= 100) {
         act.progress = 0;
@@ -6648,7 +6729,7 @@ const GameEngine = (() => {
         act.progress = 0;
         return;
       }
-      const bonus = 1 + (doc === "doc_commerce" ? 0.16 : 0) + (hasTrait(p, "商聖轉世") ? 0.18 : 0) + (hasTrait(p, "算無遺策") ? 0.12 : 0);
+      const bonus = 1 + (doc === "doc_commerce" ? 0.16 : 0) + (hasTrait(p, "商聖轉世") ? 0.18 : 0) + (hasTrait(p, "算無遺策") ? 0.12 : 0) + (hasTrait(p, "釀酒茶道") ? 0.10 : 0) + (hasTrait(p, "御下持家") ? 0.12 : 0);
       act.progress += (7.5 + ((p.stats.com || 40) + (p.stats.sch || 40)) * 0.022) * bonus;
       if (act.progress >= 100) {
         act.progress = 0;
@@ -6670,7 +6751,7 @@ const GameEngine = (() => {
       }
     } else if (act.type === "study") {
       const tutorBonus = state.npcs.filter(n => n.isRetainer && n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !isBloodFeudEnemy(n) && n.retainerDuty === "tutor").length * 0.12;
-      const bonus = 1 + (b.library * 0.1) + (b.wen_temple * 0.12) + tutorBonus + (hasHeirloom("hl_inkstone") ? 0.15 : 0) + (hasAntique("ant_lanting") ? 0.10 : 0) + (doc === "doc_scholar" ? 0.2 : 0) + (hasTrait(p, "文魁轉世") ? 0.25 : 0) + (hasTrait(p, "文章錦繡") ? 0.22 : 0);
+      const bonus = 1 + (b.library * 0.1) + (b.wen_temple * 0.12) + tutorBonus + (hasHeirloom("hl_inkstone") ? 0.15 : 0) + (hasAntique("ant_lanting") ? 0.10 : 0) + (doc === "doc_scholar" ? 0.2 : 0) + (hasTrait(p, "文魁轉世") ? 0.25 : 0) + (hasTrait(p, "文章錦繡") ? 0.22 : 0) + (hasTrait(p, "天縱英才") ? 0.14 : 0) + (hasTrait(p, "書法金石") ? 0.18 : 0) + (hasTrait(p, "過目不忘") ? 0.22 : 0);
       act.progress += 7.5 * bonus;
       if (act.progress >= 100) {
         act.progress = 0;
@@ -6679,7 +6760,7 @@ const GameEngine = (() => {
         addLog("player", `【寒窗苦讀】伏案研讀經史策論大有所悟，文才 +2、計謀 +1。`);
       }
     } else if (act.type === "martial") {
-      const bonus = 1 + (b.martial_yard * 0.1) + (b.wu_temple * 0.12) + (doc === "doc_martial" ? 0.2 : 0) + (hasTrait(p, "武聖轉世") ? 0.25 : 0) + (hasTrait(p, "劍術通玄") ? 0.22 : 0) + (hasTrait(p, "剛烈易怒") ? 0.1 : 0);
+      const bonus = 1 + (b.martial_yard * 0.1) + (b.wu_temple * 0.12) + (doc === "doc_martial" ? 0.2 : 0) + (hasTrait(p, "武聖轉世") ? 0.25 : 0) + (hasTrait(p, "劍術通玄") ? 0.22 : 0) + (hasTrait(p, "剛烈易怒") ? 0.1 : 0) + (hasTrait(p, "天縱英才") ? 0.14 : 0) + (hasTrait(p, "天生神力") ? 0.20 : 0) + (hasTrait(p, "好勇鬥狠") ? 0.12 : 0);
       act.progress += 7.5 * bonus;
       if (act.progress >= 100) {
         act.progress = 0;
@@ -6688,7 +6769,7 @@ const GameEngine = (() => {
         addLog("player", `【聞雞起舞】演武習劍筋骨漸強，武藝 +2、健康 +3。`);
       }
     } else if (act.type === "commerce") {
-      const bonus = 1 + (b.wealth_temple * 0.12) + (doc === "doc_commerce" ? 0.18 : 0) + (hasTrait(p, "商聖轉世") ? 0.25 : 0) + (hasTrait(p, "算無遺策") ? 0.22 : 0) + (hasTrait(p, "神機妙算") ? 0.12 : 0);
+      const bonus = 1 + (b.wealth_temple * 0.12) + (doc === "doc_commerce" ? 0.18 : 0) + (hasTrait(p, "商聖轉世") ? 0.25 : 0) + (hasTrait(p, "算無遺策") ? 0.22 : 0) + (hasTrait(p, "神機妙算") ? 0.12 : 0) + (hasTrait(p, "天縱英才") ? 0.14 : 0) + (hasTrait(p, "丹青鑑寶") ? 0.10 : 0) + (hasTrait(p, "靈心慧眼") ? 0.18 : 0);
       act.progress += 7.5 * bonus;
       if (act.progress >= 100) {
         act.progress = 0;
@@ -6697,7 +6778,7 @@ const GameEngine = (() => {
         addLog("player", `【籌算商道】研習帳冊貨殖與九州商路行市，商才 +2、計謀 +1。`);
       }
     } else if (act.type === "arts") {
-      const bonus = 1 + (b.stage_hall * 0.1) + (hasAntique("ant_qin") ? 0.12 : 0) + (hasTrait(p, "琴仙轉世") ? 0.25 : 0) + (hasTrait(p, "絲竹雅音") ? 0.22 : 0);
+      const bonus = 1 + (b.stage_hall * 0.1) + (hasAntique("ant_qin") ? 0.12 : 0) + (hasTrait(p, "琴仙轉世") ? 0.25 : 0) + (hasTrait(p, "絲竹雅音") ? 0.22 : 0) + (hasTrait(p, "天縱英才") ? 0.14 : 0) + (hasTrait(p, "百戲伶藝") ? 0.18 : 0) + (hasTrait(p, "多愁善感") ? 0.12 : 0);
       act.progress += 8 * bonus;
       if (act.progress >= 100) {
         act.progress = 0;
@@ -6753,7 +6834,7 @@ const GameEngine = (() => {
       }
     } else {
       act.progress += 10;
-      const healMult = hasTrait(p, "杏林妙手") ? 1.35 : 1.0;
+      const healMult = 1.0 + (hasTrait(p, "杏林妙手") ? 0.35 : 0) + (hasTrait(p, "岐黃安胎") ? 0.25 : 0) + (hasTrait(p, "百毒不侵") ? 0.25 : 0);
       p.stamina = clamp(p.stamina + 4, 0, 100);
       p.health = clamp(p.health + 1.5 * healMult, 0, 100);
       p.mood = clamp(p.mood + 1.2, 0, 100);
@@ -6768,7 +6849,8 @@ const GameEngine = (() => {
         if ((p.postpartumRestDays || 0) > 0) {
           addLog("player", `【閉閣坐月靜養】安臥暖閣進補調息，避風防寒養護胞宮（月子尚餘 ${p.postpartumRestDays} 日 · 健康 ${Math.round(p.health)}）。`);
         } else if ((p.postpartumInjury || 0) > 0 && !p.pregnancy) {
-          p.postpartumInjury = Math.max(0, p.postpartumInjury - 3);
+          const ppRestDrop = hasTrait(p, "岐黃安胎") ? 5 : 3;
+          p.postpartumInjury = Math.max(0, p.postpartumInjury - ppRestDrop);
           addLog("player", `【靜養調補虧虛】閉門調理氣血，昔日月子虧虛稍見舒緩（現餘 ${p.postpartumInjury}%，可延請坐堂郎中或服紫蘇安胎飲加速根治）。`);
         } else {
           addLog("player", p.pregnancy
@@ -6784,7 +6866,7 @@ const GameEngine = (() => {
     const p = state.player;
     const homePrefPreg = state.prefectures.find(pr => pr.id === state.homePrefId);
     const taiyangDaily = (homePrefPreg && homePrefPreg.activeDecree === "dec_taiyang") ? 0.25 : 0;
-    const warmBonus = (state.mansion.warm_spring || 0) * 0.15 + taiyangDaily + (hasTomb("tomb_cypress") ? 0.15 : 0) + (hasTrait(p, "杏林妙手") ? 0.2 : 0) + (hasTrait(p, "多子福澤") ? 0.2 : 0);
+    const warmBonus = (state.mansion.warm_spring || 0) * 0.15 + taiyangDaily + (hasTomb("tomb_cypress") ? 0.15 : 0) + (hasTrait(p, "杏林妙手") ? 0.2 : 0) + (hasTrait(p, "岐黃安胎") ? 0.25 : 0) + (hasTrait(p, "多子福澤") ? 0.2 : 0);
 
     // Daily postpartum confinement countdown (30 days = 1 full lunar month) for protagonist, NPCs & adult clan children
     if ((p.postpartumRestDays || 0) > 0) {
@@ -7273,7 +7355,7 @@ const GameEngine = (() => {
 
     const roles = ["攻", "受", "互攻"];
     const childRole = pick(roles);
-    const childBundle = rollCharacterBundle();
+    const childBundle = rollCharacterBundle({ parentA: carrierIsPlayer ? p : carrierNpc, parentB: otherParent });
     const isForcedPreg = !!preg.isForcedPregnancy;
     const isInnerSecretBloodline = !carrierIsPlayer && !carrierIsChild && !!carrierNpc
       && (carrierNpc.isSpouse || carrierNpc.isSideConsort || !!preg.carrierWasConsort)
@@ -8336,11 +8418,11 @@ const GameEngine = (() => {
     // Unlock monthly work direction switching on the 1st of each new month
     state.workDirCyclesThisMonth = 0;
 
-    const stamRegen = 45 + b.main_hall * 4 - (hasTrait(p, "匪傷舊疾") ? 8 : 0);
+    const stamRegen = 45 + b.main_hall * 4 + (hasTrait(p, "天生神力") ? 5 : 0) - (hasTrait(p, "匪傷舊疾") ? 8 : 0) - (hasTrait(p, "舊疾畏勞") ? 5 : 0);
     const winterDrag = (state.date.season === "冬" && hasTrait(p, "畏寒心悸") && b.warm_spring < 1) ? 4 : 0;
     const servantBonus = Math.min(12, (state.servants || 0) * 2);
     const healthDelta = (b.main_hall >= 1 ? 4 : -1) + Math.floor(b.garden * 0.5) + servantBonus
-      + (hasTrait(p, "杏林妙手") ? 3 : 0) - (hasTrait(p, "體弱多病") ? 2 : 0)
+      + (hasTrait(p, "杏林妙手") ? 3 : 0) + (hasTrait(p, "百毒不侵") ? 2 : 0) - (hasTrait(p, "體弱多病") ? 2 : 0)
       - winterDrag - Math.floor(p.gauges.injury * 0.15);
 
     p.stamina = clamp(p.stamina + stamRegen, 0, 100);
@@ -8350,7 +8432,31 @@ const GameEngine = (() => {
     const curStance = state.clanStance || "stance_open";
     const stanceMoodDelta = curStance === "stance_martial" ? -2 : 0;
     const composureMoodBonus = (p.gauges.composure || 50) >= 85 ? 3 : 0;
-    p.mood = clamp(p.mood + b.garden * 1.2 + servantBonus + (b.main_hall === 0 ? -2 : 2) + (mStage.moodBonus || 0) + stanceMoodDelta + composureMoodBonus - winterDrag, 0, 100);
+    const traitMoodDelta = (hasTrait(p, "心如止水") ? 2 : 0) + (hasTrait(p, "嗜酒貪杯") ? 1 : 0) - ((state.date.season === "冬" && hasTrait(p, "多愁善感")) ? 2 : 0);
+    p.mood = clamp(p.mood + b.garden * 1.2 + servantBonus + (b.main_hall === 0 ? -2 : 2) + (mStage.moodBonus || 0) + stanceMoodDelta + composureMoodBonus + traitMoodDelta - winterDrag, 0, 100);
+    // Monthly passive bonuses & costs from expanded innate talents, gifts and flaws (bounded <= 5)
+    if (hasTrait(p, "堪輿營造")) state.resources.reputation += 1;
+    if (hasTrait(p, "律法刑名")) p.gauges.wanted = Math.max(0, (p.gauges.wanted || 0) - 1);
+    if (hasTrait(p, "書法金石")) p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 1, 0, 100);
+    if (hasTrait(p, "龍章鳳姿")) { state.resources.reputation += 2; p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 2, 0, 100); }
+    if (hasTrait(p, "絕世情種")) p.gauges.harmony = clamp((p.gauges.harmony || 70) + 2, 0, 100);
+    if (hasTrait(p, "御下持家")) p.gauges.harmony = clamp((p.gauges.harmony || 70) + 2, 0, 100);
+    if (hasTrait(p, "兵法韜略")) state.fief.morale = clamp((state.fief.morale || 65) + 2, 10, 100);
+    if (hasTrait(p, "清高傲物")) {
+      p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 1, 0, 100);
+      if ((p.officialRank || 0) >= 3) p.gauges.wanted = clamp((p.gauges.wanted || 0) + 1, 0, 100);
+    }
+    if (hasTrait(p, "好勇鬥狠")) {
+      p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) - 1, 0, 100);
+      p.gauges.wanted = clamp((p.gauges.wanted || 0) + 1, 0, 100);
+    }
+    if (hasTrait(p, "優柔寡斷")) p.gauges.harmony = clamp((p.gauges.harmony || 70) + 1, 0, 100);
+    if (hasTrait(p, "招蜂引蝶")) p.gauges.allure = clamp((p.gauges.allure || 20) + 1, 0, 100);
+    if (hasTrait(p, "鴻鵠之志")) {
+      if ((p.officialRank || 0) >= 1 && !p.retiredOfficial) p.officialMerit = (p.officialMerit || 0) + 1;
+      if ((p.nobilityRank || 0) >= 1) p.militaryMerit = (p.militaryMerit || 0) + 1;
+    }
+    if (hasTrait(p, "嗜酒貪杯") && state.resources.silver >= 20) state.resources.silver -= 12;
     if (mStage.repBonus > 0) state.resources.reputation += mStage.repBonus;
     if (oStage.repBonus > 0) state.resources.reputation += oStage.repBonus;
     if (mStage.harmBonus > 0) p.gauges.harmony = clamp(p.gauges.harmony + mStage.harmBonus, 0, 100);
@@ -8421,7 +8527,7 @@ const GameEngine = (() => {
       p.gauges.harmony = clamp(p.gauges.harmony + 4, 0, 100);
     }
     // Natural monthly sensual desire / spring-heart buildup feeding into intimacy resonance (scaled meaningfully within 1-5 cap)
-    const lustRise = Math.min(5, 2 + (hasTrait(p, "貪戀美色") ? 2 : 0) + (hasTrait(p, "命犯桃花") ? 1 : 0) + (doc === "doc_romance" ? 1 : 0) + (b.warm_spring >= 2 ? 1 : 0));
+    const lustRise = Math.min(5, 2 + (hasTrait(p, "貪戀美色") ? 2 : 0) + (hasTrait(p, "命犯桃花") ? 1 : 0) + (hasTrait(p, "天生媚骨") ? 1 : 0) + (hasTrait(p, "嗜酒貪杯") ? 1 : 0) + (doc === "doc_romance" ? 1 : 0) + (b.warm_spring >= 2 ? 1 : 0));
     p.gauges.lust = clamp((p.gauges.lust || 10) + lustRise, 0, 100);
     state.resources.reputation += Math.min(5, b.ancestral_hall * 1 + (state.fengshui || 0) * 2 + (hasTrait(p, "貴人之相") ? 3 : 0));
     state.resources.affectionPts += 4 + Math.floor(b.warm_spring * 0.8);
@@ -8475,7 +8581,7 @@ const GameEngine = (() => {
     const shopSyn = getShopSynergies();
     const commBonus = (1 + (b.wealth_temple * 0.08) + stewardBonus + classicComBonus + heirloomComBonus + antiqueComBonus + plaqueComBonus + factionComBonus + guildComBonus + shopSyn.profitBonus + (doc === "doc_commerce" ? 0.18 : 0)
       + (hasTrait(p, "商聖轉世") ? 0.15 : 0) + (hasTrait(p, "算無遺策") ? 0.15 : 0)
-      + (hasTrait(p, "愛財如命") ? 0.10 : 0)
+      + (hasTrait(p, "愛財如命") ? 0.10 : 0) + (hasTrait(p, "釀酒茶道") ? 0.08 : 0) + (hasTrait(p, "漕運商脈") ? 0.10 : 0) + (hasTrait(p, "福澤綿長") ? 0.08 : 0)
       + (clanTier.rank >= 4 ? 0.10 : (clanTier.rank >= 2 ? 0.05 : 0))) * magistrateTaxRelief;
     if (shopSyn.repBonus > 0) state.resources.reputation += shopSyn.repBonus;
     if (shopSyn.affBonus > 0) state.resources.affectionPts += shopSyn.affBonus;
@@ -8554,7 +8660,7 @@ const GameEngine = (() => {
     const keeperDiscount = keeper ? 0.80 : 1.0;
     const keeperSavings = keeper ? Math.round(((keeper.stats.com || 50) + (keeper.stats.sch || 50)) * 0.25) : 0;
     if (keeper) p.gauges.harmony = clamp(p.gauges.harmony + 3, 0, 100);
-    const mansionUpkeep = Math.round((Object.values(b).reduce((a, v) => a + v, 0) * 3 + 6) * spendMult * keeperDiscount * (era.upkeepMult || 1.0) * (edict.upkeepMult || 1.0));
+    const mansionUpkeep = Math.round((Object.values(b).reduce((a, v) => a + v, 0) * 3 + 6) * spendMult * keeperDiscount * (hasTrait(p, "御下持家") ? 0.88 : 1.0) * (era.upkeepMult || 1.0) * (edict.upkeepMult || 1.0));
     // Clan officials in court (recommended children + retainers) bring rank-scaled monthly prestige & stipend dividend
     const offSummary = getClanOfficialsSummary();
     const clanOfficialBonus = offSummary.totalSilver;
@@ -8954,7 +9060,10 @@ const GameEngine = (() => {
       state.famineMonths = 0;
     }
 
-    // Monthly gambling addiction relapse check if left uncured
+    // Monthly gambling addiction drift & relapse check if left uncured
+    if (hasTrait(p, "嗜賭成性") && (p.gauges.composure || 50) < 80 && !hasTrait(p, "心如止水")) {
+      state.gambleAddiction = clamp((state.gambleAddiction || 0) + 2, 0, 100);
+    }
     if ((state.gambleAddiction || 0) >= 35) {
       p.mood = clamp(p.mood - 3, 0, 100);
       p.gauges.cleanRep = clamp(p.gauges.cleanRep - 3, 0, 100);
@@ -8966,7 +9075,7 @@ const GameEngine = (() => {
         addLog("alert", "【賭癮纏身】未戒之賭念擾神失眠（清譽 -3、心情 -3），可赴宗祠跪香或尋郎中施針戒癮。");
       }
     } else if ((state.gambleAddiction || 0) > 0) {
-      state.gambleAddiction = Math.max(0, state.gambleAddiction - 2);
+      state.gambleAddiction = Math.max(0, state.gambleAddiction - (hasTrait(p, "心如止水") ? 4 : 2));
     }
 
     // Unfortified mansion bandit raid risk if storing substantial wealth without walls, guards, or Moyi decree
@@ -9170,7 +9279,7 @@ const GameEngine = (() => {
         const pool = state.npcs.filter(x => x.alive && !x.isSpouse && !x.isSideConsort && !x.isSwornBrother && !x.isRetainer && !x.marriedToChildId && !x.isPriorGenElder && !x.abductedByNpcId && !(x.imprisonedMonths > 0) && (x.affinity || 0) < 35 && (isHero ? !isPlayerBioKin(x) : (x.id !== victimObj.id && !isBiologicalKinPair(victimObj, x))) && (x.occId === "occ_bandit" || x.occId === "occ_thug" || x.clanId === "clan_bandit" || (x.stats?.mar || 0) >= 65));
         return pool.length ? pick(pool) : null;
       };
-      if (hasTrait(p, "體有異香") && !p.pregnancy && (state.guards || 0) < 3 && (state.escortLevel || 0) < 2) {
+      if ((hasTrait(p, "體有異香") || hasTrait(p, "招蜂引蝶")) && !p.pregnancy && (state.guards || 0) < 3 && (state.escortLevel || 0) < 2) {
         const fRiskP = getFragranceAbductRisk(p);
         if (Math.random() < (fRiskP.riskPct / 100) * 0.28) {
           const fragCap = pickFragAbductor(p, true);
@@ -9181,9 +9290,9 @@ const GameEngine = (() => {
           }
         }
       } else if ((state.guards || 0) < 2 && (state.escortLevel || 0) < 2) {
-        // Family spouses, side consorts, or adult clan children possessing "體有異香" also draw abductors if unguarded
-        const fragFamNpcs = state.npcs.filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !n.pregnancy && (n.postpartumRestDays || 0) <= 0 && (n.age || 18) >= 18 && (n.isSpouse || n.isSideConsort || n.marriedToChildId || n.isRetainer) && hasTrait(n, "體有異香"));
-        const fragFamKids = state.children.filter(c => isFreeHomeChild(c) && (c.age || 0) >= 18 && !c.pregnancy && (c.postpartumRestDays || 0) <= 0 && hasTrait(c, "體有異香"));
+        // Family spouses, side consorts, or adult clan children possessing "體有異香" or "招蜂引蝶" also draw abductors if unguarded
+        const fragFamNpcs = state.npcs.filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !n.pregnancy && (n.postpartumRestDays || 0) <= 0 && (n.age || 18) >= 18 && (n.isSpouse || n.isSideConsort || n.marriedToChildId || n.isRetainer) && (hasTrait(n, "體有異香") || hasTrait(n, "招蜂引蝶")));
+        const fragFamKids = state.children.filter(c => isFreeHomeChild(c) && (c.age || 0) >= 18 && !c.pregnancy && (c.postpartumRestDays || 0) <= 0 && (hasTrait(c, "體有異香") || hasTrait(c, "招蜂引蝶")));
         if ((fragFamNpcs.length || fragFamKids.length) && Math.random() < 0.14) {
           if (fragFamKids.length && (!fragFamNpcs.length || Math.random() < 0.45)) {
             const fk = pick(fragFamKids);
@@ -9922,12 +10031,12 @@ const GameEngine = (() => {
         out.deeds.push({ kind, npcIds: [victim.id, framer.id] });
       } else if (kind === "npc_abducted") {
         // A bandit/thug/villain abducts an adult NPC (including family spouses/consorts/retainers/in-laws) or an adult clan descendant into captivity
-        // Characters with innate trait "體有異香" carry 4x abduction selection weight
+        // Characters with innate trait "體有異香" carry 4x abduction selection weight; "招蜂引蝶" adds +1x weight
         const pickFragranceWeighted = (list) => {
           if (!list.length) return null;
           const weighted = [];
           list.forEach(item => {
-            const w = hasTrait(item, "體有異香") ? 4 : 1;
+            const w = (hasTrait(item, "體有異香") ? 4 : 1) + (hasTrait(item, "招蜂引蝶") ? 1 : 0);
             for (let wi = 0; wi < w; wi++) weighted.push(item);
           });
           return pick(weighted);
@@ -10719,7 +10828,7 @@ const GameEngine = (() => {
     if (!def) return false;
     const cur = state.mansion[buildingId] || 0;
     if (cur >= def.maxLv) return false;
-    const cost = Math.round(def.baseCost * Math.pow(1.48, cur));
+    const cost = Math.round(def.baseCost * Math.pow(1.48, cur) * (hasTrait(state.player, "堪輿營造") ? 0.88 : 1.0));
     if (state.resources.silver < cost) { emit("toast", { kind: "crimson", title: "銀兩不足", body: `修繕升級「${def.name}」需 ${cost} 兩白銀。` }); return false; }
     state.resources.silver -= cost;
     state.mansion[buildingId] = cur + 1;
@@ -11383,8 +11492,8 @@ const GameEngine = (() => {
     npc.visitedThisMonth = true;
     npc.met = true;
     const p = state.player;
-    const flawDrag = hasTrait(p, "不善言辭") ? 2 : 0;
-    const traitBoost = (hasTrait(p, "聲如鶯啼") ? 3 : 0) + (hasTrait(p, "玉樹臨風") ? 2 : 0) + (hasTrait(p, "丹青妙筆") ? 2 : 0) + (hasTrait(p, "體有異香") ? 2 : 0);
+    const flawDrag = (hasTrait(p, "不善言辭") ? 2 : 0) + (hasTrait(p, "清高傲物") ? 2 : 0) + (hasTrait(p, "心直口快") && (npc.occId === "occ_official" || npc.occId === "occ_noble") ? 1 : 0);
+    const traitBoost = (hasTrait(p, "聲如鶯啼") ? 3 : 0) + (hasTrait(p, "玉樹臨風") ? 2 : 0) + (hasTrait(p, "丹青妙筆") ? 2 : 0) + (hasTrait(p, "體有異香") ? 2 : 0) + (hasTrait(p, "冰肌玉骨") ? 2 : 0) + (hasTrait(p, "龍章鳳姿") ? 2 : 0) + (hasTrait(p, "心直口快") && npc.clanId === "clan_market" ? 2 : 0);
     const locMult = samePref ? 1.25 : 1.0;
     const modeAffMult = isHeadPureLoveLocked(state) ? 1.5 : (state.modeId === "harem" ? 1.2 : 1.0);
     const isTaboo = !!(npc.marriedToChildId || npc.isPriorGenElder || npc.relation === "先代長輩" || isPlayerBioKin(npc));
@@ -11395,7 +11504,7 @@ const GameEngine = (() => {
     const classicArtMult = (state.clanClassics || []).some(cl => cl.id === "cls_art") ? 1.08 : 1.0;
     const stanceVisitMult = (state.clanStance || "stance_open") === "stance_open" ? 1.10 : 1.0;
     const allureMult = (p.gauges.allure || 0) >= 60 ? 1.10 : 1.0;
-    const gain = clamp(Math.round((4 + p.stats.cha * 0.03 + traitBoost * 0.6 - flawDrag * 0.5) * Math.min(1.35, locMult * modeAffMult * tokenMult * classicArtMult * stanceVisitMult * allureMult)) + (isFriendVisit && !isTaboo && !isHostileBandit(npc) ? 1 : 0), 2, 9);
+    const gain = clamp(Math.round((3 + p.stats.cha * 0.02 + traitBoost * 0.4 - flawDrag * 0.5) * Math.min(1.30, locMult * modeAffMult * tokenMult * classicArtMult * stanceVisitMult * allureMult)) + (isFriendVisit && !isTaboo && !isHostileBandit(npc) ? 1 : 0), 2, 5);
     npc.affinity = clamp(npc.affinity + gain, -100, 100);
     const visitRomGain = nonRomVisit ? 0 : adjustNpcRomance(npc, samePref ? 3 : 2);
     if (!nonRomVisit) npc.desire = clamp(npc.desire + 3, 0, 100);
@@ -11756,9 +11865,10 @@ const GameEngine = (() => {
     const clanTier = getClanTier(state.resources.reputation);
     const tierDiscountAff = clanTier.rank >= 5 ? 8 : 0;
     const cleanRepDisc = (state.player.gauges.cleanRep || 0) >= 75 ? 5 : 0;
+    const nobleAuraDisc = hasTrait(state.player, "龍章鳳姿") ? 5 : 0;
     const swornDisc = npc.isSwornBrother ? 5 : 0;
     const baseReq = isPromotingSide ? 55 : (asMainSpouse ? 65 : 50);
-    const reqRom = Math.max(20, baseReq - (disc ? 15 : 0) - tierDiscountAff - cleanRepDisc - swornDisc - effRiteAffDisc + (chEval ? chEval.reqAffDelta : 0));
+    const reqRom = Math.max(20, baseReq - (disc ? 15 : 0) - tierDiscountAff - cleanRepDisc - nobleAuraDisc - swornDisc - effRiteAffDisc + (chEval ? chEval.reqAffDelta : 0));
     const reqFriend = isPromotingSide ? 35 : (asMainSpouse ? 40 : 30);
     const baseCost = isPromotingSide ? 120 : (asMainSpouse ? 320 : 180);
     const cost = Math.max(40, Math.round(baseCost * (disc ? 0.7 : 1.0)) - effRiteSilverCredit);
@@ -12197,6 +12307,7 @@ const GameEngine = (() => {
     let pregChance = usedContra ? 0 : state.settings.pregnancyRate;
     if (!usedContra) {
       if (hasTrait(receiverObj, "多子福澤")) pregChance += 0.05;
+      if (hasTrait(receiverObj, "易孕難掩")) pregChance += 0.12;
       const homePref = state.prefectures.find(pr => pr.id === state.homePrefId);
       if (homePref && homePref.activeDecree === "dec_taiyang") pregChance += 0.03;
       if (usedFert) pregChance += 0.25;
@@ -12232,7 +12343,7 @@ const GameEngine = (() => {
     p.gauges.allure = clamp(p.gauges.allure + 2, 0, 100);
     // Satisfied release soothes pent-up desire (bounded within [-5, +5])
     p.gauges.lust = clamp((p.gauges.lust || 20) - (usedAph ? 3 : 5), 0, 100);
-    const lewdDelta = Math.min(5, (finalThemeObj.lewdGain || 2) + (usedAph ? 1 : 0) + (relic ? 1 : 0));
+    const lewdDelta = Math.min(5, (finalThemeObj.lewdGain || 2) + (usedAph ? 1 : 0) + (relic ? 1 : 0) + (hasTrait(p, "天生媚骨") ? 1 : 0));
     bumpLewdness(p, lewdDelta);
     bumpLewdness(npc, lewdDelta);
 
@@ -12241,7 +12352,7 @@ const GameEngine = (() => {
     const lustMult = lustSurge ? 1.15 : 1.0;
     const stanceAffMult = (state.clanStance || "stance_open") === "stance_open" ? 1.10 : 1.0;
     const allureMult = (p.gauges.allure || 0) >= 60 ? 1.10 : 1.0;
-    const rawAffMult = (isHeadPureLoveLocked(state) ? 1.35 : (state.modeId === "harem" ? 1.15 : 1.0)) * (state.doctrineId === "doc_romance" ? 1.15 : 1.0) * classicArtMult * tokenMult * lustMult * stanceAffMult * allureMult * (hasTrait(p, "溫香調理") ? 1.15 : 1.0) * (hasTrait(p, "聲如鶯啼") ? 1.15 : 1.0) * (hasTrait(p, "體有異香") ? 1.10 : 1.0);
+    const rawAffMult = (isHeadPureLoveLocked(state) ? 1.35 : (state.modeId === "harem" ? 1.15 : 1.0)) * (state.doctrineId === "doc_romance" ? 1.15 : 1.0) * classicArtMult * tokenMult * lustMult * stanceAffMult * allureMult * (hasTrait(p, "溫香調理") ? 1.15 : 1.0) * (hasTrait(p, "聲如鶯啼") ? 1.15 : 1.0) * (hasTrait(p, "體有異香") ? 1.10 : 1.0) * (hasTrait(p, "冰肌玉骨") ? 1.10 : 1.0) * (hasTrait(p, "天生媚骨") ? 1.12 : 1.0) * (hasTrait(p, "絕世情種") ? 1.12 : 1.0) * (hasTrait(p, "釀酒茶道") ? 1.08 : 1.0) * (hasTrait(p, "薄情寡恩") ? 0.88 : 1.0);
     const affMult = Math.min(1.50, rawAffMult);
     const affGain = Math.round((8 + (relic ? 2 : 0) + (usedAph ? 3 : 0)) * affMult) + (anyFirstNight ? 5 : 0);
     const friendGainInt = clamp(Math.round(affGain * 0.55), 3, 5);
@@ -12625,6 +12736,7 @@ const GameEngine = (() => {
       const activeTopsForRec = r === p ? topNpcs.length : (isSharedRec ? (otherTops.length + (playerIsTop ? 1 : 0)) : 1);
       if (!usedContra) {
         if (hasTrait(r, "多子福澤")) rChance += 0.05;
+        if (hasTrait(r, "易孕難掩")) rChance += 0.12;
         if (homePref && homePref.activeDecree === "dec_taiyang") rChance += 0.03;
         if (usedFert) rChance += 0.25;
         if (activeTopsForRec > 1) rChance += 0.04 * (activeTopsForRec - 1);
@@ -12671,7 +12783,7 @@ const GameEngine = (() => {
     const lustMult = lustSurge ? 1.15 : 1.0;
     const stanceAffMult = (state.clanStance || "stance_open") === "stance_open" ? 1.10 : 1.0;
     const allureMult = (p.gauges.allure || 0) >= 60 ? 1.10 : 1.0;
-    const baseMult = Math.min(1.45, (state.modeId === "harem" ? 1.15 : 1.0) * (state.doctrineId === "doc_romance" ? 1.15 : 1.0) * classicArtMult * lustMult * stanceAffMult * allureMult * (hasTrait(p, "溫香調理") ? 1.15 : 1.0));
+    const baseMult = Math.min(1.45, (state.modeId === "harem" ? 1.15 : 1.0) * (state.doctrineId === "doc_romance" ? 1.15 : 1.0) * classicArtMult * lustMult * stanceAffMult * allureMult * (hasTrait(p, "溫香調理") ? 1.15 : 1.0) * (hasTrait(p, "冰肌玉骨") ? 1.10 : 1.0) * (hasTrait(p, "天生媚骨") ? 1.12 : 1.0) * (hasTrait(p, "絕世情種") ? 1.12 : 1.0) * (hasTrait(p, "薄情寡恩") ? 0.88 : 1.0));
 
     partners.forEach(npc => {
       const tokenMult = npc.loveToken ? 1.12 : 1.0;
@@ -12715,7 +12827,7 @@ const GameEngine = (() => {
     if (npThemeObj.lactationOnly && ![p, ...partners].some(x => getPhysiologyStatus(x).isLactating)) effNpThemeId = "np_classic";
     const effTopCount = effFormation === "all_top" ? 1 : (effFormation === "all_bottom" ? partners.length : Math.max(1, (topNpcs || []).length + (playerIsTop ? 1 : 0)));
     const chosenNpPos = pickSmartNpPosition(npPositionId, effFormation, effTopCount, anyReceiverPregnant, p.gauges?.lewdness || 0);
-    const npLewdGain = Math.min(5, (npThemeObj.lewdGain || 4) + (usedAph ? 1 : 0));
+    const npLewdGain = Math.min(5, (npThemeObj.lewdGain || 4) + (usedAph ? 1 : 0) + (hasTrait(p, "天生媚骨") ? 1 : 0));
     bumpLewdness(p, npLewdGain);
     partners.forEach(npc => { bumpLewdness(npc, npLewdGain); });
     if (chosenNpPos && chosenNpPos.highRisk && !anyReceiverPregnant) {
@@ -12861,6 +12973,7 @@ const GameEngine = (() => {
     let pregChance = usedContraceptive ? 0 : state.settings.pregnancyRate;
     if (!usedContraceptive) {
       if (hasTrait(receiverObj, "多子福澤")) pregChance += 0.05;
+      if (hasTrait(receiverObj, "易孕難掩")) pregChance += 0.12;
       const homePref = state.prefectures.find(pr => pr.id === state.homePrefId);
       if (homePref && homePref.activeDecree === "dec_taiyang") pregChance += 0.03;
       pregChance = clamp(pregChance, 0, 0.85);
@@ -13341,7 +13454,7 @@ const GameEngine = (() => {
     const alreadyConceivedThisCaptivity = !!(victim.abductedByNpcId && victim.conceivedInCurrentCaptivity);
     const canConceive = !receiverPregnant && !receiverOverAge && (forceConceive === true || !alreadyConceivedThisCaptivity);
     const baseRate = clamp(state.settings?.pregnancyRate || 0.25, 0.12, 0.40);
-    const pregChance = canConceive ? clamp(baseRate + (aggressors.length - 1) * 0.08, 0.12, 0.55) : 0;
+    const pregChance = canConceive ? clamp(baseRate + (aggressors.length - 1) * 0.08 + (hasTrait(victim, "易孕難掩") ? 0.12 : 0), 0.12, 0.68) : 0;
     const conceived = canConceive && (forceConceive === true ? true : (forceConceive === false ? false : Math.random() < pregChance));
     const bioFather = pick(aggressors);
     if (conceived) {
@@ -14519,7 +14632,12 @@ const GameEngine = (() => {
       * classicArtMult * stanceAffMult * allureMult
       * (hasTrait(p, "溫香調理") ? 1.15 : 1.0)
       * (hasTrait(p, "聲如鶯啼") ? 1.15 : 1.0)
-      * (hasTrait(p, "體有異香") ? 1.10 : 1.0));
+      * (hasTrait(p, "體有異香") ? 1.10 : 1.0)
+      * (hasTrait(p, "冰肌玉骨") ? 1.10 : 1.0)
+      * (hasTrait(p, "天生媚骨") ? 1.12 : 1.0)
+      * (hasTrait(p, "絕世情種") ? 1.12 : 1.0)
+      * (hasTrait(p, "釀酒茶道") ? 1.08 : 1.0)
+      * (hasTrait(p, "薄情寡恩") ? 0.88 : 1.0));
 
     const resolveRole = (npc) => {
       if (p.role === "攻") return "攻";
@@ -14556,6 +14674,7 @@ const GameEngine = (() => {
     const receiverOverAge = receiverObj.age > 55;
     let pregChance = state.settings.pregnancyRate;
     if (hasTrait(receiverObj, "多子福澤")) pregChance += 0.05;
+    if (hasTrait(receiverObj, "易孕難掩")) pregChance += 0.12;
     if (homePref && homePref.activeDecree === "dec_taiyang") pregChance += 0.03;
     pregChance = clamp(pregChance, 0, 0.85);
 
@@ -14641,6 +14760,7 @@ const GameEngine = (() => {
       const eCanConceive = !eHasPregObj && eRec.age <= 55;
       let eChance = state.settings.pregnancyRate;
       if (hasTrait(eRec, "多子福澤")) eChance += 0.05;
+      if (hasTrait(eRec, "易孕難掩")) eChance += 0.12;
       if (homePref && homePref.activeDecree === "dec_taiyang") eChance += 0.03;
       eChance = clamp(eChance, 0, 0.85);
       const eConceived = eCanConceive && (Math.random() < eChance);
@@ -14665,7 +14785,7 @@ const GameEngine = (() => {
       }
       const eAffGain = clamp(Math.round(3 * baseAffMult * (extraNpc.loveToken ? 1.12 : 1.0)) + ((eTopFirst || eBotFirst) ? 2 : 0), 3, 5);
       extraNpc.affinity = clamp(extraNpc.affinity + clamp(Math.round(eAffGain * 0.6), 3, 5), -100, 100);
-      adjustNpcRomance(extraNpc, clamp(Math.round(eAffGain * 0.90), 5, (eTopFirst || eBotFirst) ? 5 : 4));
+      adjustNpcRomance(extraNpc, clamp(Math.round(eAffGain * 0.90), 3, (eTopFirst || eBotFirst) ? 5 : 4));
       extraNpc.synergy = clamp((extraNpc.synergy || 0) + 4, 0, 100);
       extraNpc.desire = clamp((extraNpc.desire || 0) + 4, 0, 100);
       extraNpc.intimacyCount = (extraNpc.intimacyCount || 0) + 1;
@@ -14791,7 +14911,7 @@ const GameEngine = (() => {
     const edictExamBonus = getImperialEdict().examBonus || 0;
     const elderExamBonus = getElderStatesmanBonus().examBonus || 0;
     const templeWenBonus = state.wenTempleBlessYear === state.date.year ? 5 : 0;
-    const wenBonus = (state.mansion.wen_temple || 0) * 4 + (state.fengshui || 0) * 2 + (trend.examBonus || 0) + (era.examBonus || 0) + classicLitBonus + stanceExamBonus + stipendExamBonus + cleanRepExamMod + heirloomExamBonus + factionExamBonus + fiefAcademyBonus + plaqueExamBonus + tombExamBonus + edictExamBonus + elderExamBonus + templeWenBonus + (state.doctrineId === "doc_scholar" ? 8 : 0) + (hasTrait(p, "文魁轉世") ? 8 : 0) + (hasTrait(p, "文章錦繡") ? 6 : 0);
+    const wenBonus = (state.mansion.wen_temple || 0) * 4 + (state.fengshui || 0) * 2 + (trend.examBonus || 0) + (era.examBonus || 0) + classicLitBonus + stanceExamBonus + stipendExamBonus + cleanRepExamMod + heirloomExamBonus + factionExamBonus + fiefAcademyBonus + plaqueExamBonus + tombExamBonus + edictExamBonus + elderExamBonus + templeWenBonus + (state.doctrineId === "doc_scholar" ? 8 : 0) + (hasTrait(p, "文魁轉世") ? 8 : 0) + (hasTrait(p, "文章錦繡") ? 6 : 0) + (hasTrait(p, "過目不忘") ? 8 : 0) + (hasTrait(p, "律法刑名") ? 6 : 0) + (hasTrait(p, "吉星高照") ? 5 : 0);
     const chance = clamp(Math.round(32 + (p.stats.lit - nextExam.litReq) * 1.45 + p.stats.luc * 0.25 + wenBonus), 12, 96);
     const passed = Math.random() * 100 < chance;
 
@@ -15051,6 +15171,10 @@ const GameEngine = (() => {
         emit("toast", { kind: "plum", title: "對方身懷六甲不宜切磋", body: `「${targetNpc.name}」正懷有身孕，豈可邀往校場動武切磋？請待分娩安康後再約！` });
         return null;
       }
+      if (targetNpc && (targetNpc.postpartumRestDays || 0) > 0) {
+        emit("toast", { kind: "plum", title: "對方產後坐月不宜切磋", body: `「${targetNpc.name}」甫分娩尚在坐月靜養（餘 ${targetNpc.postpartumRestDays} 日），豈可邀往校場比武！` });
+        return null;
+      }
       if (targetNpc && (isHostileBandit(targetNpc) || isBloodFeudEnemy(targetNpc))) {
         emit("toast", { kind: "crimson", title: "血仇大敵非切磋之輩", body: `與「${targetNpc.name}」尚有血海深仇未解，不可點到為止切磋！` });
         return null;
@@ -15126,8 +15250,8 @@ const GameEngine = (() => {
     const curSeasonDuel = state.date.year * 10 + Math.ceil(state.date.month / 3);
     const alliedWarCombat = (duelMode === "combat" && state.alliedWarBuffSeason === curSeasonDuel) ? 14 : 0;
     const playerPower = duelMode === "debate"
-      ? Math.round((p.stats.lit * 0.7 + p.stats.sch * 0.8 + p.stats.cha * 0.2 + influenceBonus + composureBonus + classicSchBonus + officialDebateBonus + pactDuelBonus + factionDebateBonus + (hasTrait(p, "巧舌如簧") ? 12 : 0) + (hasTrait(p, "縱橫捭闔") ? 12 : 0) + (hasTrait(p, "神機妙算") ? 12 : 0)) * debateTierMult)
-      : Math.round((p.stats.mar * 0.9 + p.stats.sch * 0.4 + weaponBonus + horseBonus + guardBonus + captainBonus + troopsBonus + moraleBonus + smithBonus + wuTempleBonus + classicMarBonus + pactDuelBonus + stipendWarBonus + heirloomBladeBonus + factionCombatBonus + discipleCombatBonus + antiqueSwordBonus + fiefArmoryCombat + plaqueMartialCombat + tombGuardianCombat + mineIronCombat + martialExamCombat + troopArmCombat + bodyguardCombat + alliedWarCombat + (state.mansion.martial_yard || 0) * 3 + (hasTrait(p, "武聖轉世") ? 12 : 0) + (hasTrait(p, "劍術通玄") ? 10 : 0) + (hasTrait(p, "天生反骨") ? 8 : 0)) * martialDocMult);
+      ? Math.round((p.stats.lit * 0.7 + p.stats.sch * 0.8 + p.stats.cha * 0.2 + influenceBonus + composureBonus + classicSchBonus + officialDebateBonus + pactDuelBonus + factionDebateBonus + (hasTrait(p, "巧舌如簧") ? 12 : 0) + (hasTrait(p, "縱橫捭闔") ? 12 : 0) + (hasTrait(p, "神機妙算") ? 12 : 0) + (hasTrait(p, "律法刑名") ? 10 : 0) + (hasTrait(p, "心如止水") ? 6 : 0) - (hasTrait(p, "優柔寡斷") ? 6 : 0) - (hasTrait(p, "心直口快") ? 6 : 0)) * debateTierMult)
+      : Math.round((p.stats.mar * 0.9 + p.stats.sch * 0.4 + weaponBonus + horseBonus + guardBonus + captainBonus + troopsBonus + moraleBonus + smithBonus + wuTempleBonus + classicMarBonus + pactDuelBonus + stipendWarBonus + heirloomBladeBonus + factionCombatBonus + discipleCombatBonus + antiqueSwordBonus + fiefArmoryCombat + plaqueMartialCombat + tombGuardianCombat + mineIronCombat + martialExamCombat + troopArmCombat + bodyguardCombat + alliedWarCombat + (state.mansion.martial_yard || 0) * 3 + (hasTrait(p, "武聖轉世") ? 12 : 0) + (hasTrait(p, "劍術通玄") ? 10 : 0) + (hasTrait(p, "天生反骨") ? 8 : 0) + (hasTrait(p, "兵法韜略") ? 8 : 0) + (hasTrait(p, "天生神力") ? 10 : 0) + (hasTrait(p, "好勇鬥狠") ? 5 : 0) + (hasTrait(p, "剛烈易怒") ? 4 : 0) - (hasTrait(p, "優柔寡斷") ? 6 : 0)) * martialDocMult);
 
     const moves = ["attack", "scheme", "defend"];
     const bgDuelTag = `${activeBgDuel ? `（貼身親衛 ${activeBgDuel.name} 護陣 +${bodyguardCombat}）` : ""}${alliedWarCombat > 0 ? `（盟軍助陣 +${alliedWarCombat}）` : ""}`;
@@ -15163,7 +15287,7 @@ const GameEngine = (() => {
       if (useUltimateKey === "secret") { bonus += 24; ultText = "【動用家傳絕學 +24】"; }
       if (useUltimateKey === "partner") {
         const helper = (d.assistNpcId && d.assistNpcId !== d.npcId)
-          ? state.npcs.find(n => n.id === d.assistNpcId && n.alive && n.met && !isHostileBandit(n) && !isBloodFeudEnemy(n) && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.isSpouse || n.isSideConsort || n.isRetainer || n.isSwornBrother || (n.affinity || 0) >= 20) && (d.mode === "debate" || !n.pregnancy))
+          ? state.npcs.find(n => n.id === d.assistNpcId && n.alive && n.met && !isHostileBandit(n) && !isBloodFeudEnemy(n) && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.isSpouse || n.isSideConsort || n.isRetainer || n.isSwornBrother || (n.affinity || 0) >= 20) && (d.mode === "debate" || (!n.pregnancy && (n.postpartumRestDays || 0) <= 0)))
           : null;
         if (helper) {
           const isBioKinHelper = isPlayerBioKin(helper);
@@ -16025,10 +16149,10 @@ const GameEngine = (() => {
       emit("toast", { kind: "crimson", title: "尚無暗探密諜門客", body: "請先在「家族門客職司委任」中至少指派一名門客擔任「暗探密諜」。" });
       return false;
     }
-    const spies = allSpies.filter(n => !n.pregnancy && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !isBloodFeudEnemy(n));
+    const spies = allSpies.filter(n => !n.pregnancy && (n.postpartumRestDays || 0) <= 0 && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !isBloodFeudEnemy(n));
     if (!spies.length) {
       const hasCrisisSpy = allSpies.some(n => !!(n.abductedByNpcId || (n.imprisonedMonths || 0) > 0 || isBloodFeudEnemy(n)));
-      emit("toast", { kind: hasCrisisSpy ? "crimson" : "plum", title: hasCrisisSpy ? "暗探門客暫不可出勤" : "暗探門客有孕待產", body: hasCrisisSpy ? "現有暗探門客正身陷遭擄、冤獄或與本族反目血仇，暫無法出勤刺探，請先相救或另派門客司暗探。" : "現有暗探門客皆身懷六甲不宜涉險外勤，請靜待分娩或另派門客司暗探。" });
+      emit("toast", { kind: hasCrisisSpy ? "crimson" : "plum", title: hasCrisisSpy ? "暗探門客暫不可出勤" : "暗探門客有孕或坐月中", body: hasCrisisSpy ? "現有暗探門客正身陷遭擄、冤獄或與本族反目血仇，暫無法出勤刺探，請先相救或另派門客司暗探。" : "現有暗探門客正值有孕待產或產後坐月靜養，不宜涉險外勤，請靜待康復或另派門客司暗探。" });
       return false;
     }
     const monthStamp = state.date.year * 100 + state.date.month;
@@ -16062,7 +16186,7 @@ const GameEngine = (() => {
     const leadSpy = spies.slice().sort((a, b) => (b.stats.sch || 0) - (a.stats.sch || 0))[0];
     if (missionKey === "intel_revenge") {
       if (!state.revenge.resolved) {
-        const traitSpyBoost = (hasTrait(p, "察言觀色") ? 0.08 : 0) + (hasTrait(p, "神機妙算") ? 0.08 : 0);
+        const traitSpyBoost = (hasTrait(p, "察言觀色") ? 0.08 : 0) + (hasTrait(p, "神機妙算") ? 0.08 : 0) + (hasTrait(p, "暗影追蹤") ? 0.10 : 0) + (hasTrait(p, "靈心慧眼") ? 0.10 : 0);
         const hitChance = clamp(0.30 + (leadSpy.stats.sch || 40) * 0.0024 + traitSpyBoost, 0.30, 0.68);
         const spyTier = ((leadSpy.stats.sch || 0) >= 75 && getClanTier(state.resources.reputation).rank >= 4) ? "court" : "covert";
         const gotSpyClue = Math.random() < hitChance && gainRevengeClue(1, `暗探門客「${leadSpy.name}」潛入黑風寨外圍酒肆與密檔線探得密信`, spyTier);
@@ -16871,8 +16995,8 @@ const GameEngine = (() => {
       emit("toast", { kind: "gold", title: "本年已行家訓", body: `${c.name} 今年已於宗祠受教一次，過猶不及請待來年。` });
       return false;
     }
-    if (mode === "strict" && c.pregnancy) {
-      emit("toast", { kind: "plum", title: "身懷六甲忌動戒尺", body: `${c.name} 正懷有身孕，豈可動用家法戒尺？請改行「溫言訓誡」以保胎象安穩！` });
+    if (mode === "strict" && (c.pregnancy || (c.postpartumRestDays || 0) > 0)) {
+      emit("toast", { kind: "plum", title: c.pregnancy ? "身懷六甲忌動戒尺" : "產後坐月忌動戒尺", body: c.pregnancy ? `${c.name} 正懷有身孕，豈可動用家法戒尺？請改行「溫言訓誡」以保胎象安穩！` : `${c.name} 正值產後坐月休養期，切忌動用戒尺傷身！請改行「溫言訓誡」。` });
       return false;
     }
     if (p.stamina < 4) {
@@ -16889,7 +17013,7 @@ const GameEngine = (() => {
       p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 3, 0, 100);
       p.gauges.composure = clamp((p.gauges.composure || 65) + 5, 0, 100);
       c.stats.sch = clamp((c.stats.sch || 30) + 2, 1, 100);
-      const affDrop = state.clanStance === "stance_strict" ? 0 : 6;
+      const affDrop = state.clanStance === "stance_strict" ? 0 : 5;
       if (affDrop > 0) c.affinity = clamp((c.affinity || 80) - affDrop, 0, 100);
       if (reformable.length) {
         const removed = reformable[0];
@@ -17128,7 +17252,7 @@ const GameEngine = (() => {
       const festBoost = ["fest_lantern", "fest_midautumn", "fest_newyear"].includes(fest.id) ? 8 : 0;
       const bondBoost = Math.min(14, Math.floor(Math.max(0, npc.affinity || 0) / 10) + Math.floor((npc.romance || 0) / 12));
       const allureBoost = (p.gauges.allure || 0) >= 60 ? 6 : 0;
-      const drunkProb = clamp(base + festBoost + bondBoost + allureBoost, 35, 82);
+      const drunkProb = clamp(base + festBoost + bondBoost + allureBoost + (hasTrait(p, "嗜酒貪杯") ? 10 : 0), 35, 86);
       if (Math.random() * 100 < drunkProb) {
         const drunkEv = NarrativeEngine.generateFestivalDrunkEvent(state, fest, npc, isFriendOnly || isPlatonicSworn);
         if (drunkEv) {
@@ -17386,8 +17510,8 @@ const GameEngine = (() => {
       return { type: "event", eventId: clueEv.id, fromGazetteClue: true };
     }
 
-    // Protagonist with innate "體有異香" risks drawing stalkers & abductors while strolling the streets
-    if (hasTrait(p, "體有異香") && !p.pregnancy && !p.abductedByNpcId) {
+    // Protagonist with innate "體有異香" or "招蜂引蝶" risks drawing stalkers & abductors while strolling the streets
+    if ((hasTrait(p, "體有異香") || hasTrait(p, "招蜂引蝶")) && !p.pregnancy && !p.abductedByNpcId) {
       const fRiskS = getFragranceAbductRisk(p);
       if (Math.random() < clamp((fRiskS.riskPct / 100) * 0.45, 0.04, 0.24)) {
         const capPoolS = state.npcs.filter(x => x.alive && !x.isSpouse && !x.isSideConsort && !x.isSwornBrother && !x.isRetainer && !x.marriedToChildId && !x.isPriorGenElder && !x.abductedByNpcId && !(x.imprisonedMonths > 0) && !isPlayerBioKin(x) && (x.affinity || 0) < 35 && (x.occId === "occ_bandit" || x.occId === "occ_thug" || x.clanId === "clan_bandit" || (x.stats?.mar || 0) >= 65));
@@ -18171,7 +18295,7 @@ const GameEngine = (() => {
     const modeMult = isHeadPureLoveLocked(state) ? 1.45 : (state.modeId === "harem" ? 1.18 : 1.0);
     const stanceDateMult = (state.clanStance || "stance_open") === "stance_open" ? 1.10 : 1.0;
     const allureMult = (p.gauges.allure || 0) >= 60 ? 1.10 : 1.0;
-    const affMult = Math.min(1.45, modeMult * stanceDateMult * allureMult * (state.doctrineId === "doc_romance" ? 1.15 : 1.0) * classicArtMult * tokenMult * (hasTrait(p, "聲如鶯啼") ? 1.12 : 1.0) * (hasTrait(p, "體有異香") ? 1.10 : 1.0));
+    const affMult = Math.min(1.45, modeMult * stanceDateMult * allureMult * (state.doctrineId === "doc_romance" ? 1.15 : 1.0) * classicArtMult * tokenMult * (hasTrait(p, "聲如鶯啼") ? 1.12 : 1.0) * (hasTrait(p, "體有異香") ? 1.10 : 1.0) * (hasTrait(p, "冰肌玉骨") ? 1.10 : 1.0) * (hasTrait(p, "絕世情種") ? 1.12 : 1.0) * (hasTrait(p, "釀酒茶道") ? 1.08 : 1.0) * (hasTrait(p, "薄情寡恩") ? 0.88 : 1.0));
     const affGain = Math.round(spot.aff * affMult);
     const friendGainDate = clamp(Math.round(affGain * 0.65), 2, 5);
     npc.affinity = clamp(npc.affinity + friendGainDate, -100, 100);
@@ -18705,7 +18829,7 @@ const GameEngine = (() => {
     const shopSyn = getShopSynergies();
     const commBonus = (1 + (b.wealth_temple * 0.08) + stewardBonus + classicComBonus + heirloomComBonus + antiqueComBonus + plaqueComBonus + factionComBonus + guildComBonus + shopSyn.profitBonus + (doc === "doc_commerce" ? 0.18 : 0)
       + (hasTrait(p, "商聖轉世") ? 0.15 : 0) + (hasTrait(p, "算無遺策") ? 0.15 : 0)
-      + (hasTrait(p, "愛財如命") ? 0.10 : 0)
+      + (hasTrait(p, "愛財如命") ? 0.10 : 0) + (hasTrait(p, "釀酒茶道") ? 0.08 : 0) + (hasTrait(p, "漕運商脈") ? 0.10 : 0) + (hasTrait(p, "福澤綿長") ? 0.08 : 0)
       + (clanTier.rank >= 4 ? 0.10 : (clanTier.rank >= 2 ? 0.05 : 0))) * magistrateTaxRelief;
 
     const edictProj = getImperialEdict();
@@ -18782,7 +18906,7 @@ const GameEngine = (() => {
     const keeper = resolveActiveHouseholdKeeper(state);
     const keeperDiscount = keeper ? 0.80 : 1.0;
     const keeperSavings = keeper ? Math.round(((keeper.stats.com || 50) + (keeper.stats.sch || 50)) * 0.25) : 0;
-    const mansionUpkeep = Math.round((Object.values(b).reduce((a, v) => a + v, 0) * 3 + 6) * spendMult * keeperDiscount * (era.upkeepMult || 1.0) * (edictProj.upkeepMult || 1.0));
+    const mansionUpkeep = Math.round((Object.values(b).reduce((a, v) => a + v, 0) * 3 + 6) * spendMult * keeperDiscount * (hasTrait(p, "御下持家") ? 0.88 : 1.0) * (era.upkeepMult || 1.0) * (edictProj.upkeepMult || 1.0));
     const mineProfit = CLAN_MINES.reduce((sum, m) => sum + (hasMine(m.id) ? Math.round(m.baseProfit * commBonus * (era.shopMult || 1.0) * (edictProj.shopMult || 1.0)) : 0), 0);
     const contractProfit = (state.tradeContracts || []).reduce((sum, ct) => {
       const pc = state.clans.find(c => c.id === ct.clanId);
@@ -19477,7 +19601,8 @@ const GameEngine = (() => {
     const prevFirstLog = Array.isArray(state.logs) && state.logs.length ? state.logs[0] : null;
     activeEventRomCalls = [];
     const effProb = (typeof ch.prob === "number") ? ch.prob : 100;
-    const success = effProb >= 100 || (Math.random() * 100 < effProb);
+    const luckyProb = (effProb < 100 && hasTrait(p, "吉星高照")) ? Math.min(96, effProb + 5) : effProb;
+    const success = luckyProb >= 100 || (Math.random() * 100 < luckyProb);
     let lastMeetRom = 0;
     const meetByFilter = (fn, affBoost, romBoost = 0) => {
       lastMeetRom = 0;
@@ -28670,6 +28795,9 @@ const GameEngine = (() => {
     if (ev.tone === "blessing") meterDelta = 5;
     else if (ev.tone === "crisis") meterDelta = (!success || netLoss) ? -5 : -3;
     else meterDelta = (!success || netLoss) ? -4 : 3;
+    if (ev.tone === "crisis" && !success && (hasTrait(p, "剛烈易怒") || hasTrait(p, "多愁善感"))) {
+      p.mood = clamp((p.mood || 50) - 1, 0, 100);
+    }
     state.fortuneMeter = clamp((state.fortuneMeter || 0) + meterDelta, -100, 100);
 
     state.pendingEvent = null;
@@ -28689,7 +28817,7 @@ const GameEngine = (() => {
     const pref = state.prefectures.find(p => p.id === prefId);
     if (!pref) return false;
     const hasEstateHere = (prefId === state.homePrefId) || (state.clanBranches || []).includes(prefId);
-    const hasFastMount = state.player.equippedHorse || state.player.horseId || hasTrait(state.player, "御馬善射");
+    const hasFastMount = state.player.equippedHorse || state.player.horseId || hasTrait(state.player, "御馬善射") || hasTrait(state.player, "馴馬飼鷹");
     const days = hasEstateHere ? (hasFastMount ? 1 : 2) : (hasFastMount ? 3 : 6);
     const cost = hasEstateHere ? 0 : 25;
     if (state.resources.silver < cost) { emit("toast", { kind: "crimson", title: "路費不足", body: `跨郡車馬盤纏需 ${cost} 兩。` }); return false; }
@@ -28710,8 +28838,8 @@ const GameEngine = (() => {
       emit("toast", { kind: "cyan", title: `抵達 ${pref.name} · 觸發京報線索`, body: travelClueEv.title });
       return true;
     }
-    // Protagonist with innate "體有異香" faces elevated roadside abduction risk during cross-prefecture travel
-    if (hasTrait(state.player, "體有異香") && !state.player.pregnancy && !state.player.abductedByNpcId) {
+    // Protagonist with innate "體有異香" or "招蜂引蝶" faces elevated roadside abduction risk during cross-prefecture travel
+    if ((hasTrait(state.player, "體有異香") || hasTrait(state.player, "招蜂引蝶")) && !state.player.pregnancy && !state.player.abductedByNpcId) {
       const fRiskT = getFragranceAbductRisk(state.player);
       const travelProb = clamp((fRiskT.riskPct / 100) * (hasEstateHere ? 0.30 : 0.68), 0.05, 0.36);
       if (Math.random() < travelProb) {
@@ -29400,6 +29528,10 @@ ${annualHtml}
           emit("toast", { kind: "plum", title: "子嗣有孕不宜押鏢", body: `${foundC.name} 正懷有身孕，不便跨郡押鏢遠行，請改派其他護衛或九州鏢局。` });
           return false;
         }
+        if ((foundC.postpartumRestDays || 0) > 0) {
+          emit("toast", { kind: "plum", title: "子嗣坐月不宜押鏢", body: `${foundC.name} 產後尚在坐月靜養（餘 ${foundC.postpartumRestDays} 日），不宜跨郡押鏢遠行。` });
+          return false;
+        }
         escortMode = "child";
         escortChild = foundC;
         escortBonus = clamp(Math.round(8 + (foundC.stats.mar || 40) * 0.12 + (foundC.horseId ? 5 : 0)), 8, 22);
@@ -29417,6 +29549,10 @@ ${annualHtml}
         }
         if (foundR.pregnancy) {
           emit("toast", { kind: "plum", title: "門客有孕不宜押鏢", body: `${foundR.name} 正懷有身孕，不便跨郡帶隊押鏢，請改派其他護衛或九州鏢局。` });
+          return false;
+        }
+        if ((foundR.postpartumRestDays || 0) > 0) {
+          emit("toast", { kind: "plum", title: "門客坐月不宜押鏢", body: `${foundR.name} 產後尚在坐月靜養（餘 ${foundR.postpartumRestDays} 日），不宜跨郡帶隊押鏢。` });
           return false;
         }
         escortMode = "retainer";
@@ -29451,6 +29587,9 @@ ${annualHtml}
       + (hasHeirloom("hl_blade") ? 8 : 0)
       + (state.clanStance === "stance_martial" ? 6 : 0)
       + (state.fief.buildings?.fief_market || 0) * 3
+      + (hasTrait(p, "漕運商脈") ? 10 : 0)
+      + (hasTrait(p, "馴馬飼鷹") ? 6 : 0)
+      + (hasTrait(p, "吉星高照") ? 5 : 0)
       + escortBonus
       + eraSafetyMod
     ), 35, 98);
@@ -29463,6 +29602,7 @@ ${annualHtml}
         + (hasHeirloom("hl_abacus") ? 0.10 : 0)
         + (state.shops.some(s => s.typeId === "shop_bank") ? 0.08 : 0)
         + (state.courtFaction === "fac_shangfa" ? 0.08 : 0)
+        + (hasTrait(p, "漕運商脈") ? 0.08 : 0)
         + guildProfitBonus
         + ((era.shopMult || 1.0) - 1.0) * 0.5;
       const rawGross = Math.round(randInt(route.minReturn, route.maxReturn) * profitMult);
@@ -29494,7 +29634,8 @@ ${annualHtml}
       }
 
       let treasureNote = "";
-      if (route.treasureChance > 0 && Math.random() < route.treasureChance) {
+      const effTreasureChance = route.treasureChance > 0 ? clamp(route.treasureChance + (hasTrait(p, "丹青鑑寶") ? 0.12 : 0) + (hasTrait(p, "吉星高照") ? 0.05 : 0), 0, 0.85) : 0;
+      if (effTreasureChance > 0 && Math.random() < effTreasureChance) {
         const missingRelics = ITEM_CATALOG.filter(i => i.type === "relic" && !state.inventory.relics.includes(i.id));
         if (route.id === "route_sea" && missingRelics.length && Math.random() < 0.45) {
           const rItem = pick(missingRelics);
@@ -30160,7 +30301,7 @@ ${annualHtml}
       emit("toast", { kind: "gold", title: "已臻滿階", body: `「${def.name}」已建至最高 Lv.${def.maxLv}！` });
       return false;
     }
-    const cost = Math.round(def.baseCost * Math.pow(1.45, curLv));
+    const cost = Math.round(def.baseCost * Math.pow(1.45, curLv) * (hasTrait(p, "堪輿營造") ? 0.88 : 1.0));
     if (state.resources.silver < cost) {
       emit("toast", { kind: "crimson", title: "營造銀兩不足", body: `興建「${def.name} Lv.${curLv + 1}」需白銀 ${cost} 兩。` });
       return false;
@@ -30592,7 +30733,7 @@ ${annualHtml}
       + (state.courtFaction === "fac_junzhen" ? 5 : 0)
       + (p.horseId || p.equippedHorse ? 5 : 0)
       + (state.wuTempleBlessYear === state.date.year ? 5 : 0)
-      + (hasTrait(p, "武聖轉世") ? 8 : 0) + (hasTrait(p, "劍術通玄") ? 6 : 0);
+      + (hasTrait(p, "武聖轉世") ? 8 : 0) + (hasTrait(p, "劍術通玄") ? 6 : 0) + (hasTrait(p, "兵法韜略") ? 6 : 0) + (hasTrait(p, "天生神力") ? 8 : 0) + (hasTrait(p, "吉星高照") ? 5 : 0);
     const chance = clamp(Math.round(32 + ((p.stats.mar || 30) - nextExam.marReq) * 1.45 + (p.stats.luc || 50) * 0.25 + wuBonus), 12, 96);
     const passed = Math.random() * 100 < chance;
 
@@ -31831,7 +31972,7 @@ ${annualHtml}
       .map(def => {
         const lv = state.mansion[def.id] || 0;
         if (lv >= def.maxLv) return null;
-        return { def, lv, baseCost: Math.round(def.baseCost * Math.pow(1.48, lv)) };
+        return { def, lv, baseCost: Math.round(def.baseCost * Math.pow(1.48, lv) * (hasTrait(state.player, "堪輿營造") ? 0.88 : 1.0)) };
       })
       .filter(Boolean)
       .sort((a, b) => (a.lv === 0 && b.lv > 0 ? -1 : (b.lv === 0 && a.lv > 0 ? 1 : a.baseCost - b.baseCost)));
@@ -31886,7 +32027,7 @@ ${annualHtml}
     const cands = FIEF_BUILDINGS
       .map(def => {
         const lv = state.fief.buildings[def.id] || 0;
-        return lv < def.maxLv ? { def, lv, baseCost: Math.round(def.baseCost * Math.pow(1.45, lv)) } : null;
+        return lv < def.maxLv ? { def, lv, baseCost: Math.round(def.baseCost * Math.pow(1.45, lv) * (hasTrait(p, "堪輿營造") ? 0.88 : 1.0)) } : null;
       })
       .filter(Boolean)
       .sort((a, b) => a.baseCost - b.baseCost);
@@ -32384,7 +32525,7 @@ ${annualHtml}
     p.stamina = clamp(p.stamina - 4, 0, 100);
     state.clanTroupe.lastPlayStamp = seasonStamp;
     state.clanTroupe.playsDone = (state.clanTroupe.playsDone || 0) + 1;
-    const stageMult = (state.mansion.stage_hall || 1) >= 2 ? 1.20 : 1.0;
+    const stageMult = ((state.mansion.stage_hall || 1) >= 2 ? 1.20 : 1.0) * (hasTrait(p, "百戲伶藝") ? 1.15 : 1.0);
 
     if (sc.id === "script_hero") {
       const milG = Math.min(5, Math.round(3 * stageMult));
@@ -33220,8 +33361,8 @@ ${annualHtml}
           emit("toast", { kind: "crimson", title: "子嗣遭擄待救", body: `${foundC.name} 目前遭擄未歸，無法隨行出獵！請先營救脫險。` });
           return false;
         }
-        if (foundC.pregnancy) {
-          emit("toast", { kind: "plum", title: "子嗣有孕不宜同行", body: `${foundC.name} 正懷有身孕，不便隨行策馬圍獵，請改擇其他族親或單騎出獵。` });
+        if (foundC.pregnancy || (foundC.postpartumRestDays || 0) > 0) {
+          emit("toast", { kind: "plum", title: "子嗣有孕或坐月不宜同行", body: `${foundC.name} 正懷有身孕或產後坐月靜養，不便隨行策馬圍獵，請改擇其他族親或單騎出獵。` });
           return false;
         }
         comp = foundC; compRole = "族嗣";
@@ -33233,8 +33374,8 @@ ${annualHtml}
         const huntCrisisR = getNpcCrisisLockReason(foundR);
         if (huntCrisisR) { emit("toast", { kind: "crimson", title: huntCrisisR.title, body: huntCrisisR.body }); return false; }
         if (isBloodFeudEnemy(foundR)) { emit("toast", { kind: "crimson", title: "血仇難偕出獵", body: `「${foundR.name}」與本族結有血仇，豈可並轡同行圍獵！` }); return false; }
-        if (foundR.pregnancy) {
-          emit("toast", { kind: "plum", title: "門客有孕不宜同行", body: `${foundR.name} 正懷有身孕，不便隨行策馬圍獵，請改擇其他族親或單騎出獵。` });
+        if (foundR.pregnancy || (foundR.postpartumRestDays || 0) > 0) {
+          emit("toast", { kind: "plum", title: "門客有孕或坐月不宜同行", body: `${foundR.name} 正懷有身孕或產後坐月靜養，不便隨行策馬圍獵，請改擇其他族親或單騎出獵。` });
           return false;
         }
         comp = foundR; compRole = "門客";
@@ -33246,8 +33387,8 @@ ${annualHtml}
         const huntCrisisS = getNpcCrisisLockReason(foundS);
         if (huntCrisisS) { emit("toast", { kind: "crimson", title: huntCrisisS.title, body: huntCrisisS.body }); return false; }
         if (isBloodFeudEnemy(foundS)) { emit("toast", { kind: "crimson", title: "血仇難偕出獵", body: `與「${foundS.name}」已結血海深仇，不宜同赴圍場並轡出獵！` }); return false; }
-        if (foundS.pregnancy) {
-          emit("toast", { kind: "plum", title: "伴侶有孕不宜同行", body: `${foundS.name} 正懷有身孕，不便隨行策馬圍獵，請改擇其他族親或單騎出獵。` });
+        if (foundS.pregnancy || (foundS.postpartumRestDays || 0) > 0) {
+          emit("toast", { kind: "plum", title: "伴侶有孕或坐月不宜同行", body: `${foundS.name} 正懷有身孕或產後坐月靜養，不便隨行策馬圍獵，請改擇其他族親或單騎出獵。` });
           return false;
         }
         comp = foundS;
@@ -33270,12 +33411,15 @@ ${annualHtml}
       + (p.equippedWeapon ? 8 : 0)
       + (hasTrait(p, "御馬善射") ? 12 : 0)
       + (hasTrait(p, "武聖轉世") ? 10 : 0)
+      + (hasTrait(p, "兵法韜略") ? 8 : 0)
+      + (hasTrait(p, "馴馬飼鷹") ? 8 : 0)
+      + (hasTrait(p, "天生神力") ? 6 : 0)
       + (hasHeirloom("hl_blade") ? 8 : 0)
       + (isAutumn ? 12 : 0)
       + randInt(-6, 12)
     );
     const great = huntScore >= ground.difficulty;
-    const perfMult = great ? 1.0 : 0.65;
+    const perfMult = (great ? 1.0 : 0.65) * (hasTrait(p, "馴馬飼鷹") ? 1.15 : 1.0);
     const silverGain = Math.round(randInt(ground.minSilver, ground.maxSilver) * perfMult * autumnMult);
     const grainGain = Math.round(randInt(ground.minGrain, ground.maxGrain) * perfMult * autumnMult);
     const meritGain = Math.min(5, Math.round(ground.meritGain * (great ? 1.0 : 0.6)));
@@ -36380,7 +36524,7 @@ ${annualHtml}
     let intrigueNote = "";
     const rivalPool = getAccessiblePeerClans(state, true).filter(c => !c.allied);
     const rivalClan = rivalPool.length ? pick(rivalPool) : null;
-    const spotProb = clamp(Math.round(48 + ((p.stats.lit || 40) + (p.stats.com || 40) + (p.stats.sch || 40)) * 0.16 + antCount * 4), 45, 95);
+    const spotProb = clamp(Math.round(48 + ((p.stats.lit || 40) + (p.stats.com || 40) + (p.stats.sch || 40)) * 0.16 + antCount * 4 + (hasTrait(p, "丹青鑑寶") ? 10 : 0) + (hasTrait(p, "靈心慧眼") ? 8 : 0) + (hasTrait(p, "書法金石") ? 6 : 0)), 45, 95);
     let auctionDelta = 0;
     if ((salon.id === "app_calligraphy" || salon.id === "app_auction") && rivalClan && Math.random() < 0.45) {
       if (Math.random() * 100 < spotProb) {
@@ -36590,7 +36734,7 @@ ${annualHtml}
   }
 
   return wrapPostpartumExports({
-    subscribe, getState, getMeta, saveMeta, getAttributeTier, getClanTier, countLivingClanDescendants, getAccessiblePeerClans, getChildPortrait, getNpcChildPortrait, getChildStageLabel, isOfficialPortraitUnlocked, isPortraitValidForOccupation, pickPortraitForOccupation, getVirginitySummary, getLewdnessSummary, getPhysiologyStatus, getPostpartumStatus, getPregnancyRiskProfile, getFragranceAbductRisk, getBackupReminderStatus, dismissBackupReminder, evaluateMarriageChastity, getMarriageRequirements, getWorldTrend, getDynastyEra, getImperialEdict, getClanOfficialsSummary, isRoyalKinStatus, getWorkWageMultiplier, getMonthlyWorkStatus, isEstablishedHead, getRevengeClueStatus, getMansionStage, getMansionEnvironmentScore, getOfficialStage, getExamScheduleStatus, getSocialStatus, canAccessNpcStratum, getNpcPersonalityArchetype, getRomanceStage, triggerRomanceStageEvent, getFriendshipStage, triggerFriendshipStageEvent, checkAutoBondMilestoneEvents, checkAutoFestivalEvent, checkAutoMarriageEvents, checkPendingNpcBanquetEvent, runAutonomousNpcLifeMonth, runAutonomousNpcDeedsMonth, addNpcDeed, addChildDeed, getDeedMeta, canRespondNpcDeed, respondNpcDeed, getRecentWorldDeeds, getNpcRelationships, getNpcCrisisLockReason, isBloodFeudEnemy, isBiologicalKinPair, isPlayerBioKin, getPlayerCaptiveLockReason, markAsCaptivePlaything, rescueAbductedNpc, rescueAbductedChild, eliminateCaptor, attemptPlayerCaptiveEscape, clearFramedNpc, liberateForcedMarriageNpc, triggerForcedViolation, summonDoctorForTarget, applyPlayerLethalDamage, getNpcExternalPartner, isNpcTakenByOther, setNpcBondIntent, getCanalHydrologyStatus, getMonthlyRoomStatus, getMansionCaps, getFengshuiCost, getMaxRetainers, getStableCap, getFortuneStatus, getClanCohesionStatus, getBankLoanCap, getShopSynergies, getMonthlyFinanceProjection, getLocalCommodityPrice, getPrefectureArbitrageSummary, getQuarterlyGovernanceCase, getSpyIntelForecast, getEndingProgress, getTournamentScore, rollCharacterBundle, hasTrait, getGenerationChar, getAncestralTabletCap, getElderStatesmanBonus, getMerchantGuildStatus, getLibraryBookCap,
+    subscribe, getState, getMeta, saveMeta, getAttributeTier, getClanTier, countLivingClanDescendants, getAccessiblePeerClans, getChildPortrait, getNpcChildPortrait, getChildStageLabel, isOfficialPortraitUnlocked, isPortraitValidForOccupation, pickPortraitForOccupation, getVirginitySummary, getLewdnessSummary, getPhysiologyStatus, getPostpartumStatus, getPregnancyRiskProfile, getFragranceAbductRisk, getBackupReminderStatus, dismissBackupReminder, evaluateMarriageChastity, getMarriageRequirements, getWorldTrend, getDynastyEra, getImperialEdict, getClanOfficialsSummary, isRoyalKinStatus, getWorkWageMultiplier, getMonthlyWorkStatus, isEstablishedHead, getRevengeClueStatus, getMansionStage, getMansionEnvironmentScore, getOfficialStage, getExamScheduleStatus, getSocialStatus, canAccessNpcStratum, getNpcPersonalityArchetype, getRomanceStage, triggerRomanceStageEvent, getFriendshipStage, triggerFriendshipStageEvent, checkAutoBondMilestoneEvents, checkAutoFestivalEvent, checkAutoMarriageEvents, checkPendingNpcBanquetEvent, runAutonomousNpcLifeMonth, runAutonomousNpcDeedsMonth, addNpcDeed, addChildDeed, getDeedMeta, canRespondNpcDeed, respondNpcDeed, getRecentWorldDeeds, getNpcRelationships, getNpcCrisisLockReason, isBloodFeudEnemy, isBiologicalKinPair, isPlayerBioKin, getPlayerCaptiveLockReason, markAsCaptivePlaything, rescueAbductedNpc, rescueAbductedChild, eliminateCaptor, attemptPlayerCaptiveEscape, clearFramedNpc, liberateForcedMarriageNpc, triggerForcedViolation, summonDoctorForTarget, applyPlayerLethalDamage, getNpcExternalPartner, isNpcTakenByOther, setNpcBondIntent, getCanalHydrologyStatus, getMonthlyRoomStatus, getMansionCaps, getFengshuiCost, getMaxRetainers, getStableCap, getFortuneStatus, getClanCohesionStatus, getBankLoanCap, getShopSynergies, getMonthlyFinanceProjection, getLocalCommodityPrice, getPrefectureArbitrageSummary, getQuarterlyGovernanceCase, getSpyIntelForecast, getEndingProgress, getTournamentScore, rollCharacterBundle, hasTrait, areTraitsConflicting, getGenerationChar, getAncestralTabletCap, getElderStatesmanBonus, getMerchantGuildStatus, getLibraryBookCap,
     createNewGame, advanceDays, startTimer, pauseTimer, togglePause, setSpeed, updateGameSetting, dismissPrologue, setCustomPortrait,
     setPersonalAction, setMonthlyWorkDirection, doWorkGig, strollMarket, depositTreasury, withdrawTreasury, setClanStipendPolicy, arrangeChildMarriage, arrangeChildSideConsort, runAutonomousChildSideConsortMonth, runChildInLawInterestMonth, runChildPureLoveEventMonth, isHeadPureLoveLocked, findClanInternalAffairPair, triggerInternalClanAffairIntimacy, runClanInternalAffairMonth, hostMatchmakingContest, enterImperialSelection, romanticDate, exchangeLoveToken, marriedLifeAction, assignHouseholdKeeper, sendAffection, redeemRelicWithAffection, clanDiplomacy, recommendForOffice, grantHereditaryOffice, rallyClanDisciples, recallClanOfficial, recommendRetainerAdvisor, seekClanOfficialAid, executeMinistryDecree, royalCourtAction, petitionImperialChildMatch, claimGazetteAction, evaluateGazetteLead, trackGazetteLead, untrackGazetteLead, investigateGazetteLead, setFiefTaxRate, upgradeBuilding, batchUpgradeMansion, buildMansionGarden, hostSeasonalParty, worshipClanTemple, patrolCapturePrisoner, resolvePrisoner, toggleStewardAuto, buyShop, upgradeShop, batchUpgradeShops, buyFarm, expandFarm, batchExpandFarms, setFarmFocus, fertilizeAllFarms, fulfillFarmProcurement, buyHouse, getRecruitableRetainerCandidates, postRetainerRecruitmentBanner, setHouseRentPolicy, visitTeahouseSalon,
     tradeCommodity, remoteBranchTrade, dispatchClanCaravan, dispatchCanalFleet, signTradeContract, cancelTradeContract, appointGuildRepresentative, completeGuildTask, issueGuildPriceOrder, establishClanBranch, appointBranchLord, callBranchAid, dispatchBranchOrder, relievePrefectureDisaster, studyAtAcademy, depositBookToLibrary, setChildLibraryRead, produceClanCraft, brewClanWine, craftApothecaryMedicine, claimClanMine, takeBankLoan, repayBankLoan, getGrainMarketQuote, buyGrainDirect, sellGrainDirect, buyItem, pawnInventoryItem, redeemPawnTicket, bidClanAntique, hostAntiqueAppraisal, useItem, performOccupationAction,

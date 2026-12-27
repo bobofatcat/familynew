@@ -816,54 +816,116 @@ const OCCUPATION_CATALOG = {
   occ_bandit: { id: "occ_bandit", name: "山賊／黑風悍匪", category: "娛樂與風險", desc: "盤踞險關山林的亂匪頭目與軍師，與徐氏滅門血案牽扯極深。" }
 };
 
-// Specialized abilities rolled randomly for both protagonist and all NPCs
+// Specialized abilities rolled randomly for both protagonist and all NPCs (24 distinct talents)
 const TALENT_SKILLS = {
-  "文章錦繡": { desc: "文才修習 +22%，科舉應試勝算 +6%", stats: { lit: 6 } },
-  "劍術通玄": { desc: "武藝修習 +22%，平叛與決鬥戰力 +7", stats: { mar: 6 } },
-  "算無遺策": { desc: "商才修習 +22%，商鋪與農莊收益 +15%", stats: { com: 6 } },
-  "杏林妙手": { desc: "擅長醫理，每月自然恢復健康 +3，安胎調養效果倍增", stats: { lit: 3, sch: 3 } },
-  "絲竹雅音": { desc: "藝才修習 +22%，雅宴與結交談心好感 +20%", stats: { art: 6 } },
-  "縱橫捭闔": { desc: "計謀修習 +22%，朝堂策論交鋒戰力 +7", stats: { sch: 6 } },
-  "丹青妙筆": { desc: "筆下山水傳神，魅力 +3，外出結交極易獲名流賞識", stats: { art: 4, cha: 5 } },
-  "御馬善射": { desc: "跨郡行旅耗時減半，領兵作戰與私兵齊射更強", stats: { mar: 4, luc: 3 } },
+  "文章錦繡": { desc: "文才修習 +22%，科舉應試勝算 +6%（初始文才 +5）", stats: { lit: 5 } },
+  "劍術通玄": { desc: "武藝修習 +22%，平叛與決鬥戰力 +7（初始武藝 +5）", stats: { mar: 5 } },
+  "算無遺策": { desc: "商才修習 +22%，商鋪與農莊收益 +15%（初始商才 +5）", stats: { com: 5 } },
+  "杏林妙手": { desc: "擅長醫理，每月自然恢復健康 +3，安胎與月子調養效果倍增", stats: { lit: 3, sch: 3 } },
+  "絲竹雅音": { desc: "藝才修習 +22%，雅宴與結交談心好感 +20%（初始藝才 +5）", stats: { art: 5 } },
+  "縱橫捭闔": { desc: "計謀修習 +22%，朝堂策論與世家外交說項優勢顯著（初始計謀 +5）", stats: { sch: 5 } },
+  "丹青妙筆": { desc: "筆下山水傳神，魅力 +4，外出結交極易獲名流賞識", stats: { art: 4, cha: 4 } },
+  "御馬善射": { desc: "跨郡行旅耗時減半，領兵作戰、秋獮圍獵與私兵齊射更強", stats: { mar: 4, luc: 3 } },
   "察言觀色": { desc: "外交走訪、暗探查案與公署理政效率提升，交際好感增幅 +15%", stats: { sch: 4, cha: 4 } },
   "治田能手": { desc: "擅理農桑水利，農莊招佃加速、佃租與糧產 +22%", stats: { com: 5 } },
-  "權謀機變": { desc: "辦理衙門差事冒險勝算 +8%，政績進境 +15%", stats: { sch: 5, lit: 3 } },
-  "溫香調理": { desc: "精於薰香與暖閣調情，歡好默契 +20%，後宅和睦度更穩", stats: { cha: 5, art: 3 } }
+  "權謀機變": { desc: "辦理衙門差事冒險勝算 +8%，公署理政與政績進境 +15%", stats: { sch: 5, lit: 3 } },
+  "溫香調理": { desc: "精於薰香與暖閣調情，歡好默契 +20%，後宅和睦度更穩", stats: { cha: 4, art: 3 } },
+  "兵法韜略": { desc: "熟諳孫吳兵法，每月私兵士氣 +2，平叛、圍剿與秋獮戰力額外提升", stats: { mar: 4, sch: 4 } },
+  "堪輿營造": { desc: "精於風水土木，修繕府邸與興建封邑銀耗 -12%，每月聲望 +1", stats: { com: 3, sch: 4 } },
+  "律法刑名": { desc: "精通大律判詞，科舉與公堂審案勝算 +10%，每月自然消減忌憚 -1", stats: { lit: 4, sch: 4 } },
+  "釀酒茶道": { desc: "精研茶經釀藝，商鋪酒坊盈收 +8%，佳節雅約與後宅款客心情更佳", stats: { art: 4, com: 3 } },
+  "丹青鑑寶": { desc: "慧眼識古今真贋，跨郡商隊與雅會尋獲藏寶殘片機率 +12%", stats: { art: 4, luc: 3 } },
+  "岐黃安胎": { desc: "專精胎息與產後溫補，孕期安胎加倍、滑胎難產風險 -8%，坐月康復加速", stats: { lit: 3, sch: 3 } },
+  "暗影追蹤": { desc: "熟習江湖暗記蹤跡，查案線索與暗探勝算 +12%，降低外出遭伏引擄風險", stats: { mar: 3, sch: 5 } },
+  "書法金石": { desc: "筆走龍蛇名重士林，文才修習 +18%，每月自然增加清譽 +1", stats: { lit: 5, art: 3 } },
+  "百戲伶藝": { desc: "兼通戲曲聲律，藝才修習 +18%，家族戲班與瓦肆酬演收益與聲望 +15%", stats: { art: 5, cha: 3 } },
+  "御下持家": { desc: "精於理順中饋奴僕，每月府邸維持費節省 12%，並穩固後宅和睦 +2", stats: { com: 4, sch: 3 } },
+  "漕運商脈": { desc: "熟諳九州水陸關津，跨郡商隊安全度 +10%、商鋪與漕運盈收 +10%", stats: { com: 5, luc: 2 } },
+  "馴馬飼鷹": { desc: "精於相馬養鷹，圍場狩獵收穫 +15%，跨郡行旅加速且遇匪突圍 +8%", stats: { mar: 4, cha: 2 } }
 };
 
+// Innate destinies & rare constitutions (26 distinct gifts)
 const INNATE_GIFTS = {
   "文魁轉世": { desc: "天生文星入命，文才進境 +25%，科舉勝算 +8%", effect: { litGrow: 0.25, examBonus: 8 } },
-  "武聖轉世": { desc: "筋骨奇佳，武藝進境 +25%，沙場戰力 +7", effect: { marGrow: 0.25, combatBonus: 12 } },
+  "武聖轉世": { desc: "筋骨奇佳，武藝進境 +25%，沙場與圍獵戰力顯著提升", effect: { marGrow: 0.25, combatBonus: 12 } },
   "商聖轉世": { desc: "生具貨殖奇才，商鋪與行市獲利 +15%", effect: { comGrow: 0.25, profitBonus: 0.15 } },
   "琴仙轉世": { desc: "風雅絕塵，藝才進境 +25%，宴席與雅集好感 +20%", effect: { artGrow: 0.25, socialBonus: 0.2 } },
   "神機妙算": { desc: "智計過人，暗探查案、商道籌算與策論交鋒優勢顯著", effect: { schGrow: 0.25, clueBonus: 0.2 } },
-  "奇骨貫頂": { desc: "天生官相，仕途晉升政績加快 20%", effect: { meritBonus: 0.2 } },
+  "奇骨貫頂": { desc: "天生官相，仕途晉升與政績進境加快 20%", effect: { meritBonus: 0.2 } },
   "貴人之相": { desc: "氣度華貴，每月家族聲望自然增長 +3", effect: { repBonus: 3 } },
   "體有異香": { desc: "肌膚自帶清幽暗香，魅力 +3，極易引動他人愛慕；然幽香遠播難掩，外出與亂世中極易招惹悍匪權貴垂涎窺伺（被擄風險顯著提高，宜備護院暗衛）", effect: { chaBonus: 3, romanceBonus: 0.2, abductRiskMult: 2.4 } },
   "聲如鶯啼": { desc: "語聲清越婉轉，歡好與談心時好感倍增", effect: { romanceBonus: 0.25 } },
   "巧舌如簧": { desc: "擅辭令辯駁，朝堂策論與世家說項勝算 +10%", effect: { debateBonus: 10 } },
   "多子福澤": { desc: "體質溫潤易孕，作為被內射方時懷孕率額外 +5% 且安胎更穩", effect: { pregBonus: 0.05 } },
   "龜年鶴壽": { desc: "氣血綿長，壽元上限額外增加 15 年", effect: { lifespanBonus: 15 } },
-  "吉星高照": { desc: "逢凶化吉，幸運 +4，各項機率檢定更易如願", effect: { lucBonus: 4 } },
-  "玉樹臨風": { desc: "丰神俊朗，魅力 +4，結交世家名士事半功倍", effect: { chaBonus: 4 } }
+  "吉星高照": { desc: "逢凶化吉，幸運 +4，事件、科舉、商隊與尋寶機率檢定額外 +5%", effect: { lucBonus: 4, luckRollBonus: 5 } },
+  "玉樹臨風": { desc: "丰神俊朗，魅力 +4，結交世家名士事半功倍", effect: { chaBonus: 4 } },
+  "天縱英才": { desc: "悟性通透過人，文才、武藝、商才、藝才四門進境全面 +14%", effect: { allGrow: 0.14 } },
+  "冰肌玉骨": { desc: "肌膚勝雪、清姿絕世，魅力 +4、初始艷名 +5，親密與雅約情意增幅顯著", effect: { chaBonus: 4, allureBonus: 5, romanceBonus: 0.15 } },
+  "天生媚骨": { desc: "眼波流轉暗含春意，暖閣歡好情動與淫蕩契合增速提升，令伴侶沉醉難拔", effect: { romanceBonus: 0.22, lewdBonus: 1 } },
+  "龍章鳳姿": { desc: "儀表堂堂具王佐氣度，每月聲望 +2、清譽 +2，高門提親更易首肯", effect: { repBonus: 2, cleanRepMonthly: 2 } },
+  "過目不忘": { desc: "博聞強記過目成誦，文才進境 +22%，科舉與書院考較勝算 +8%", effect: { litGrow: 0.22, examBonus: 8 } },
+  "天生神力": { desc: "筋骨神武異於常人，武藝進境 +20%，戰力 +10，每月體力恢復額外 +5", effect: { marGrow: 0.20, combatBonus: 10, staminaRegen: 5 } },
+  "百毒不侵": { desc: "氣脈清韌不畏瘴癘，每月健康恢復 +2，外傷與劫傷復原更快", effect: { healthRegen: 2, injuryResist: true } },
+  "心如止水": { desc: "臨危不亂心境澄明，初始定力 +5，每月心情平穩且極難染上賭癮", effect: { composureBonus: 5, moodStable: true } },
+  "福澤綿長": { desc: "祥瑞護家，幸運 +3，商鋪農莊收益 +8%，孕期滑胎與難產風險 -8%", effect: { lucBonus: 3, profitBonus: 0.08, pregProtect: 8 } },
+  "鴻鵠之志": { desc: "志存高遠不甘凡庸，仕途政績與沙場軍功收穫額外提升", effect: { meritBonus: 0.18, militaryBonus: 0.15 } },
+  "絕世情種": { desc: "用情至深體貼溫存，每月後宅和睦 +2，歡好與定情好感默契倍增", effect: { romanceBonus: 0.25, harmonyBonus: 2 } },
+  "靈心慧眼": { desc: "洞悉幽微善察世情，計謀與理政進境 +20%，暗探查案與反間勝算倍增", effect: { schGrow: 0.20, clueBonus: 0.20 } }
 };
 
+// Flaws, frailties & dramatic vices (24 distinct flaws; controllable ones can be reformed in the Ancestral Hall)
 const INNATE_FLAWS = {
   "體弱多病": { desc: "幼年受寒體質偏弱，初始健康較低，每月健康恢復 -2，然清瘦惹人憐愛", healthPenalty: 14 },
   "匪傷舊疾": { desc: "戰禍逃難留下刀箭舊傷，開局帶有傷病且每月體力恢復略減", injuryStart: 18 },
-  "不善言辭": { desc: "性情木訥寡言，初識登門拜訪好感略減 2 點，熟識後誠摯動人", socialPenalty: 2 },
+  "不善言辭": { desc: "性情木訥寡言，初識登門拜訪好感略減，熟識後誠摯動人", socialPenalty: 2 },
   "揮金如土": { desc: "仍留昔日世家奢靡習慣，每月府邸用度增加 15%，社交魅力略升", upkeepMult: 0.15 },
-  "生性多疑": { desc: "歷經變故難以輕信他人，計謀 +5，但初識階段好感增長稍慢", schBonus: 5, socialPenalty: 1 },
+  "生性多疑": { desc: "歷經變故難以輕信他人，初始計謀 +5，但初識階段好感增長稍慢", schBonus: 5, socialPenalty: 1 },
   "命犯桃花": { desc: "極易捲入紅塵糾葛與後宅醋海風波，主動來信與私會邀約大增", dramaMult: 0.35 },
   "天生反骨": { desc: "桀驁不馴，易遭朝堂清流忌憚，然戰力與膽識額外提升", combatBonus: 8, wantedStart: 10 },
   "愛財如命": { desc: "對黃白之物分毫必較，清譽微降，然商道獲利額外 +10%", profitBonus: 0.10 },
   "痴心偏執": { desc: "獨佔欲偏強，易因多情引動醋意，對深愛之人情意更為熾烈", dramaMult: 0.25 },
   "畏寒心悸": { desc: "冬日氣血易滯，寒冬月份健康與心情微降，亟需暖閣湯池調養", winterPenalty: 4 },
-  "氣血偏寒": { desc: "脈象偏涼，作為受孕方時孕期胎象需勤服安胎藥靜養", fetalFragile: true },
-  "剛烈易怒": { desc: "性如烈火易與同僚起爭執，武藝進境 +10%，心情波動較大", marGrow: 0.10 },
-  "貪戀美色": { desc: "流連風月場所心情大增，也易生爭風吃醋之事", moodBonus: 4 }
+  "氣血偏寒": { desc: "脈象偏涼，作為受孕方時孕期胎象偏弱，需勤服安胎藥靜養防滑胎難產", fetalFragile: true },
+  "剛烈易怒": { desc: "性如烈火易與同僚起爭執，武藝進境 +10%，戰敗或受挫時心情波動較大", marGrow: 0.10 },
+  "貪戀美色": { desc: "流連風月場所心情與情動大增，也易生爭風吃醋之事", moodBonus: 4 },
+  "嗜酒貪杯": { desc: "嗜好醇醪佳釀，每月小耗酒資 12 兩並易生醉夜風流，然小酌微醺心情舒暢", wineCost: 12 },
+  "清高傲物": { desc: "自負清流不媚權貴，每月清譽 +1，然初識世家外交好感略降並微招忌憚", cleanRepMonthly: 1, socialPenalty: 1 },
+  "優柔寡斷": { desc: "臨事思慮過甚難下決斷，朝堂策論與戰陣稍遜 -5%，然待人寬厚和睦 +1", decisionPenalty: 5 },
+  "好勇鬥狠": { desc: "血氣方剛喜與人爭鋒，武藝進境 +12%、決鬥勢猛，然每月微損清譽 -1、忌憚 +1", marGrow: 0.12, combatBonus: 5 },
+  "嗜賭成性": { desc: "難抗骰局誘惑，定力不足時每月賭癮微升 +2，須常至宗祠靜心克制", gambleDrift: 2 },
+  "多愁善感": { desc: "心思纖細易傷春悲秋，寒冬與逆境心情更易低落，然詞章藝才進境 +12%", artGrow: 0.12 },
+  "薄情寡恩": { desc: "心扉冷峭難生深情，愛戀增速 -12%，然臨危初始定力 +5、計謀 +3", composureBonus: 5, schBonus: 3, romancePenalty: 0.12 },
+  "招蜂引蝶": { desc: "眉目天生瀲灩引人窺伺，艷名易升且外出遭輕薄與被擄風險提高（宜備護院）", allureMonthly: 1, abductRiskBonus: 8 },
+  "舊疾畏勞": { desc: "昔年勞頓傷及根本，每月體力恢復 -5，臨盆難產風險微增，宜多歇息溫補", staminaPenalty: 5 },
+  "易孕難掩": { desc: "體質溫軟極易受精成胎（受孕率額外 +12%），歡好或遇險時須慎避意外懷胎", pregBonus: 0.12 },
+  "心直口快": { desc: "性子爽利難藏話術，朝堂說項與權謀交鋒 -5%，然市井百姓與故交甚喜其赤誠", debatePenalty: 5 }
 };
+
+// Mutually exclusive trait pairs prevented from co-existing on any generated character
+const TRAIT_CONFLICT_PAIRS = [
+  ["巧舌如簧", "不善言辭"],
+  ["龜年鶴壽", "體弱多病"],
+  ["多子福澤", "氣血偏寒"],
+  ["易孕難掩", "氣血偏寒"],
+  ["心如止水", "剛烈易怒"],
+  ["心如止水", "多愁善感"],
+  ["心如止水", "嗜賭成性"],
+  ["絕世情種", "薄情寡恩"],
+  ["天生神力", "體弱多病"],
+  ["天生神力", "舊疾畏勞"],
+  ["百毒不侵", "體弱多病"],
+  ["神機妙算", "優柔寡斷"],
+  ["好勇鬥狠", "優柔寡斷"],
+  ["權謀機變", "心直口快"],
+  ["靈心慧眼", "心直口快"],
+  ["算無遺策", "揮金如土"],
+  ["商聖轉世", "揮金如土"],
+  ["御下持家", "揮金如土"],
+  ["龍章鳳姿", "天生反骨"],
+  ["清高傲物", "貪戀美色"],
+  ["清高傲物", "愛財如命"]
+];
 
 const TRAIT_CATALOG = Object.assign({}, TALENT_SKILLS, INNATE_GIFTS, INNATE_FLAWS, {
   "忍辱負重": { desc: "歷經滅門之痛而心志堅毅，逆境中查案與修習更專注" },
@@ -1982,7 +2044,7 @@ const CLAN_MINES = [
 const BANK_LOAN_CAPS = [0, 300, 500, 800, 1200, 1600, 2200, 2800, 3400, 4200];
 
 // Controllable personality flaws eligible for reform via ancestral hall counseling or strict discipline
-const REFORMABLE_FLAWS = ["揮金如土", "生性多疑", "愛財如命", "痴心偏執", "剛烈易怒", "貪戀美色", "不善言辭"];
+const REFORMABLE_FLAWS = ["揮金如土", "生性多疑", "愛財如命", "痴心偏執", "剛烈易怒", "貪戀美色", "不善言辭", "嗜酒貪杯", "清高傲物", "優柔寡斷", "好勇鬥狠", "嗜賭成性", "多愁善感", "薄情寡恩", "心直口快"];
 
 // 6 Realm-wide Imperial Edicts rotated every 2 years (inspired by House of Legacy court edicts)
 const IMPERIAL_EDICTS = [
