@@ -759,18 +759,51 @@ const GameUI = (() => {
       </div>
     ` : "";
 
+    const pPp = GameEngine.getPostpartumStatus ? GameEngine.getPostpartumStatus(p) : { restDays: 0, inConfinement: false, injury: 0, injuryTier: "氣血康泰", pillClass: "pill-jade", desc: "" };
+    const pRisk = GameEngine.getPregnancyRiskProfile ? GameEngine.getPregnancyRiskProfile(p, st) : { miscarriagePct: 0, dystociaPct: 0, level: "low", label: "胎象安穩", pillClass: "pill-jade" };
+    const pFrag = GameEngine.getFragranceAbductRisk ? GameEngine.getFragranceAbductRisk(p, st) : { hasFragrance: false, riskPct: 0, level: "none", label: "", tip: "" };
     const pregBanner = p.pregnancy ? `
       <div style="margin-top:10px; padding:10px 12px; border-radius:9px; background:rgba(165,56,102,0.22); border:1px solid var(--border-plum); font-size:14px;">
-        <div style="display:flex; justify-content:space-between; color:${p.pregnancy.isForcedPregnancy ? "#ff9aa6" : "#f8bdd4"}; font-weight:700;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; color:${p.pregnancy.isForcedPregnancy ? "#ff9aa6" : "#f8bdd4"}; font-weight:700;">
           <span>${p.pregnancy.isForcedPregnancy ? "劫餘秘胎" : "有孕在身"}（第 ${Math.floor(p.pregnancy.days / 30) + 1} 月）</span>
-          <span>胎象 ${Math.round(p.pregnancy.fetalHealth)}%</span>
+          <span>胎象 ${Math.round(p.pregnancy.fetalHealth)}% <span class="pill ${pRisk.pillClass}" style="margin-left:4px;">${esc(pRisk.label)}</span></span>
         </div>
-        <div style="font-size:13px; color:var(--text-main); margin:4px 0 6px;">胎兒生父：${esc(p.pregnancy.fatherName)} · 距臨盆尚餘 ${Math.max(1, 280 - p.pregnancy.days)} 日</div>
+        <div style="font-size:13px; color:var(--text-main); margin:4px 0 4px;">胎兒生父：${esc(p.pregnancy.fatherName)} · 距臨盆尚餘 ${Math.max(1, 280 - p.pregnancy.days)} 日</div>
+        ${(pRisk.miscarriagePct > 0 || pRisk.dystociaPct > 0) ? `<div style="font-size:12px; color:${pRisk.level === "high" ? "#ff9aa6" : "#f9e6be"}; margin-bottom:6px;">滑胎風險約 ${pRisk.miscarriagePct}% · 臨盆難產風險約 ${pRisk.dystociaPct}%${pPp.injury > 0 ? `（受昔日「${esc(pPp.injuryTier)} ${pPp.injury}%」拖累）` : ""}</div>` : ""}
         <div class="progress-track"><div class="progress-fill fill-plum" style="width:${Math.min(100, Math.round(p.pregnancy.days / 2.8))}%"></div></div>
-        <div style="margin-top:8px; display:flex; gap:8px;">
+        <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn btn-sm btn-plum" ${(st.inventory.items.med_fetus || 0) <= 0 ? "disabled" : ""} onclick="GameEngine.useItem('med_fetus')">服紫蘇安胎飲 (${st.inventory.items.med_fetus || 0})</button>
           <button class="btn btn-sm" onclick="GameEngine.setPersonalAction('rest')">靜養安胎</button>
+          ${pRisk.level !== "low" ? `<button class="btn btn-sm btn-jade" ${pCaptive || st.resources.silver < 55 || st.player.stamina < 2 ? "disabled" : ""} onclick="GameEngine.summonDoctorForTarget('player', null, false)">延請郎中護胎 (55兩)</button>` : ""}
         </div>
+      </div>
+    ` : "";
+    const postpartumBanner = (!pCaptive && (pPp.inConfinement || pPp.injury > 0)) ? `
+      <div style="margin-top:10px; padding:10px 12px; border-radius:9px; background:${pPp.injury >= 35 ? "rgba(165,36,56,0.24)" : "rgba(214,162,74,0.16)"}; border:1px solid ${pPp.injury >= 35 ? "rgba(226,95,112,0.68)" : "rgba(229,193,123,0.58)"}; font-size:13px; color:#f9e6be;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; font-weight:700; color:${pPp.injury >= 35 ? "#ff9aa6" : "var(--gold-bright)"}; margin-bottom:4px;">
+          <span>${pPp.inConfinement ? `產後坐月休養中（尚餘 ${pPp.restDays} 日）` : `${esc(pPp.injuryTier)}未癒`}</span>
+          <span class="pill ${pPp.pillClass}">${pPp.injury > 0 ? `月子虧虛 ${pPp.injury}%` : "調養平順"}</span>
+        </div>
+        <div style="font-size:12.5px; line-height:1.55; margin-bottom:7px;">
+          ${pPp.inConfinement
+            ? `生子後須閉閣靜養滿一個月（30 日）；月子期間若行任何外出、操勞、行房、比武或理政行動，皆會損健康並落下「月子虧虛」，致日後再孕極易滑胎或難產！${st.currentAction?.type !== "rest" ? "【警示：目前日常行動非靜養，正持續觸風傷身！】" : ""}`
+            : `${esc(pPp.desc)}（若未調理即再孕：滑胎風險約 ${pRisk.miscarriagePct}% · 難產風險約 ${pRisk.dystociaPct}%）`}
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${pPp.inConfinement && st.currentAction?.type !== "rest" ? `<button class="btn btn-sm btn-gold" onclick="GameEngine.setPersonalAction('rest')">立即切回閉閣靜養</button>` : ""}
+          ${pPp.injury > 0 ? `<button class="btn btn-sm btn-jade" ${st.resources.silver < 55 || st.player.stamina < 2 ? "disabled" : ""} onclick="GameEngine.summonDoctorForTarget('player', null, false)">延請坐堂郎中調理 (55兩 · -35%)</button>` : ""}
+          ${pPp.injury > 0 && (st.inventory.items.med_fetus || 0) > 0 ? `<button class="btn btn-sm btn-plum" onclick="GameEngine.useItem('med_fetus')">服紫蘇安胎飲溫補 (${st.inventory.items.med_fetus})</button>` : ""}
+        </div>
+      </div>
+    ` : "";
+    const fragranceBanner = (!pCaptive && pFrag.hasFragrance) ? `
+      <div style="margin-top:8px; padding:8px 10px; border-radius:8px; background:${pFrag.level === "high" ? "rgba(176,46,64,0.18)" : (pFrag.level === "medium" ? "rgba(229,193,123,0.13)" : "rgba(79,168,130,0.13)")}; border:1px solid ${pFrag.level === "high" ? "rgba(226,95,112,0.58)" : (pFrag.level === "medium" ? "rgba(229,193,123,0.45)" : "rgba(79,168,130,0.42)")}; font-size:12.5px; color:var(--text-main);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:3px;">
+          <strong style="color:${pFrag.level === "high" ? "#ff9aa6" : (pFrag.level === "medium" ? "var(--gold-bright)" : "var(--jade)")};">${esc(pFrag.label)}</strong>
+          <span class="pill ${pFrag.pillClass}">引擄風險 ${pFrag.riskPct}%</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-sub); line-height:1.48;">${esc(pFrag.tip)}</div>
+        ${pFrag.level !== "low" ? `<div style="margin-top:5px;"><button class="btn btn-sm btn-gold" onclick="GameUI.openModal('mansion', 0)">前往府邸增僱護院／練暗衛</button></div>` : ""}
       </div>
     ` : "";
     const pLewd = GameEngine.getLewdnessSummary ? GameEngine.getLewdnessSummary(p) : { score: 0, title: "清貞初涉", pillClass: "pill-cyan", desc: "" };
@@ -830,7 +863,9 @@ const GameUI = (() => {
         ${famineBanner}
         ${traumaBanner}
         ${clanCaptiveBanner}
+        ${postpartumBanner}
         ${pregBanner}
+        ${fragranceBanner}
         ${pPhys.isLactating ? `<div style="margin-top:8px; padding:6px 10px; border-radius:8px; background:rgba(216,133,172,0.16); border:1px solid rgba(216,133,172,0.45); font-size:12.5px; color:#ffd8ea;"><strong>泌乳生理期：</strong>${pPhys.pregMonth >= 9 ? "孕晚期脹奶滲乳中" : `產後泌乳期（餘 ${pPhys.lactationMonths} 月）`} · 暖閣歡好已解鎖「泌乳調教」限定劇情。</div>` : ""}
         ${backupBanner}
 
@@ -905,7 +940,7 @@ const GameUI = (() => {
         </div>
         <div style="font-size:13px; color:var(--text-sub); margin-bottom:8px; line-height:1.55;">
           ${roomStatus.mainSpouse ? `正室：<strong>${esc(roomStatus.mainSpouse.name)}</strong>` : "正室：暫懸"} ｜ 側君：<strong>${roomStatus.sideConsorts.length ? roomStatus.sideConsorts.map(x => esc(x.name)).join("、") : "無"}</strong><br>
-          ${pCaptive ? "家主正遭囚於禁臠暗閣，本月暫無法返府行房。" : (p.violationInjury ? "家主劫後負傷調養中，本月自動月房暫緩，請先延醫休養。" : (roomStatus.done ? "本月已完成內宅暖閣溫存，下月末將依設定自動續行月房。" : (autoScope === "off" ? "目前已暫停每月自動行房，若整月未溫存將引發內宅幽怨（和睦 -4、好感 -2）。" : "每月月末將自動觸發暖閣行房與完整劇情，無須手動點按；亦可隨時更改自動偏好或提前溫存。")))}
+          ${pCaptive ? "家主正遭囚於禁臠暗閣，本月暫無法返府行房。" : (pPp.inConfinement ? `家主正值產後坐月靜養（餘 ${pPp.restDays} 日），自動月房將體貼暫緩改以煎湯相伴；若手動強行則會傷身落月子病。` : (p.violationInjury ? "家主劫後負傷調養中，本月自動月房暫緩，請先延醫休養。" : (roomStatus.done ? "本月已完成內宅暖閣溫存，下月末將依設定自動續行月房。" : (autoScope === "off" ? "目前已暫停每月自動行房，若整月未溫存將引發內宅幽怨（和睦 -4、好感 -2）。" : "每月月末將自動觸發暖閣行房與完整劇情，無須手動點按；亦可隨時更改自動偏好或提前溫存。"))))}
         </div>
         <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap; margin-bottom:6px; font-size:12px; color:var(--text-sub);">
           <span>自動對象：</span>
@@ -1834,7 +1869,7 @@ const GameUI = (() => {
               <p class="section-desc" style="margin-bottom:6px;">${tier.perk}</p>
               <p class="section-desc" style="margin-bottom:6px;">商鋪上限 ${tier.maxShops} · 農莊上限 ${tier.maxFarms} · 門客席位 ${GameEngine.getMaxRetainers()} · 風水 Lv.${st.fengshui || 0}</p>
               ${nextTier ? `<p style="margin:0; font-size:13px; color:var(--gold);">下一階「${nextTier.title}」需聲望 ${nextTier.repReq}：${nextTier.perk}</p>` : `<p style="margin:0; font-size:13px; color:var(--jade);">已達九階萬世帝族！</p>`}
-              ${(st.gambleAddiction || 0) > 0 ? `<div style="margin-top:8px;"><button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || (st.mansion.ancestral_hall || 0) < 1 || st.player.stamina < 5 ? "disabled" : ""} onclick="GameEngine.cureGambleAddiction()">${st.player.abductedByNpcId ? "家主遭擄暫不可戒賭" : `宗祠跪香戒賭 (5體力 · 賭癮-9% · 現行 ${st.gambleAddiction}%)`}</button></div>` : ""}
+              ${(st.gambleAddiction || 0) > 0 ? `<div style="margin-top:8px;"><button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || (st.mansion.ancestral_hall || 0) < 1 || st.player.stamina < 5 ? "disabled" : ""} onclick="GameEngine.cureGambleAddiction()">${st.player.abductedByNpcId ? "家主遭擄暫不可戒賭" : `宗祠跪香戒賭 (5體力 · 賭癮-5% · 現行 ${st.gambleAddiction}%)`}</button></div>` : ""}
             </div>
             <div class="section-band band-cyan" style="margin-bottom:0;">
               <div class="section-band-head"><h4 class="section-band-title">天道氣數、大勢與歲時佳節</h4><span class="pill ${fStat.pillClass}">${esc(fStat.label)} (${fStat.meter >= 0 ? "+" : ""}${fStat.meter})</span></div>
@@ -2472,6 +2507,24 @@ const GameUI = (() => {
                       </div>
                     ` : ""}
                     ${(() => {
+                      const cPp = GameEngine.getPostpartumStatus ? GameEngine.getPostpartumStatus(c) : { inConfinement: false, injury: 0 };
+                      const cHasFrag = GameEngine.hasTrait && GameEngine.hasTrait(c, "體有異香");
+                      if (!cPp.inConfinement && cPp.injury <= 0 && !cHasFrag) return "";
+                      return `
+                        <div style="margin-bottom:8px; padding:7px 10px; border-radius:8px; background:rgba(214,162,74,0.14); border:1px solid rgba(229,193,123,0.45); font-size:12.2px; color:#f9e6be; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                          <div>
+                            ${cPp.inConfinement ? `<span class="pill pill-gold">坐月中 · 餘 ${cPp.restDays} 日</span> ` : ""}
+                            ${cPp.injury > 0 ? `<span class="pill ${cPp.pillClass}">${esc(cPp.injuryTier)} ${cPp.injury}%（再孕易滑胎難產）</span> ` : ""}
+                            ${cHasFrag ? `<span class="pill pill-plum">體有異香 · 易引擄（宜備護院）</span>` : ""}
+                          </div>
+                          ${cPp.injury > 0 ? `<div style="display:flex; gap:5px; flex-wrap:wrap;">
+                            <button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || st.resources.silver < 55 || st.player.stamina < 2 ? "disabled" : ""} onclick="GameEngine.summonDoctorForTarget('child','${c.id}',false)">延醫調理虧虛 (55兩)</button>
+                            ${(st.inventory.items.med_fetus || 0) > 0 ? `<button class="btn btn-sm btn-plum" onclick="GameEngine.useItem('med_fetus','${c.id}')">服紫蘇安胎飲 (${st.inventory.items.med_fetus})</button>` : ""}
+                          </div>` : ""}
+                        </div>
+                      `;
+                    })()}
+                    ${(() => {
                       const cfList = Array.isArray(c.childFriends) ? c.childFriends.filter(f => (st.npcChildren || []).some(x => x.id === f.npcChildId && x.alive && !x.graduated)) : [];
                       const betNcCard = c.childBetrothedNpcChildId ? (st.npcChildren || []).find(x => x.id === c.childBetrothedNpcChildId && x.alive) : null;
                       return `
@@ -3021,7 +3074,7 @@ const GameUI = (() => {
               ${(st.escortLevel || 0) < 3 ? `<button class="btn btn-sm btn-gold" style="margin-left:6px;" ${!!st.player.abductedByNpcId || st.resources.silver < 180 * ((st.escortLevel || 0) + 1) || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.trainShadowEscort()">${st.player.abductedByNpcId ? "家主遭擄暫不可訓衛" : `訓練 Lv.${(st.escortLevel || 0) + 1} (${180 * ((st.escortLevel || 0) + 1)}兩 · 4體力)`}</button>` : '<span class="pill pill-jade" style="margin-left:6px;">已滿階</span>'}
             </p>
             <p class="section-desc" style="margin-bottom:6px;">祖墳宅邸風水：<strong>Lv.${st.fengshui || 0}</strong>（每月額外增聲望 +${(st.fengshui || 0) * 2}）</p>
-            ${(st.gambleAddiction || 0) > 0 ? `<p style="color:var(--crimson); margin:0 0 6px; font-size:13px;">當前賭癮：<strong>${st.gambleAddiction}%</strong> <button class="btn btn-sm btn-jade" style="margin-left:6px;" ${!!st.player.abductedByNpcId || (st.mansion.ancestral_hall || 0) < 1 || st.player.stamina < 5 ? "disabled" : ""} onclick="GameEngine.cureGambleAddiction()">${st.player.abductedByNpcId ? "家主遭擄暫不可戒賭" : "宗祠跪香戒賭 (-5體力 · -9%)"}</button></p>` : ""}
+            ${(st.gambleAddiction || 0) > 0 ? `<p style="color:var(--crimson); margin:0 0 6px; font-size:13px;">當前賭癮：<strong>${st.gambleAddiction}%</strong> <button class="btn btn-sm btn-jade" style="margin-left:6px;" ${!!st.player.abductedByNpcId || (st.mansion.ancestral_hall || 0) < 1 || st.player.stamina < 5 ? "disabled" : ""} onclick="GameEngine.cureGambleAddiction()">${st.player.abductedByNpcId ? "家主遭擄暫不可戒賭" : "宗祠跪香戒賭 (-5體力 · -5%)"}</button></p>` : ""}
             <p style="color:var(--cyan); margin:0; font-size:12.5px;">提示：於「九州人物」尋訪「牙行掌櫃」僱僕衛，或尋「風水師」勘察風水。</p>
           </div>
         </div>
@@ -5489,8 +5542,8 @@ const GameUI = (() => {
             ${isSoulmate ? `<span class="pill pill-gold">靈魂知己 · 合擊+20%</span>` : ""}
             ${isHouseholdKeeper ? `<span class="pill ${isCaptiveOrJailed || isBloodEnemyD ? "pill-crimson" : "pill-jade"}">${isCaptiveOrJailed || isBloodEnemyD ? "掌理中饋 · 暫離值" : "掌理中饋 · 省費20%"}</span>` : ""}
             ${marriedYears > 0 ? `<span class="pill">結髮第 ${marriedYears} 載</span>` : ""}
-            ${npc.pregnancy ? `<span class="pill ${npc.pregnancy.isForcedPregnancy ? "pill-crimson" : "pill-plum"}">${npc.pregnancy.isForcedPregnancy ? "劫餘秘胎" : "懷孕"}第 ${Math.floor(npc.pregnancy.days / 30) + 1} 月 · 生父 ${esc(npc.pregnancy.fatherName)}</span>` : ""}
-            ${(() => { const nL = GameEngine.getLewdnessSummary ? GameEngine.getLewdnessSummary(npc) : null; const nP = GameEngine.getPhysiologyStatus ? GameEngine.getPhysiologyStatus(npc) : null; return `${nL ? `<span class="pill ${nL.pillClass}" title="${esc(nL.desc)}">淫蕩 ${nL.score} · ${esc(nL.title)}</span>` : ""}${nP && nP.isLactating ? `<span class="pill pill-plum">${nP.pregMonth >= 9 ? "孕晚期泌乳期" : `產後泌乳期（餘${nP.lactationMonths}月）`}</span>` : ""}`; })()}
+            ${npc.pregnancy ? (() => { const nRk = GameEngine.getPregnancyRiskProfile ? GameEngine.getPregnancyRiskProfile(npc, st) : null; return `<span class="pill ${npc.pregnancy.isForcedPregnancy ? "pill-crimson" : "pill-plum"}">${npc.pregnancy.isForcedPregnancy ? "劫餘秘胎" : "懷孕"}第 ${Math.floor(npc.pregnancy.days / 30) + 1} 月 · 生父 ${esc(npc.pregnancy.fatherName)}${nRk && nRk.level !== "low" ? ` · ${esc(nRk.label)}` : ""}</span>`; })() : ""}
+            ${(() => { const nL = GameEngine.getLewdnessSummary ? GameEngine.getLewdnessSummary(npc) : null; const nP = GameEngine.getPhysiologyStatus ? GameEngine.getPhysiologyStatus(npc) : null; const nPp = GameEngine.getPostpartumStatus ? GameEngine.getPostpartumStatus(npc) : null; const nFrag = GameEngine.hasTrait && GameEngine.hasTrait(npc, "體有異香"); return `${nL ? `<span class="pill ${nL.pillClass}" title="${esc(nL.desc)}">淫蕩 ${nL.score} · ${esc(nL.title)}</span>` : ""}${nP && nP.isLactating ? `<span class="pill pill-plum">${nP.pregMonth >= 9 ? "孕晚期泌乳期" : `產後泌乳期（餘${nP.lactationMonths}月）`}</span>` : ""}${nPp && nPp.inConfinement ? `<span class="pill pill-gold">坐月中 · 餘${nPp.restDays}日</span>` : ""}${nPp && nPp.injury > 0 ? `<span class="pill ${nPp.pillClass}">${esc(nPp.injuryTier)} ${nPp.injury}%</span>` : ""}${nFrag ? `<span class="pill pill-plum">體有異香 · 易引擄</span>` : ""}`; })()}
           </div>
           <div style="margin-bottom:8px; display:flex; gap:6px; flex-wrap:wrap;">
             <span class="pill pill-gold">氣質：${esc(npc.temperament || npc.personality)}</span>
@@ -5566,6 +5619,25 @@ const GameUI = (() => {
                   ${(st.inventory.items.med_heal || 0) > 0 ? `<button class="btn btn-sm btn-gold" ${playerCaptiveD ? "disabled" : ""} onclick="GameEngine.summonDoctorForTarget('npc','${npc.id}',true)">贈金瘡玉露膏療傷 (${st.inventory.items.med_heal})</button>` : ""}
                   ${npcViolObj ? `<button class="btn btn-sm btn-crimson" onclick="GameUI.openNpcDetail('${npcViolObj.id}')">檢視仇敵「${esc(npcViolObj.name)}」雪恥</button>` : ""}
                 </div>
+              </div>
+            `;
+          })() : ""}
+          ${(!npc.abductedByNpcId && npc.alive && ((npc.postpartumRestDays || 0) > 0 || (npc.postpartumInjury || 0) > 0)) ? (() => {
+            const nPpBox = GameEngine.getPostpartumStatus(npc);
+            const nRkBox = GameEngine.getPregnancyRiskProfile(npc, st);
+            return `
+              <div style="margin-bottom:10px; padding:10px 13px; border-radius:9px; background:${nPpBox.injury >= 35 ? "rgba(165,36,56,0.20)" : "rgba(214,162,74,0.14)"}; border:1px solid ${nPpBox.injury >= 35 ? "rgba(226,95,112,0.62)" : "rgba(229,193,123,0.52)"}; color:#f9e6be;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-weight:700; color:${nPpBox.injury >= 35 ? "#ff9aa6" : "var(--gold-bright)"}; margin-bottom:4px; font-size:13.5px;">
+                  <span>${nPpBox.inConfinement ? `產後坐月靜養中（尚餘 ${nPpBox.restDays} 日 · 忌行房與奔波）` : `${esc(nPpBox.injuryTier)}待調理`}</span>
+                  <span class="pill ${nPpBox.pillClass}">虧虛 ${nPpBox.injury}%</span>
+                </div>
+                <div style="font-size:12.5px; line-height:1.55; margin-bottom:7px;">
+                  ${nPpBox.inConfinement ? `「${esc(npc.name)}」剛歷分娩須閉閣靜養滿月，期間若強邀歡好、密約或外出雅約將令其落下月子虧虛！` : `「${esc(npc.name)}」胞宮尚留${esc(nPpBox.injuryTier)}（再孕滑胎風險約 ${nRkBox.miscarriagePct}% · 難產風險約 ${nRkBox.dystociaPct}%），宜速延醫調理。`}
+                </div>
+                ${nPpBox.injury > 0 ? `<div style="display:flex; gap:7px; flex-wrap:wrap;">
+                  <button class="btn btn-sm btn-jade" ${playerCaptiveD || st.resources.silver < 55 || st.player.stamina < 2 ? "disabled" : ""} onclick="GameEngine.summonDoctorForTarget('npc','${npc.id}',false)">延請坐堂郎中調理月子病 (55兩 · -35%)</button>
+                  ${(st.inventory.items.med_fetus || 0) > 0 ? `<button class="btn btn-sm btn-plum" ${playerCaptiveD ? "disabled" : ""} onclick="GameEngine.useItem('med_fetus','${npc.id}')">贈紫蘇安胎飲溫補 (${st.inventory.items.med_fetus})</button>` : ""}
+                </div>` : ""}
               </div>
             `;
           })() : ""}
@@ -5919,7 +5991,7 @@ const GameUI = (() => {
             ${GameEngine.isHeadPureLoveLocked(st) ? `<span class="pill pill-plum">純愛專情（一生一雙人）</span>` : ""}
             ${p.abductedByNpcId ? `<span class="pill pill-crimson">${p.captiveIndefinite ? "禁臠囚禁 · 須滅敵救主" : "禁臠囚禁中"}</span>` : ""}
             <span class="pill ${(p.gauges.lust || 0) >= 65 ? "pill-plum" : ""}">春心 ${Math.round(p.gauges.lust || 0)}${(p.gauges.lust || 0) >= 65 ? " · 情動欲燃" : ""}</span>
-            ${(() => { const hL = GameEngine.getLewdnessSummary ? GameEngine.getLewdnessSummary(p) : null; const hP = GameEngine.getPhysiologyStatus ? GameEngine.getPhysiologyStatus(p) : null; return `${hL ? `<span class="pill ${hL.pillClass}" title="${esc(hL.desc)}">淫蕩 ${hL.score} · ${esc(hL.title)}</span>` : ""}${hP && hP.isLactating ? `<span class="pill pill-plum">${hP.pregMonth >= 9 ? "孕晚期泌乳期" : `產後泌乳期（餘${hP.lactationMonths}月）`}</span>` : ""}`; })()}
+            ${(() => { const hL = GameEngine.getLewdnessSummary ? GameEngine.getLewdnessSummary(p) : null; const hP = GameEngine.getPhysiologyStatus ? GameEngine.getPhysiologyStatus(p) : null; const hPp = GameEngine.getPostpartumStatus ? GameEngine.getPostpartumStatus(p) : null; const hFr = GameEngine.getFragranceAbductRisk ? GameEngine.getFragranceAbductRisk(p, st) : null; return `${hL ? `<span class="pill ${hL.pillClass}" title="${esc(hL.desc)}">淫蕩 ${hL.score} · ${esc(hL.title)}</span>` : ""}${hP && hP.isLactating ? `<span class="pill pill-plum">${hP.pregMonth >= 9 ? "孕晚期泌乳期" : `產後泌乳期（餘${hP.lactationMonths}月）`}</span>` : ""}${hPp && hPp.inConfinement ? `<span class="pill pill-gold">坐月中 · 餘${hPp.restDays}日</span>` : ""}${hPp && hPp.injury > 0 ? `<span class="pill ${hPp.pillClass}">${esc(hPp.injuryTier)} ${hPp.injury}%</span>` : ""}${hFr && hFr.hasFragrance ? `<span class="pill ${hFr.pillClass}">${esc(hFr.label)}</span>` : ""}`; })()}
           </div>
           ${p.abductedByNpcId ? `
             <div style="margin-bottom:10px; padding:9px 12px; border-radius:8px; background:rgba(198,62,78,0.20); border:1px solid rgba(226,95,112,0.70); color:#ffd8dd; font-size:13.2px;">
@@ -6220,6 +6292,11 @@ const GameUI = (() => {
         </div>
       </div>`;
       })()}
+      ${((p.postpartumRestDays || 0) > 0 || (npc.postpartumRestDays || 0) > 0) ? `
+        <div style="margin-bottom:12px; padding:9px 12px; border-radius:8px; background:rgba(176,46,64,0.20); border:1px solid rgba(226,95,112,0.68); color:#ffd8dd; font-size:13px; line-height:1.55;">
+          <strong>坐月行房警示：</strong>${(p.postpartumRestDays || 0) > 0 ? `家主正值產後坐月靜養（尚餘 ${p.postpartumRestDays} 日）` : ""}${(p.postpartumRestDays || 0) > 0 && (npc.postpartumRestDays || 0) > 0 ? "，且" : ""}${(npc.postpartumRestDays || 0) > 0 ? `「${esc(npc.name)}」正值坐月靜養（尚餘 ${npc.postpartumRestDays} 日）` : ""}！月子未滿即行房事將嚴重損傷健康並落下「月子虧虛」，令日後再孕極易滑胎或難產，請三思！
+        </div>
+      ` : ""}
       <div class="sub-card" style="margin-bottom:16px;"><h4>六、輔助良藥</h4><div style="display:flex; gap:18px; flex-wrap:wrap; font-size:14.5px;"><label style="display:flex; align-items:center; gap:8px; cursor:pointer; ${!canConceive ? "opacity:0.55;" : ""}"><input type="checkbox" ${!canConceive || (st.inventory.items.med_fertility || 0) < 1 ? "disabled" : ""} ${cfg.useFertility && canConceive ? "checked" : ""} onchange="GameUI.setIntimacyField('useFertility', this.checked)"><span>服「麒麟送子湯」（庫存 ${st.inventory.items.med_fertility || 0}${!canConceive ? " · 已孕／逾齡免服" : " · 受孕率 +25%"}）</span></label><label style="display:flex; align-items:center; gap:8px; cursor:pointer; ${!canConceive ? "opacity:0.55;" : ""}"><input type="checkbox" ${!canConceive || (st.inventory.items.med_contraceptive || 0) < 1 ? "disabled" : ""} ${cfg.useContraceptive && canConceive ? "checked" : ""} onchange="GameUI.setIntimacyField('useContraceptive', this.checked)"><span>服「玉露避子湯」（庫存 ${st.inventory.items.med_contraceptive || 0}${!canConceive ? " · 已孕／逾齡免服" : " · 受孕率降至 0%"}）</span></label><label style="display:flex; align-items:center; gap:8px; cursor:pointer; ${alreadyPreg ? "opacity:0.55;" : ""}"><input type="checkbox" ${alreadyPreg || (st.inventory.items.med_aphrodisiac || 0) < 1 ? "disabled" : ""} ${cfg.useAphrodisiac && !alreadyPreg ? "checked" : ""} onchange="GameUI.setIntimacyField('useAphrodisiac', this.checked)"><span>燃「合歡醉春散」（庫存 ${st.inventory.items.med_aphrodisiac || 0}${alreadyPreg ? " · 孕期禁用安胎" : " · 觸發熾烈忘情劇情"}）</span></label></div></div>
       <div style="text-align:right;"><button class="btn btn-plum btn-lg" onclick="GameUI.confirmIntimacy()">燈燭搖紅 · 共赴巫山</button></div>
     `;

@@ -840,7 +840,7 @@ const INNATE_GIFTS = {
   "神機妙算": { desc: "智計過人，暗探查案、商道籌算與策論交鋒優勢顯著", effect: { schGrow: 0.25, clueBonus: 0.2 } },
   "奇骨貫頂": { desc: "天生官相，仕途晉升政績加快 20%", effect: { meritBonus: 0.2 } },
   "貴人之相": { desc: "氣度華貴，每月家族聲望自然增長 +3", effect: { repBonus: 3 } },
-  "體有異香": { desc: "肌膚自帶清幽暗香，魅力 +3，極易引動他人愛慕", effect: { chaBonus: 3, romanceBonus: 0.2 } },
+  "體有異香": { desc: "肌膚自帶清幽暗香，魅力 +3，極易引動他人愛慕；然幽香遠播難掩，外出與亂世中極易招惹悍匪權貴垂涎窺伺（被擄風險顯著提高，宜備護院暗衛）", effect: { chaBonus: 3, romanceBonus: 0.2, abductRiskMult: 2.4 } },
   "聲如鶯啼": { desc: "語聲清越婉轉，歡好與談心時好感倍增", effect: { romanceBonus: 0.25 } },
   "巧舌如簧": { desc: "擅辭令辯駁，朝堂策論與世家說項勝算 +10%", effect: { debateBonus: 10 } },
   "多子福澤": { desc: "體質溫潤易孕，作為被內射方時懷孕率額外 +5% 且安胎更穩", effect: { pregBonus: 0.05 } },
@@ -1272,7 +1272,7 @@ const ITEM_CATALOG = [
   { id: "book_intrigue", name: "《縱橫策論》", type: "book", price: 130, stat: "sch", value: 4, desc: "朝堂權謀與游說秘本，研讀可增計謀 +4。" },
   { id: "book_opera", name: "《牡丹亭秘本》", type: "book", price: 85, stat: "cha", value: 5, desc: "風雅戲曲話本，研讀增魅力 +5，亦極受世家公子喜愛。" },
   { id: "med_heal", name: "金瘡玉露膏", type: "medicine", price: 75, health: 5, desc: "名醫配製傷藥，立即恢復健康 +5、消除傷病。" },
-  { id: "med_fetus", name: "紫蘇安胎飲", type: "medicine", price: 120, fetalCare: 5, desc: "太醫院安胎良方，服後令有孕之人胎象大穩、健康 +4、心情 +4。" },
+  { id: "med_fetus", name: "紫蘇安胎飲", type: "medicine", price: 120, fetalCare: 5, desc: "太醫院安胎溫補良方，孕期服用令胎象大穩、降滑胎難產風險（健康 +4、心情 +4）；產後落月子虧虛時服用亦可溫補胞宮化解虧虛。" },
   { id: "med_fertility", name: "麒麟送子湯", type: "medicine", price: 240, fertilityBoost: 0.25, desc: "溫陽固本奇藥，歡好前服用可令當次被內射方受孕率額外 +25%（疊加至 40%）。" },
   { id: "med_contraceptive", name: "玉露避子湯", type: "medicine", price: 85, contraceptive: true, desc: "名醫秘配清涼草藥湯，歡好時服用可令當次受孕機率降至 0%，最宜防範婚前或外室意外受孕。" },
   { id: "med_aphrodisiac", name: "合歡醉春散", type: "medicine", price: 180, aphrodisiac: true, desc: "西域傳入的催情異香，歡好時觸發熾烈忘情劇情，好感與情動大幅激增。" },
@@ -1649,25 +1649,25 @@ const CARAVAN_ROUTES = [
   {
     id: "route_canal", name: "江南漕運絲茶線", path: "丹陽 ⇄ 廣陵",
     capital: 120, minReturn: 175, maxReturn: 225, baseSafe: 76,
-    repGain: 8, comGain: 1, meritGain: 0, grainBonus: 0, treasureChance: 0,
+    repGain: 3, comGain: 1, meritGain: 0, grainBonus: 0, treasureChance: 0,
     desc: "沿江南運河往來丹陽與廣陵，水路安穩、本小利穩，最宜初興世家穩定生財。"
   },
   {
     id: "route_shu", name: "蜀道錦藥古棧線", path: "蜀郡 ⇄ 南郡",
     capital: 220, minReturn: 335, maxReturn: 420, baseSafe: 66,
-    repGain: 6, comGain: 2, meritGain: 0, grainBonus: 12, treasureChance: 0.12,
+    repGain: 4, comGain: 2, meritGain: 0, grainBonus: 12, treasureChance: 0.12,
     desc: "翻越巴蜀棧道販運蜀錦與滇南靈藥，獲利豐厚並順帶購回粗糧 +12 擔。"
   },
   {
     id: "route_north", name: "河東精鐵軍需線", path: "太原 ⇄ 三川",
     capital: 320, minReturn: 510, maxReturn: 640, baseSafe: 56,
-    repGain: 7, comGain: 2, meritGain: 3, grainBonus: 6, treasureChance: 0.18,
+    repGain: 5, comGain: 2, meritGain: 3, grainBonus: 6, treasureChance: 0.18,
     desc: "深入河東藩鎮押運精鐵軍械與草料，風險頗高然厚利兼得軍功 +3（宜備護院暗衛）。"
   },
   {
     id: "route_sea", name: "南海海舶明玉線", path: "南海 ⇄ 會稽",
     capital: 420, minReturn: 690, maxReturn: 880, baseSafe: 50,
-    repGain: 7, comGain: 2, meritGain: 0, grainBonus: 0, treasureChance: 0.35,
+    repGain: 5, comGain: 2, meritGain: 0, grainBonus: 0, treasureChance: 0.35,
     desc: "結伴海舶南下番禺販運明珠翡翠與異香，暴利驚人，更有高機率淘回藏寶殘片或稀世秘器！"
   }
 ];
@@ -2175,9 +2175,9 @@ const CLAN_HUNT_GROUNDS = [
     minGrain: 14,
     maxGrain: 24,
     marGain: 2,
-    meritGain: 5,
-    repGain: 6,
-    moraleGain: 5,
+    meritGain: 3,
+    repGain: 3,
+    moraleGain: 4,
     rareChance: 0.12,
     desc: "於本郡松林丘陵縱馬校射，獵獲野鹿山雉以補家用糧肉，最宜帶領族嗣門客初習弓馬。"
   },
@@ -2193,9 +2193,9 @@ const CLAN_HUNT_GROUNDS = [
     minGrain: 24,
     maxGrain: 38,
     marGain: 2,
-    meritGain: 3,
-    repGain: 6,
-    moraleGain: 8,
+    meritGain: 4,
+    repGain: 4,
+    moraleGain: 5,
     rareChance: 0.28,
     desc: "深入崇山圍場合圍猛虎紫貂，獵皮藥材售銀豐厚，且有機會拾得藏寶圖殘片或靈藥。"
   },
@@ -2211,9 +2211,9 @@ const CLAN_HUNT_GROUNDS = [
     minGrain: 28,
     maxGrain: 44,
     marGain: 2,
-    meritGain: 4,
-    repGain: 7,
-    moraleGain: 9,
+    meritGain: 5,
+    repGain: 5,
+    moraleGain: 5,
     rareChance: 0.45,
     desc: "隨洛京天子與宗室王孫於皇家南苑較射奪彩，拔得頭籌即獲御賜厚賞與宗室盛讚。"
   }

@@ -5283,10 +5283,12 @@ const NarrativeEngine = (() => {
       // 10 Balanced Passion, Flirtation, Abduction-Crisis & Pre/Post-Marriage Events (4 crisis + 3 tradeoff + 3 blessing)
       {
         id: "evt_pas_bandit_abduct", category: "romance", tone: "crisis",
-        reqCond: () => !p.pregnancy && (state.fief.troops || 0) < 120 && (p.nobilityRank || 0) < 4,
-        title: "荒道劫輿 · 悍匪垂涎異瞳美色企圖強擄",
+        reqCond: () => !p.pregnancy && (p.postpartumRestDays || 0) <= 0 && ((Array.isArray(p.traits) && p.traits.includes("體有異香") && (state.guards || 0) < 5) || ((state.fief.troops || 0) < 120 && (p.nobilityRank || 0) < 4)),
+        title: (Array.isArray(p.traits) && p.traits.includes("體有異香")) ? "異香招匪 · 悍匪循香劫輿企圖強擄" : "荒道劫輿 · 悍匪垂涎異瞳美色企圖強擄",
         cg: CG_BANNERS.night_raid,
-        desc: `車馬行經${pref.name}城郊荒道，數名持刀山匪忽自密林躍出攔住去路！匪首見你生就雙色異瞳絕世容顏，頓時目露貪婪淫邪，狂笑著喝令手下扯繩套人，企圖將你強擄回山寨充作壓寨玩物！`,
+        desc: (Array.isArray(p.traits) && p.traits.includes("體有異香"))
+          ? `車馬行經${pref.name}城郊荒道，山風拂過竟將你衣襟間天生的清幽異香送出數里！數名早就循香埋伏在密林裡的持刀悍匪驟然躍出攔道，匪首貪婪深嗅空中幽芳、盯著你的雙色異瞳狂笑喝令扯繩套人，企圖強擄回寨充作壓寨玩物！`
+          : `車馬行經${pref.name}城郊荒道，數名持刀山匪忽自密林躍出攔住去路！匪首見你生就雙色異瞳絕世容顏，頓時目露貪婪淫邪，狂笑著喝令手下扯繩套人，企圖將你強擄回山寨充作壓寨玩物！`,
         choices: [
           { title: "【拔劍血戰斬繩反殺突圍】冷眸一凜親率護衛與暗衛殺出重圍", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +3、聲望 +4、繳獲銀兩 +140${state.revenge?.resolved ? "" : "、偶得血仇線索"}；落敗恐遭單人或多人拖入暗處強辱內射（縱為攻方亦可能受孕）並負傷健康 -4`, prob: combatProb, action: "evt_pas_abd_fight" },
           { title: "【佯作柔弱暗藏金針迷香反制】以美色誘匪首近身再驟然下藥點穴脫困", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、艷名 +4、聲望 +3、春心 +4；失手恐遭單人或多人制伏強辱內射（縱為攻方亦可能受孕）並損健康 -4、體力 -4`, prob: witProb, action: "evt_pas_abd_wit" },
@@ -5648,7 +5650,10 @@ const NarrativeEngine = (() => {
     const teenOrAdultChild = state.children.find(c => isHomeKid(c) && c.age >= 14) || null;
     const contestChild = state.children.find(c => isHomeKid(c) && c.age >= 12) || null;
     const siblingPairKids = state.children.filter(c => isHomeKid(c) && c.age >= 10);
-    const outingChild = state.children.find(c => isHomeKid(c) && !c.abductedByNpcId && c.age >= 18 && !c.pregnancy)
+    const heroHasFragrance = Array.isArray(p.traits) && p.traits.includes("體有異香");
+    const outingChild = state.children.find(c => isHomeKid(c) && !c.abductedByNpcId && c.age >= 18 && !c.pregnancy && Array.isArray(c.traits) && c.traits.includes("體有異香"))
+      || state.children.find(c => isHomeKid(c) && !c.abductedByNpcId && c.age >= 18 && !c.pregnancy)
+      || state.children.find(c => isHomeKid(c) && !c.abductedByNpcId && c.age >= 12 && !c.pregnancy && Array.isArray(c.traits) && c.traits.includes("體有異香"))
       || state.children.find(c => isHomeKid(c) && !c.abductedByNpcId && c.age >= 12 && !c.pregnancy)
       || null;
     const childPeerPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && (n.age || 20) >= 16 && (n.age || 20) <= 32);
@@ -5718,18 +5723,36 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_life_abducted", category: "chaos", tone: "crisis",
-        reqCond: () => !!abductorNpc && !p.pregnancy && (state.date.year >= 2 || state.date.month >= 5),
+        reqCond: () => !!abductorNpc && !p.pregnancy && (p.postpartumRestDays || 0) <= 0 && (heroHasFragrance || state.date.year >= 2 || state.date.month >= 5),
         targetNpcId: abductorNpc ? abductorNpc.id : null,
         targetNpcId2: rescueAllyNpc ? rescueAllyNpc.id : null,
-        title: "荒郊遭擄 · 賊匪截車押入暗寨",
+        title: heroHasFragrance ? "暗香招劫 · 賊匪循香截車押入暗寨" : "荒郊遭擄 · 賊匪截車押入暗寨",
         cg: CG_BANNERS.captive_chamber,
-        desc: `暮色低垂，你乘車行經${pref.name}城郊荒嶺時忽聞林間一聲尖嘯！兇悍惡徒「${abductorNpc ? abductorNpc.name : "悍匪"}」率眾從密林殺出砍翻車夫，將你強行擄入荒山暗寨密室，火光映照下對方目光陰鷙又貪婪，危機已迫在眉睫！`,
+        desc: heroHasFragrance
+          ? `暮色低垂，你乘車行經${pref.name}城郊荒嶺時，晚風將你肌膚天生流溢的清幽異香送入林間！早就循香窺伺的兇悍惡徒「${abductorNpc ? abductorNpc.name : "悍匪"}」率眾暴起砍翻車夫，將你強行擄入荒山暗寨密室，貼近嗅著你頸側暗香目露貪婪淫光，危機已迫在眉睫！`
+          : `暮色低垂，你乘車行經${pref.name}城郊荒嶺時忽聞林間一聲尖嘯！兇悍惡徒「${abductorNpc ? abductorNpc.name : "悍匪"}」率眾從密林殺出砍翻車夫，將你強行擄入荒山暗寨密室，火光映照下對方目光陰鷙又貪婪，危機已迫在眉睫！`,
         choices: [
           { title: "【趁夜掙斷麻繩奪刀血戰突圍】憑自身武藝與血性硬殺出一條血路", meta: `勝算 ${combatProb}% · 免費 · 成功突圍奪贓銀 +120 兩、軍功 +4、武藝 +2、聲望 +4；大敗重創健康 -5（除可能力竭殞命外，亦可能脫逃失敗被強留淪為「禁臠玩物」，遭單人或多人凌辱內射，須待隙自逃或滅掉對方救主！）`, prob: combatProb, action: "evt_lf_ab_fight" },
           ...(rescueAllyNpc
             ? [{ title: `【暗留玄玉記號 · 靜待「${rescueAllyNpc.name}」循跡破門馳援】拖延時間待心腹摯交帶兵營救`, meta: `100% 免費 · 摯交馳援 · 「${rescueAllyNpc.name}」友誼 +4、默契 +4、聲望 +3（援軍抵達前仍有機率遭凌辱內射，若遭伏擊救主失敗更可能被轉移秘囚淪為禁臠玩物！）`, prob: 100, action: "evt_lf_ab_rescue" }]
             : [{ title: "【冷靜周旋簽付 120 兩贖金保命脫險】以銀兩換取平安脫困，留得青山在", meta: "耗銀 120 · 談判籌贖 · 計謀 +2、定力 +5（惡徒有機率貪色撕毀贖約強留你作禁臠玩物，且脫困前亦可能遭強辱內射懷孕！）", prob: 100, costSilver: 120, action: "evt_lf_ab_ransom" }]),
           { title: "【中軟筋散動彈不得 · 暗室遭惡徒強行凌辱忍命圖報】力竭落入魔掌，牢記血仇待脫身後千倍討還", meta: "100% 免費 · 觸發完整暗寨受辱長篇劇情（可為單人或多人輪番強辱內射，且有機率被強留作禁臠玩物須自逃或滅敵脫困）· 定力 +3 · 記下血海深仇", prob: 100, action: "evt_lf_ab_yield" }
+        ]
+      },
+      {
+        id: "evt_fragrance_abduct", category: "chaos", tone: "crisis",
+        reqCond: () => heroHasFragrance && !!abductorNpc && !p.pregnancy && (p.postpartumRestDays || 0) <= 0 && !p.abductedByNpcId,
+        targetNpcId: abductorNpc ? abductorNpc.id : null,
+        targetNpcId2: rescueAllyNpc ? rescueAllyNpc.id : null,
+        title: "體有異香 · 宵小循芳設伏強擄入閣",
+        cg: CG_BANNERS.captive_chamber,
+        desc: `你生就「體有異香」，縱披重衣仍難掩衣袖間似蘭似麝的勾魂幽芳。今日行經${pref.name}僻靜竹巷時，惡徒「${abductorNpc ? abductorNpc.name : "狂徒"}」竟早買通地痞循著這縷異香尾隨半日，驟然於轉角撒出迷煙合圍，將你強行制伏擄入隱秘暗室，垂涎欲滴地逼近身前！`,
+        choices: [
+          { title: "【屏息凝神拔刃破圍 · 斬開伏兵殺出血路】絕不任人輕賤，拚死突圍", meta: `勝算 ${combatProb}% · 免費 · 成功突圍奪銀 +120 兩、軍功 +4、武藝 +2、聲望 +4；大敗負傷健康 -5 且高機率遭強留淪為「禁臠玩物」！`, prob: combatProb, action: "evt_lf_ab_fight" },
+          ...(rescueAllyNpc
+            ? [{ title: `【沿途暗留香帕玄玉記號 · 待「${rescueAllyNpc.name}」循跡殺到馳援】冷靜拖延靜候援軍破門`, meta: `100% 免費 · 摯交馳援 · 「${rescueAllyNpc.name}」友誼 +4、默契 +4、聲望 +3（援軍抵達前仍有遇辱或救主失敗淪為禁臠風險）`, prob: 100, action: "evt_lf_ab_rescue" }]
+            : [{ title: "【以重銀 120 兩周旋議贖脫身】先求平安歸府，日後再僱足護院暗衛清算", meta: "耗銀 120 · 計謀 +2、定力 +5（狂徒垂涎異香仍有機率撕約強留禁臠！）", prob: 100, costSilver: 120, action: "evt_lf_ab_ransom" }]),
+          { title: "【吸入迷煙渾身酥軟無力反抗 · 含恨記仇待脫困後千倍報復】隱忍求生", meta: "100% 免費 · 觸發完整暗閣凌辱長篇劇情並淪為禁臠玩物（可單人或多人輪番強辱） · 定力 +3 · 結下血仇", prob: 100, action: "evt_lf_ab_yield" }
         ]
       },
       {
@@ -5796,7 +5819,7 @@ const NarrativeEngine = (() => {
         targetNpcId2: rescueAllyNpc ? rescueAllyNpc.id : null,
         title: "子弟遇險 · 遊歷城郊慘遭惡匪擄走",
         cg: CG_BANNERS.night_raid,
-        desc: `驚變驟起！府中隨從渾身帶傷奔回報信：第 ${outingChild ? outingChild.generation : 2} 代子弟「${outingChild ? outingChild.name : "子弟"}」今午赴郊外踏青遊歷時，竟遭悍匪「${abductorNpc ? abductorNpc.name : "惡徒"}」伏擊擄走押往山腰破廟，賊人遣人丟來勒贖箭書限今夜子時回覆！`,
+        desc: `驚變驟起！府中隨從渾身帶傷奔回報信：第 ${outingChild ? outingChild.generation : 2} 代子弟「${outingChild ? outingChild.name : "子弟"}」今午赴郊外踏青遊歷時，${(outingChild && Array.isArray(outingChild.traits) && outingChild.traits.includes("體有異香")) ? "因天生「體有異香」幽芳四溢竟招惹悍匪垂涎，" : ""}遭「${abductorNpc ? abductorNpc.name : "惡徒"}」伏擊擄走押往山腰破廟，賊人遣人丟來勒贖箭書限今夜子時回覆！`,
         choices: [
           { title: `【親率府衛夜襲破廟 · 浴血奪回「${outingChild ? outingChild.name : "子弟"}」】身先士卒救子脫險，震懾群賊`, meta: `勝算 ${combatProb}% · 免費 · 成功救回子弟親情 +5、子弟武藝 +2、家主武藝 +2、聲望 +4；若夜襲失利不僅負傷健康 -5，成年子嗣（≥18歲）更可能被搶走淪為惡徒「禁臠玩物」，須待其自逃或滅掉對方方能救出！`, prob: combatProb, action: "evt_fm_ca_raid" },
           ...(rescueAllyNpc
@@ -6431,7 +6454,20 @@ const NarrativeEngine = (() => {
         }
       }
     }
-    const chosen = pick(tonePool.length ? tonePool : candidates);
+    let chosen = pick(tonePool.length ? tonePool : candidates);
+    // Protagonist with innate "體有異香" significantly attracts abduction & harassment ambush events when guards/escorts are light
+    if (heroHasFragrance && !p.abductedByNpcId && (p.postpartumRestDays || 0) <= 0) {
+      const fragIds = ["evt_fragrance_abduct", "evt_life_abducted", "evt_pas_bandit_abduct", "evt_pas_forced_banquet", "evt_pas_noble_harass"];
+      const fragPool = candidates.filter(e => fragIds.includes(e.id));
+      if (fragPool.length) {
+        const fragRisk = (typeof GameEngine !== "undefined" && GameEngine.getFragranceAbductRisk)
+          ? GameEngine.getFragranceAbductRisk(p, state).riskPct
+          : 22;
+        if (Math.random() < Math.min(0.42, Math.max(0.08, fragRisk / 100))) {
+          chosen = pick(fragPool);
+        }
+      }
+    }
 
     // Record recent history and streak tracking
     if (!Array.isArray(state.recentEvents)) state.recentEvents = [];
@@ -8051,6 +8087,34 @@ const NarrativeEngine = (() => {
     };
   }
 
+  // Build a tailored fragrance-lured abduction ambush event (used on travel, street stroll, or low-guard monthly checks)
+  function buildFragranceAbductEvent(state, abductorNpc, locationHint = "城郊荒道") {
+    if (!state || !state.player || !abductorNpc) return null;
+    const p = state.player;
+    const isFreeLive = n => !!(n && n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0));
+    const isBloodFeud = n => !!(n && n.relation === "血仇宿敵" && (n.affinity || 0) < 20);
+    const rescueAllyNpc = (state.npcs || []).find(n => isFreeLive(n) && !isBloodFeud(n) && n.id !== abductorNpc.id && (n.isSwornBrother || n.isSpouse || n.isSideConsort || (n.met && (n.affinity || 0) >= 60))) || null;
+    const guardBonus = (state.guards || 0) * 5 + (state.escortLevel || 0) * 8;
+    const combatProb = Math.min(92, Math.max(24, Math.round(30 + (p.stats.mar || 35) * 0.55 + guardBonus)));
+    return {
+      id: `evt_fragrance_ambush_${abductorNpc.id}_${state.date.totalDays}`,
+      title: "異香招劫 · 惡徒循芳截道強擄",
+      category: "chaos",
+      tone: "crisis",
+      cg: CG_BANNERS.captive_chamber,
+      targetNpcId: abductorNpc.id,
+      targetNpcId2: rescueAllyNpc ? rescueAllyNpc.id : null,
+      desc: `風送清芬，你天生「體有異香」的幽芳終究難以遮掩！途經「${locationHint}」時，兇悍歹徒「${abductorNpc.name}」竟率伏兵循香攔路、一舉衝散隨從將你逼入絕境，陰鷙的目光死死鎖定你泛著幽香的衣領，企圖當場將你強擄回暗閣充作玩物！`,
+      choices: [
+        { title: "【拔劍斬繩血戰突圍】拚盡武藝殺出重圍，絕不屈從", meta: `勝算 ${combatProb}% · 免費 · 成功突圍奪贓銀 +120 兩、軍功 +4、武藝 +2、聲望 +4；大敗負傷健康 -5 且高機率遭強留淪為「禁臠玩物」！`, prob: combatProb, action: "evt_lf_ab_fight" },
+        ...(rescueAllyNpc
+          ? [{ title: `【暗留香帕玄玉記號 · 靜待「${rescueAllyNpc.name}」循跡破門馳援】拖延時間盼援軍殺到`, meta: `100% 免費 · 摯交馳援 · 「${rescueAllyNpc.name}」友誼 +4、默契 +4、聲望 +3（援軍破門前仍有機率遭辱或遇伏淪為禁臠！）`, prob: 100, action: "evt_lf_ab_rescue" }]
+          : [{ title: "【冷靜周旋簽付 120 兩贖金保命脫險】破財消災再圖後報", meta: "耗銀 120 · 計謀 +2、定力 +5（惡徒垂涎異香仍有機率撕約強留禁臠！）", prob: 100, costSilver: 120, action: "evt_lf_ab_ransom" }]),
+        { title: "【中軟筋散動彈不得 · 含恨受制記下血仇】留命待日後雪恥", meta: "100% 免費 · 觸發完整暗室凌辱長篇劇情並淪為禁臠玩物（可單人或多人輪番強辱） · 定力 +3 · 結下血仇", prob: 100, action: "evt_lf_ab_yield" }
+      ]
+    };
+  }
+
   return {
     pick,
     getVoice,
@@ -8066,6 +8130,7 @@ const NarrativeEngine = (() => {
     buildColleagueHomeDrunkEvent,
     buildDrunkBanquetNpcStory,
     buildForcedViolationStory,
+    buildFragranceAbductEvent,
     ANCESTOR_DREAMS,
     generateLetter,
     generateChildLetter,
