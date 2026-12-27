@@ -1,4 +1,4 @@
-// Complete character name whitelist (720 names) and curated 469-portrait signature profiles.
+// Complete character name whitelist (720 names) and curated 472-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -77,7 +77,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "成瀬由紀彥", "篠宮紘司", "岩井卓人", "瀧俊介", "海野聰"
 ];
 
-// 469 Signature NPC profiles mapped 1-to-1 to npc_01..npc_469 across all 13 hairstyles,
+// 472 Signature NPC profiles mapped 1-to-1 to npc_01..npc_472 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -584,8 +584,11 @@ const FEATURED_NPC_PROFILES = [
   // 2 Newly Painted MESSIAH Long-Haired Pure-Human Ancient-Style Profiles (npc_465..npc_466)
   { name: "葛城拓人", role: "受", personality: "清冷克制", occId: "occ_courtesan", clanId: "clan_kuaiji", rank: 6, prefId: "pref_kuaiji", portraitKey: "npc_465", age: 19, stats: { lit: 90, mar: 62, com: 76, art: 98, sch: 86, cha: 99, luc: 76 }, traits: ["琴仙轉世", "體有異香"], bio: "栗褐流瀑長髮以素銀絲帶半束頂髻、琥珀金眸清冷帶憂的會稽絕色樂師與花肆公子，著素雪玄墨銀線白薔薇廣袖長袍佩白玉環，貌美孤高且琴藝超群，因歷經親故離散而心懷疏離防備，唯於樂聲與知音身畔偶卸心防。" },
   { name: "笹森遼太", role: "攻", personality: "朗潤赤誠", occId: "occ_storyteller", clanId: "clan_market", rank: 5, prefId: "pref_kuaiji", portraitKey: "npc_466", age: 19, stats: { lit: 78, mar: 84, com: 86, art: 92, sch: 78, cha: 95, luc: 90 }, traits: ["聲如鶯啼", "吉星高照"], bio: "烏黑亮直長髮以金緋絲帶高束馬尾、暖琥珀金眸笑意燦若驕陽的酒肆少東與樂坊弦師，著素白靛青暖赭鎏金雲紋儒俠袍，天真坦率、重情守諾，自年少聆聽知己琴音便結伴同行，縱陷險境亦誓死不離。" },
-  // 3 Newly Painted Kichiku Megane (Part 1) Long-Haired Pure-Human Ancient-Style Profiles (npc_467..npc_469)
+  // 6 Newly Painted Kichiku Megane Long-Haired Pure-Human Ancient-Style Profiles (npc_467..npc_472)
   { name: "佐伯克哉", role: "互攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_chenliu", rank: 8, prefId: "pref_chenliu", portraitKey: "npc_467", age: 24, stats: { lit: 94, mar: 78, com: 95, art: 84, sch: 98, cha: 98, luc: 88 }, traits: ["神機妙算", "巧舌如簧"], bio: "蜜金褐長髮束頂髻簪銀釵繫墨青長帶、架細框銀墨眼鏡而淺冰藍銳眸微噙危險笑意的京兆奇才幕僚，著深墨青碧絳金雲紋官儒袍，平日看似溫文守禮，一旦架上奇鏡便鋒芒畢露、運籌帷幄掌控全局。" },
   { name: "御堂孝典", role: "互攻", personality: "冷峻權貴", occId: "occ_noble", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_468", age: 28, stats: { lit: 96, mar: 80, com: 99, art: 90, sch: 97, cha: 99, luc: 86 }, traits: ["貴人之相", "商聖轉世"], bio: "淡紫煙薰流瀑長髮束古金髮冠繫深赭長帶、紫羅蘭冷眸高傲銳利的京師大商閥世卿，著深赭咖象牙白松綠鎏金重錦華袍，自律嚴苛、氣場懾人，唯在徹底動心時於冷峻表象下綻出熾烈深情。" },
-  { name: "片桐稔", role: "受", personality: "沉穩儒雅", occId: "occ_official", clanId: "clan_chenliu", rank: 6, prefId: "pref_chenliu", portraitKey: "npc_469", age: 43, stats: { lit: 90, mar: 66, com: 88, art: 84, sch: 86, cha: 94, luc: 84 }, traits: ["商聖轉世", "多子福澤"], bio: "灰綠褐長髮以苔綠石青絲帶低束腦後、溫潤榛褐雙眸含著謙和笑意的資深司務儒官，著苔綠淺青石青暗金竹雲寬袖官袍，年過不惑而性情敦厚體貼，處事圓融寬仁，令同僚如沐春風。" }
+  { name: "片桐稔", role: "受", personality: "沉穩儒雅", occId: "occ_official", clanId: "clan_chenliu", rank: 6, prefId: "pref_chenliu", portraitKey: "npc_469", age: 43, stats: { lit: 90, mar: 66, com: 88, art: 84, sch: 86, cha: 94, luc: 84 }, traits: ["商聖轉世", "多子福澤"], bio: "灰綠褐長髮以苔綠石青絲帶低束腦後、溫潤榛褐雙眸含著謙和笑意的資深司務儒官，著苔綠淺青石青暗金竹雲寬袖官袍，年過不惑而性情敦厚體貼，處事圓融寬仁，令同僚如沐春風。" },
+  { name: "本多憲二", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_chenliu", rank: 7, prefId: "pref_chenliu", portraitKey: "npc_470", age: 24, stats: { lit: 82, mar: 95, com: 80, art: 78, sch: 80, cha: 95, luc: 90 }, traits: ["天生神力", "吉星高照"], bio: "暖栗茶長髮以朱紅藏藍雙帶高束馬尾、暖棕明眸笑意朗闊的陳留武雅校尉，著米黃內領襯藏藍朱金雲紋交領武雅長袍，體魄健碩、赤誠仗義，對摯友肝膽相照，是眾人最可信賴的陽光支柱。" },
+  { name: "五十嵐太一", role: "受", personality: "朗潤赤誠", occId: "occ_storyteller", clanId: "clan_market", rank: 5, prefId: "pref_chenliu", portraitKey: "npc_471", age: 21, stats: { lit: 80, mar: 76, com: 82, art: 94, sch: 78, cha: 96, luc: 88 }, traits: ["聲如鶯啼", "絕世情種"], bio: "亮橘暖橙長髮以松綠鎏金絲帶低束腦後、熾琥珀明眸帶著幾分狡黠笑意的酒肆樂坊少年才子，著米黃松綠暖橘朱金雲紋交領勁袍，性情直率鮮活、口硬心軟，一旦認定心上人便全心依戀不離不棄。" },
+  { name: "須原秋紀", role: "受", personality: "清冷克制", occId: "occ_courtesan", clanId: "clan_guangling", rank: 6, prefId: "pref_guangling", portraitKey: "npc_472", age: 23, stats: { lit: 86, mar: 60, com: 78, art: 97, sch: 88, cha: 99, luc: 74 }, traits: ["冰肌玉骨", "體有異香"], bio: "淺紫銀灰流瀑長髮半束暮紫絲帶簪銀釵、淺紫琉璃美眸清冷微帶幽怨的廣陵絕色清倌樂師，著素銀墨黑暮紫銀線幽蘭雲紋廣袖長袍佩青玉墜，清冷孤寂中暗藏攝人心魄的脆弱魅惑。" }
 ];
