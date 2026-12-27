@@ -1,4 +1,4 @@
-// Complete character name whitelist (700 names) and curated 374-portrait signature profiles.
+// Complete character name whitelist (700 names) and curated 377-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -75,7 +75,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "奇里亞姆", "北村開"
 ];
 
-// 374 Signature NPC profiles mapped 1-to-1 to npc_01..npc_374 across all 13 hairstyles,
+// 377 Signature NPC profiles mapped 1-to-1 to npc_01..npc_377 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -482,5 +482,9 @@ const FEATURED_NPC_PROFILES = [
   { name: "巴洛克", role: "攻", personality: "冷峻權貴", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_372", age: 32, stats: { lit: 96, mar: 88, com: 82, art: 86, sch: 98, cha: 98, luc: 78 }, traits: ["貴人之相", "奇骨貫頂"], bio: "銀紫柔順長髮垂肩、蒼白俊顏眉間帶淡十字疤而冷藍銳眸威懾公堂的朝廷「死神」大檢察官，著高領玄黑暗紫銀花大氅朝袍，冷峻孤高卻嚴守法理尊嚴。" },
   // 2 Newly Painted Utawarerumono Long-Haired Pure-Human Ancient-Style Profiles (npc_373..npc_374)
   { name: "哈克奧羅", role: "攻", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_373", age: 28, stats: { lit: 96, mar: 92, com: 86, art: 84, sch: 98, cha: 96, luc: 92 }, traits: ["神機妙算", "貴人之相"], bio: "深藍長髮半束披肩、面覆刻紋素白古面具而溫厚棕眸澄澈沉靜的圖斯庫爾仁德明主，著雪白寶藍祥雲紋素袍，平易仁善卻在亂世之中以無雙大略護佑蒼生。" },
-  { name: "貝納威", role: "攻", personality: "端方克制", occId: "occ_general", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_374", age: 30, stats: { lit: 92, mar: 98, com: 82, art: 80, sch: 96, cha: 97, luc: 86 }, traits: ["武聖轉世", "奇骨貫頂"], bio: "煙灰柔長髮束銀藍頂冠簪、碧綠冷靜銳眸洞察戰局的侍大將軍，披雙白邊朱紅大氅襯藏青領雪白銀雲戰袍，治軍嚴明且忠誠無雙，唯偶因主君逸行而暗自操心。" }
+  { name: "貝納威", role: "攻", personality: "端方克制", occId: "occ_general", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_374", age: 30, stats: { lit: 92, mar: 98, com: 82, art: 80, sch: 96, cha: 97, luc: 86 }, traits: ["武聖轉世", "奇骨貫頂"], bio: "煙灰柔長髮束銀藍頂冠簪、碧綠冷靜銳眸洞察戰局的侍大將軍，披雙白邊朱紅大氅襯藏青領雪白銀雲戰袍，治軍嚴明且忠誠無雙，唯偶因主君逸行而暗自操心。" },
+  // 3 Newly Painted Tears to Tiara Long-Haired Pure-Human Ancient-Style Profiles (npc_375..npc_377)
+  { name: "亞羅溫", role: "攻", personality: "溫潤腹黑", occId: "occ_noble", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_375", age: 28, stats: { lit: 98, mar: 96, com: 88, art: 92, sch: 99, cha: 99, luc: 90 }, traits: ["神機妙算", "貴人之相"], bio: "雪白流瀑長髮束古金青玉冠、赤紅深邃眼眸含著慵懶從容笑意的千年醒世魔王君主，著玄黑絳領描金盤龍華袍，博古通今且舉手投足皆帶王者氣派。" },
+  { name: "亞薩爾", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_taiyuan", rank: 8, prefId: "pref_taiyuan", portraitKey: "npc_376", age: 20, stats: { lit: 76, mar: 97, com: 72, art: 72, sch: 82, cha: 94, luc: 88 }, traits: ["武聖轉世", "奇骨貫頂"], bio: "深栗長髮高束馬尾、湛藍明眸正直無畏的蓋爾部族第一少年猛士，著墨綠赭褐雪貂絨領古銅雲結武袍，重義守信且於亂世之中親護部眾與摯親。" },
+  { name: "塔利艾辛", role: "互攻", personality: "風流算計", occId: "occ_storyteller", clanId: "clan_danyang", rank: 6, prefId: "pref_danyang", portraitKey: "npc_377", age: 23, stats: { lit: 94, mar: 84, com: 82, art: 99, sch: 94, cha: 98, luc: 92 }, traits: ["琴仙轉世", "聲如鶯啼"], bio: "暖金微捲長髮以天青金絲帶半束、緋紅明眸蘊著溫潤詩意的遊方雅韻琴師與部族少主，著月白天青赭金卷雲寬袖華袍，妙語生花、一曲清歌令四座傾倒。" }
 ];
