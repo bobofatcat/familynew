@@ -1,4 +1,4 @@
-// Complete character name whitelist (720 names) and curated 464-portrait signature profiles.
+// Complete character name whitelist (720 names) and curated 466-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -77,7 +77,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "成瀬由紀彥", "篠宮紘司", "岩井卓人", "瀧俊介", "海野聰"
 ];
 
-// 464 Signature NPC profiles mapped 1-to-1 to npc_01..npc_464 across all 13 hairstyles,
+// 466 Signature NPC profiles mapped 1-to-1 to npc_01..npc_466 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -580,5 +580,8 @@ const FEATURED_NPC_PROFILES = [
   { name: "篠宮紘司", role: "互攻", personality: "沉穩儒雅", occId: "occ_general", clanId: "clan_nanjun", rank: 8, prefId: "pref_nanjun", portraitKey: "npc_461", age: 19, stats: { lit: 90, mar: 93, com: 84, art: 88, sch: 90, cha: 96, luc: 88 }, traits: ["武聖轉世", "貴人之相"], bio: "烏黑直長髮束頂髻繫絳金絲帶、深紫溫眸滿載關懷的書院舍長與弓術名將，著素白藏青絳紅金雲弓士長袍，端厚細心、百步穿楊，是眾學子最敬愛依賴的溫柔大兄。" },
   { name: "岩井卓人", role: "受", personality: "清雅病弱", occId: "occ_courtesan", clanId: "clan_kuaiji", rank: 6, prefId: "pref_kuaiji", portraitKey: "npc_462", age: 19, stats: { lit: 90, mar: 54, com: 70, art: 99, sch: 80, cha: 96, luc: 84 }, traits: ["琴仙轉世", "體弱多病"], bio: "淺棕柔長髮以赭帶低束斜垂肩側、琥珀金眸沉靜憂鬱的會稽天才丹青畫師，著米白墨青山水意韻寬袖長袍，寡言纖細易陷畫境，唯於筆墨與知音身畔展現靈動光彩。" },
   { name: "瀧俊介", role: "互攻", personality: "朗潤赤誠", occId: "occ_graincloth", clanId: "clan_nanhai", rank: 6, prefId: "pref_nanhai", portraitKey: "npc_463", age: 18, stats: { lit: 78, mar: 88, com: 92, art: 80, sch: 86, cha: 94, luc: 92 }, traits: ["商聖轉世", "吉星高照"], bio: "赤栗亮髮以松綠絲帶高束馬尾、翡翠明眸機靈爽朗的關西口音飛驛萬事通少東，著象牙松綠赤褐金邊輕便勁袍纏護腕，腳程如風、生意頭腦極佳，仗義重情有求必應。" },
-  { name: "海野聰", role: "受", personality: "溫柔忠犬", occId: "occ_healer", clanId: "clan_shu", rank: 8, prefId: "pref_shu", portraitKey: "npc_464", age: 26, stats: { lit: 97, mar: 58, com: 76, art: 88, sch: 92, cha: 95, luc: 88 }, traits: ["文魁轉世", "多子福澤"], bio: "暖橘褐微亂長髮以米白絲帶低束、架圓框細金絲眼鏡而翠綠溫眸澄澈如童的杏林本草奇才名醫，披素雪廣袖大氅襯淺草綠葉紋儒袍常捻芳草，性情迷糊和善，醫理造詣卻冠絕一時。" }
+  { name: "海野聰", role: "受", personality: "溫柔忠犬", occId: "occ_healer", clanId: "clan_shu", rank: 8, prefId: "pref_shu", portraitKey: "npc_464", age: 26, stats: { lit: 97, mar: 58, com: 76, art: 88, sch: 92, cha: 95, luc: 88 }, traits: ["文魁轉世", "多子福澤"], bio: "暖橘褐微亂長髮以米白絲帶低束、架圓框細金絲眼鏡而翠綠溫眸澄澈如童的杏林本草奇才名醫，披素雪廣袖大氅襯淺草綠葉紋儒袍常捻芳草，性情迷糊和善，醫理造詣卻冠絕一時。" },
+  // 2 Newly Painted MESSIAH Long-Haired Pure-Human Ancient-Style Profiles (npc_465..npc_466)
+  { name: "葛城拓人", role: "受", personality: "清冷克制", occId: "occ_courtesan", clanId: "clan_kuaiji", rank: 6, prefId: "pref_kuaiji", portraitKey: "npc_465", age: 19, stats: { lit: 90, mar: 62, com: 76, art: 98, sch: 86, cha: 99, luc: 76 }, traits: ["琴仙轉世", "體有異香"], bio: "栗褐流瀑長髮以素銀絲帶半束頂髻、琥珀金眸清冷帶憂的會稽絕色樂師與花肆公子，著素雪玄墨銀線白薔薇廣袖長袍佩白玉環，貌美孤高且琴藝超群，因歷經親故離散而心懷疏離防備，唯於樂聲與知音身畔偶卸心防。" },
+  { name: "笹森遼太", role: "攻", personality: "朗潤赤誠", occId: "occ_storyteller", clanId: "clan_market", rank: 5, prefId: "pref_kuaiji", portraitKey: "npc_466", age: 19, stats: { lit: 78, mar: 84, com: 86, art: 92, sch: 78, cha: 95, luc: 90 }, traits: ["聲如鶯啼", "吉星高照"], bio: "烏黑亮直長髮以金緋絲帶高束馬尾、暖琥珀金眸笑意燦若驕陽的酒肆少東與樂坊弦師，著素白靛青暖赭鎏金雲紋儒俠袍，天真坦率、重情守諾，自年少聆聽知己琴音便結伴同行，縱陷險境亦誓死不離。" }
 ];
