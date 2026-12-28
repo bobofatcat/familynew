@@ -1,7 +1,7 @@
 // World data catalog inspired by House of Legacy (Wu Jin You Shi Jia)
 // Adapted for an all-male ancient Chinese aristocratic clan legacy RPG.
 // Includes 4 casual + 5 official/marshal/princely-robe heterochromatic beauty protagonists, 11 heterochromatic child growth portraits,
-// 9 non-heterochromatic NPC-descendant child portraits, 566 distinct multi-age / multi-hairstyle /
+// 9 non-heterochromatic NPC-descendant child portraits, 570 distinct multi-age / multi-hairstyle /
 // multi-temperament adult NPC portraits, 41 painterly scene CG banners (incl. mansion, officialdom, farm, banquet, tomb, canal, academy, hunt, teahouse, fief, Jingbao press, opera playhouse, steamer wharf, exam hall, apothecary, lantern festival, wedding banquet, sworn oath, full-moon feast, captive chamber, secret pavilion, night raid & NP silk chamber),
 // and 16 interactive occupations.
 
@@ -112,9 +112,9 @@ const TEMPERAMENT_GROUPS = [
   }
 ];
 
-// 566 Distinct NPC Portrait entries spanning all 13 hairstyles, diverse ages (18-52), bone structures & all 15 temperaments
+// 570 Distinct NPC Portrait entries spanning all 13 hairstyles, diverse ages (18-52), bone structures & all 15 temperaments
 const NPC_PORTRAIT_CATALOG = [
-  { id: "npc_01", src: "assets/npc_01.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "俊秀公子" },
+  { id: "npc_01", src: "assets/npc_01.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "金茶帝冠皇紫龍袍天子" },
   { id: "npc_02", src: "assets/npc_02.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "灰青長髮翠冠書記" },
   { id: "npc_03", src: "assets/npc_03.jpg", hairstyle: "束髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "灰銀雙鬢酒紅袍檢察卿" },
   { id: "npc_04", src: "assets/npc_04.jpg", hairstyle: "半披髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "琥珀金眸玄袍宗主" },
@@ -136,7 +136,7 @@ const NPC_PORTRAIT_CATALOG = [
   { id: "npc_19", src: "assets/npc_19.jpg", hairstyle: "束髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "墨髮玄金冠紫眸權臣" },
   { id: "npc_20", src: "assets/npc_20.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "銀髮緋眸玄鴉梟雄" },
   { id: "npc_21", src: "assets/npc_21.jpg", hairstyle: "馬尾束髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "深褐挑白緋眸狩獵少" },
-  { id: "npc_22", src: "assets/npc_22.jpg", hairstyle: "短髮長辮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "精悍帥哥" },
+  { id: "npc_22", src: "assets/npc_22.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "銀藍玉簪青灰梅袍劍士" },
   { id: "npc_23", src: "assets/npc_23.jpg", hairstyle: "偏椎髻", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "豪邁綠林" },
   { id: "npc_24", src: "assets/npc_24.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "褐髮金鏡煙紫眸儒商" },
   { id: "npc_25", src: "assets/npc_25.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "栗髮紫琥珀眸少帥" },
@@ -165,9 +165,9 @@ const NPC_PORTRAIT_CATALOG = [
   { id: "npc_46", src: "assets/npc_46.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "墨褐長髮淚痣青袍師" },
   { id: "npc_47", src: "assets/npc_47.jpg", hairstyle: "半披髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "金髮重瞳貴莊家" },
   { id: "npc_48", src: "assets/npc_48.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "深棕玉冠墨藍牡丹公" },
-  { id: "npc_49", src: "assets/npc_49.jpg", hairstyle: "腦後扁束髮", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "邪魅黑風軍師" },
+  { id: "npc_49", src: "assets/npc_49.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "陰柔俊美、妖冶邪魅", beauty: "波浪赤髮金眸絳袍梟魅" },
   { id: "npc_50", src: "assets/npc_50.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "雪髮挑紅楓袍浪客" },
-  { id: "npc_51", src: "assets/npc_51.jpg", hairstyle: "幞頭", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "翰林清流學士" },
+  { id: "npc_51", src: "assets/npc_51.jpg", hairstyle: "束髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "青綠玉簪朱白梅袍才子" },
   { id: "npc_52", src: "assets/npc_52.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "青綠高尾金眸青龍將" },
   { id: "npc_53", src: "assets/npc_53.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "翠髮金瞳靈蛇藥仙" },
   { id: "npc_54", src: "assets/npc_54.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "黑髮玉簪素青蘭松士" },
@@ -176,22 +176,22 @@ const NPC_PORTRAIT_CATALOG = [
   { id: "npc_57", src: "assets/npc_57.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "藍紅長髮粉眸海俠" },
   { id: "npc_58", src: "assets/npc_58.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "墨藍高尾玄鐵甲游俠" },
   { id: "npc_59", src: "assets/npc_59.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "青角龍尊王孫" },
-  { id: "npc_60", src: "assets/npc_60.jpg", hairstyle: "腦後扁束髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "九州堪輿奇人" },
+  { id: "npc_60", src: "assets/npc_60.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "川渟岳峙、沉穩內斂", beauty: "銀灰青簪素青銀竹宰輔" },
   { id: "npc_61", src: "assets/npc_61.jpg", hairstyle: "辮束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "墨捲長辮金眸草原豪" },
   { id: "npc_62", src: "assets/npc_62.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "灰藍長髮淺藍眸少主" },
   { id: "npc_63", src: "assets/npc_63.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "深藍高尾金眸海國帥" },
   { id: "npc_64", src: "assets/npc_64.jpg", hairstyle: "束髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "栗褐長髮金眸禪修士" },
-  { id: "npc_65", src: "assets/npc_65.jpg", hairstyle: "幞頭", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "精明老練掌櫃" },
+  { id: "npc_65", src: "assets/npc_65.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "墨瀑素白金面明黃尚書" },
   { id: "npc_66", src: "assets/npc_66.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "藍紫星冠紫眸奇術師" },
   { id: "npc_67", src: "assets/npc_67.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "赤紅高尾金眸狼甲將" },
   { id: "npc_68", src: "assets/npc_68.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "玄白雙髮金眸玲琅師" },
-  { id: "npc_69", src: "assets/npc_69.jpg", hairstyle: "幞頭", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "緋袍鐵面判官" },
+  { id: "npc_69", src: "assets/npc_69.jpg", hairstyle: "馬尾束髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "墨髮低尾茶褐紅梅儒宗" },
   { id: "npc_70", src: "assets/npc_70.jpg", hairstyle: "披髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "赭褐長髮念珠醫僧" },
-  { id: "npc_71", src: "assets/npc_71.jpg", hairstyle: "丸子束髮半散髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "落拓山水畫師" },
+  { id: "npc_71", src: "assets/npc_71.jpg", hairstyle: "束髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "銀藍雀冠孔雀袍佩笛才" },
   { id: "npc_72", src: "assets/npc_72.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "墨髮水波藍白水行俠" },
-  { id: "npc_73", src: "assets/npc_73.jpg", hairstyle: "平髻", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "豪爽酒樓東家" },
+  { id: "npc_73", src: "assets/npc_73.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "黑尾刀疤靛褐豪俠副官" },
   { id: "npc_74", src: "assets/npc_74.jpg", hairstyle: "半披髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "胡茬葫蘆酒俠" },
-  { id: "npc_75", src: "assets/npc_75.jpg", hairstyle: "束髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "京華驕矜王孫" },
+  { id: "npc_75", src: "assets/npc_75.jpg", hairstyle: "束髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "靛髮銀冠寶藍菖蒲將軍" },
   { id: "npc_76", src: "assets/npc_76.jpg", hairstyle: "半披髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "霜鬢圓鏡大儒相" },
   { id: "npc_77", src: "assets/npc_77.jpg", hairstyle: "披髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "白髮赤角豪邁鬼王" },
   { id: "npc_78", src: "assets/npc_78.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "霜鬢長鬚劍聖老將" },
@@ -682,7 +682,11 @@ const NPC_PORTRAIT_CATALOG = [
   { id: "npc_563", src: "assets/npc_563.jpg", hairstyle: "束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "墨髮短鬚松綠火帶宿將" },
   { id: "npc_564", src: "assets/npc_564.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "芝蘭玉樹、面如冠玉", beauty: "墨髮玉簪水墨雲竹畫師" },
   { id: "npc_565", src: "assets/npc_565.jpg", hairstyle: "束髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "絳紅金冠碧眸流沙少主" },
-  { id: "npc_566", src: "assets/npc_566.jpg", hairstyle: "馬尾束髮", group: "清冷與出塵系", temperament: "川渟岳峙、沉穩內斂", beauty: "低尾淚溝玄墨赤雲劍卿" }
+  { id: "npc_566", src: "assets/npc_566.jpg", hairstyle: "馬尾束髮", group: "清冷與出塵系", temperament: "川渟岳峙、沉穩內斂", beauty: "低尾淚溝玄墨赤雲劍卿" },
+  { id: "npc_567", src: "assets/npc_567.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "淺金玉簪碧綠柳袍才俊" },
+  { id: "npc_568", src: "assets/npc_568.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "淺金玉簪赭金黛青侍郎" },
+  { id: "npc_569", src: "assets/npc_569.jpg", hairstyle: "半束垂髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "栗褐菊簪茶褐金菊宗主" },
+  { id: "npc_570", src: "assets/npc_570.jpg", hairstyle: "馬尾束髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "墨綠玉尾素雪明月狀元" }
 ];
 
 const NPC_PORTRAIT_MAP = Object.fromEntries(NPC_PORTRAIT_CATALOG.map(p => [p.id, p.src]));
@@ -717,7 +721,7 @@ const OCCUPATION_PORTRAIT_POOLS = {
     "npc_398", "npc_402", "npc_404", "npc_406", "npc_410", "npc_411", "npc_416", "npc_417",
     "npc_418", "npc_419", "npc_421", "npc_426", "npc_429", "npc_433", "npc_434", "npc_437",
     "npc_438", "npc_440", "npc_442", "npc_444", "npc_450", "npc_451", "npc_452", "npc_453",
-    "npc_455", "npc_457", "npc_459", "npc_460", "npc_465", "npc_467", "npc_468", "npc_470", "npc_472", "npc_473", "npc_474", "npc_475", "npc_477", "npc_480", "npc_481", "npc_483", "npc_484", "npc_487", "npc_490", "npc_492", "npc_493", "npc_496", "npc_500", "npc_501", "npc_504", "npc_510", "npc_511", "npc_512", "npc_514", "npc_516", "npc_517", "npc_518", "npc_524", "npc_525", "npc_530", "npc_531", "npc_532", "npc_535", "npc_536", "npc_541", "npc_544", "npc_546", "npc_547", "npc_550", "npc_551", "npc_553", "npc_555", "npc_556", "npc_558", "npc_560", "npc_564", "npc_565", "npc_566"
+    "npc_455", "npc_457", "npc_459", "npc_460", "npc_465", "npc_467", "npc_468", "npc_470", "npc_472", "npc_473", "npc_474", "npc_475", "npc_477", "npc_480", "npc_481", "npc_483", "npc_484", "npc_487", "npc_490", "npc_492", "npc_493", "npc_496", "npc_500", "npc_501", "npc_504", "npc_510", "npc_511", "npc_512", "npc_514", "npc_516", "npc_517", "npc_518", "npc_524", "npc_525", "npc_530", "npc_531", "npc_532", "npc_535", "npc_536", "npc_541", "npc_544", "npc_546", "npc_547", "npc_550", "npc_551", "npc_553", "npc_555", "npc_556", "npc_558", "npc_560", "npc_564", "npc_565", "npc_566", "npc_22", "npc_49", "npc_51", "npc_60", "npc_65", "npc_69", "npc_71", "npc_567", "npc_569", "npc_570"
   ],
   occ_official: [
     "npc_01", "npc_02", "npc_03", "npc_04", "npc_07", "npc_08", "npc_18", "npc_19",
@@ -738,7 +742,7 @@ const OCCUPATION_PORTRAIT_POOLS = {
     "npc_371", "npc_372", "npc_373", "npc_374", "npc_375", "npc_378", "npc_384", "npc_386",
     "npc_389", "npc_391", "npc_392", "npc_397", "npc_401", "npc_402", "npc_406", "npc_411",
     "npc_415", "npc_417", "npc_425", "npc_426", "npc_431", "npc_437", "npc_441", "npc_442",
-    "npc_450", "npc_455", "npc_458", "npc_459", "npc_467", "npc_468", "npc_469", "npc_470", "npc_473", "npc_477", "npc_478", "npc_479", "npc_486", "npc_487", "npc_488", "npc_493", "npc_494", "npc_499", "npc_504", "npc_508", "npc_509", "npc_511", "npc_512", "npc_516", "npc_519", "npc_529", "npc_532", "npc_534", "npc_539", "npc_544", "npc_546", "npc_547", "npc_553", "npc_555", "npc_557", "npc_558", "npc_560", "npc_563", "npc_564", "npc_565", "npc_566"
+    "npc_450", "npc_455", "npc_458", "npc_459", "npc_467", "npc_468", "npc_469", "npc_470", "npc_473", "npc_477", "npc_478", "npc_479", "npc_486", "npc_487", "npc_488", "npc_493", "npc_494", "npc_499", "npc_504", "npc_508", "npc_509", "npc_511", "npc_512", "npc_516", "npc_519", "npc_529", "npc_532", "npc_534", "npc_539", "npc_544", "npc_546", "npc_547", "npc_553", "npc_555", "npc_557", "npc_558", "npc_560", "npc_563", "npc_564", "npc_565", "npc_566", "npc_60", "npc_65", "npc_75", "npc_567", "npc_568", "npc_570"
   ],
   occ_general: [
     "npc_14", "npc_15", "npc_16", "npc_17", "npc_21", "npc_22", "npc_25", "npc_35",
@@ -759,7 +763,7 @@ const OCCUPATION_PORTRAIT_POOLS = {
     "npc_375", "npc_376", "npc_379", "npc_387", "npc_388", "npc_393", "npc_397", "npc_401",
     "npc_403", "npc_405", "npc_410", "npc_412", "npc_414", "npc_416", "npc_422", "npc_428",
     "npc_430", "npc_432", "npc_443", "npc_445", "npc_446", "npc_448", "npc_449", "npc_456",
-    "npc_460", "npc_461", "npc_470", "npc_476", "npc_482", "npc_485", "npc_487", "npc_489", "npc_491", "npc_493", "npc_496", "npc_497", "npc_498", "npc_503", "npc_505", "npc_506", "npc_507", "npc_509", "npc_520", "npc_523", "npc_528", "npc_531", "npc_536", "npc_537", "npc_542", "npc_543", "npc_544", "npc_545", "npc_548", "npc_549", "npc_550", "npc_553", "npc_555", "npc_556", "npc_558", "npc_559", "npc_560", "npc_561", "npc_562", "npc_563", "npc_565", "npc_566"
+    "npc_460", "npc_461", "npc_470", "npc_476", "npc_482", "npc_485", "npc_487", "npc_489", "npc_491", "npc_493", "npc_496", "npc_497", "npc_498", "npc_503", "npc_505", "npc_506", "npc_507", "npc_509", "npc_520", "npc_523", "npc_528", "npc_531", "npc_536", "npc_537", "npc_542", "npc_543", "npc_544", "npc_545", "npc_548", "npc_549", "npc_550", "npc_553", "npc_555", "npc_556", "npc_558", "npc_559", "npc_560", "npc_561", "npc_562", "npc_563", "npc_565", "npc_566", "npc_73", "npc_75"
   ],
   occ_peddler: [
     "npc_09", "npc_12", "npc_22", "npc_24", "npc_39", "npc_58", "npc_61", "npc_73",
@@ -775,7 +779,7 @@ const OCCUPATION_PORTRAIT_POOLS = {
     "npc_189", "npc_191", "npc_198", "npc_207", "npc_212", "npc_215", "npc_221", "npc_224",
     "npc_232", "npc_240", "npc_249", "npc_256", "npc_268", "npc_272", "npc_275", "npc_278",
     "npc_282", "npc_289", "npc_294", "npc_316", "npc_322", "npc_329", "npc_330", "npc_334",
-    "npc_426", "npc_468", "npc_480", "npc_484", "npc_504", "npc_508", "npc_510", "npc_512", "npc_515", "npc_535", "npc_538"
+    "npc_426", "npc_468", "npc_480", "npc_484", "npc_504", "npc_508", "npc_510", "npc_512", "npc_515", "npc_535", "npc_538", "npc_568"
   ],
   occ_broker: [
     "npc_04", "npc_07", "npc_10", "npc_12", "npc_18", "npc_20", "npc_24", "npc_40",
@@ -786,7 +790,7 @@ const OCCUPATION_PORTRAIT_POOLS = {
     "npc_244", "npc_249", "npc_250", "npc_256", "npc_270", "npc_272", "npc_276", "npc_280",
     "npc_282", "npc_284", "npc_294", "npc_308", "npc_309", "npc_335", "npc_342", "npc_343",
     "npc_350", "npc_356", "npc_383", "npc_390", "npc_392", "npc_402", "npc_423", "npc_438",
-    "npc_459", "npc_463", "npc_467", "npc_476", "npc_480", "npc_483", "npc_484", "npc_485", "npc_504", "npc_507", "npc_508", "npc_510", "npc_511", "npc_515", "npc_524", "npc_534", "npc_538", "npc_547", "npc_549", "npc_552", "npc_557"
+    "npc_459", "npc_463", "npc_467", "npc_476", "npc_480", "npc_483", "npc_484", "npc_485", "npc_504", "npc_507", "npc_508", "npc_510", "npc_511", "npc_515", "npc_524", "npc_534", "npc_538", "npc_547", "npc_549", "npc_552", "npc_557", "npc_568", "npc_569"
   ],
   occ_graincloth: [
     "npc_01", "npc_04", "npc_07", "npc_10", "npc_12", "npc_20", "npc_24", "npc_38",
@@ -796,7 +800,7 @@ const OCCUPATION_PORTRAIT_POOLS = {
     "npc_221", "npc_232", "npc_240", "npc_256", "npc_261", "npc_268", "npc_272", "npc_282",
     "npc_284", "npc_294", "npc_316", "npc_319", "npc_322", "npc_330", "npc_335", "npc_352",
     "npc_356", "npc_382", "npc_392", "npc_395", "npc_429", "npc_436", "npc_457", "npc_463",
-    "npc_466", "npc_469", "npc_471", "npc_481", "npc_486", "npc_497", "npc_522", "npc_524", "npc_528", "npc_538", "npc_552", "npc_562"
+    "npc_466", "npc_469", "npc_471", "npc_481", "npc_486", "npc_497", "npc_522", "npc_524", "npc_528", "npc_538", "npc_552", "npc_562", "npc_569"
   ],
   occ_storyteller: [
     "npc_01", "npc_03", "npc_05", "npc_06", "npc_09", "npc_11", "npc_12", "npc_22",
@@ -809,7 +813,7 @@ const OCCUPATION_PORTRAIT_POOLS = {
     "npc_311", "npc_314", "npc_321", "npc_328", "npc_343", "npc_350", "npc_355", "npc_362",
     "npc_366", "npc_371", "npc_377", "npc_381", "npc_383", "npc_385", "npc_388", "npc_390",
     "npc_394", "npc_413", "npc_423", "npc_424", "npc_427", "npc_432", "npc_447", "npc_448",
-    "npc_451", "npc_454", "npc_463", "npc_466", "npc_471", "npc_474", "npc_483", "npc_485", "npc_491", "npc_495", "npc_505", "npc_508", "npc_513", "npc_518", "npc_521", "npc_522", "npc_526", "npc_527", "npc_529", "npc_536", "npc_540", "npc_545", "npc_549", "npc_554", "npc_556", "npc_564"
+    "npc_451", "npc_454", "npc_463", "npc_466", "npc_471", "npc_474", "npc_483", "npc_485", "npc_491", "npc_495", "npc_505", "npc_508", "npc_513", "npc_518", "npc_521", "npc_522", "npc_526", "npc_527", "npc_529", "npc_536", "npc_540", "npc_545", "npc_549", "npc_554", "npc_556", "npc_564", "npc_69"
   ],
   occ_matchmaker: [
     "npc_01", "npc_06", "npc_12", "npc_28", "npc_38", "npc_42", "npc_43", "npc_46",
@@ -831,7 +835,7 @@ const OCCUPATION_PORTRAIT_POOLS = {
     "npc_234", "npc_235", "npc_236", "npc_243", "npc_271", "npc_273", "npc_277", "npc_284",
     "npc_287", "npc_288", "npc_310", "npc_315", "npc_318", "npc_320", "npc_325", "npc_331",
     "npc_404", "npc_406", "npc_407", "npc_413", "npc_415", "npc_420", "npc_435", "npc_436",
-    "npc_444", "npc_447", "npc_451", "npc_464", "npc_475", "npc_478", "npc_479", "npc_486", "npc_488", "npc_492", "npc_494", "npc_495", "npc_500", "npc_502", "npc_503", "npc_519", "npc_529", "npc_539", "npc_541", "npc_554"
+    "npc_444", "npc_447", "npc_451", "npc_464", "npc_475", "npc_478", "npc_479", "npc_486", "npc_488", "npc_492", "npc_494", "npc_495", "npc_500", "npc_502", "npc_503", "npc_519", "npc_529", "npc_539", "npc_541", "npc_554", "npc_570"
   ],
   occ_diviner: [
     "npc_03", "npc_04", "npc_13", "npc_26", "npc_27", "npc_30", "npc_32", "npc_33",
@@ -865,7 +869,7 @@ const OCCUPATION_PORTRAIT_POOLS = {
     "npc_267", "npc_275", "npc_278", "npc_293", "npc_297", "npc_303", "npc_311", "npc_314",
     "npc_321", "npc_328", "npc_368", "npc_377", "npc_380", "npc_382", "npc_385", "npc_396",
     "npc_398", "npc_399", "npc_407", "npc_418", "npc_419", "npc_421", "npc_433", "npc_434",
-    "npc_439", "npc_444", "npc_445", "npc_453", "npc_457", "npc_462", "npc_465", "npc_471", "npc_472", "npc_475", "npc_490", "npc_492", "npc_501", "npc_502", "npc_505", "npc_513", "npc_517", "npc_518", "npc_525", "npc_526", "npc_527", "npc_530", "npc_533", "npc_546", "npc_551", "npc_564"
+    "npc_439", "npc_444", "npc_445", "npc_453", "npc_457", "npc_462", "npc_465", "npc_471", "npc_472", "npc_475", "npc_490", "npc_492", "npc_501", "npc_502", "npc_505", "npc_513", "npc_517", "npc_518", "npc_525", "npc_526", "npc_527", "npc_530", "npc_533", "npc_546", "npc_551", "npc_564", "npc_71", "npc_567"
   ],
   occ_thug: [
     "npc_16", "npc_21", "npc_23", "npc_25", "npc_35", "npc_39", "npc_49", "npc_57",
