@@ -1,4 +1,4 @@
-// Complete character name whitelist (743 names) and curated 570-portrait signature profiles.
+// Complete character name whitelist (743 names) and curated 572-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -79,7 +79,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "安里", "西珀", "德洛斯", "平鯨", "米修", "千玄", "希亞紗", "伊凡", "烏因", "席爾", "達克托"
 ];
 
-// 570 Signature NPC profiles mapped 1-to-1 to npc_01..npc_570 across all 13 hairstyles,
+// 572 Signature NPC profiles mapped 1-to-1 to npc_01..npc_572 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -699,5 +699,8 @@ const FEATURED_NPC_PROFILES = [
   { name: "碧珀明", role: "受", personality: "驕矜風流", occId: "occ_official", clanId: "clan_danyang", rank: 7, prefId: "pref_danyang", portraitKey: "npc_567", age: 18, stats: { lit: 92, mar: 66, com: 80, art: 96, sch: 88, cha: 97, luc: 88 }, traits: ["琴仙轉世", "文魁轉世"], bio: "淺金栗長髮束碧玉金簪垂翠帶、清亮碧眸且雙耳綴碧玉釘的彩七家碧氏才俊，著碧綠淡青瓷金柳雲紋交領寬袖官袍佩碧玉牌，略帶少年傲氣卻勤勉崇賢，書畫藝才俱佳。" },
   { name: "景柚梨", role: "受", personality: "沉穩儒雅", occId: "occ_official", clanId: "clan_guangling", rank: 8, prefId: "pref_guangling", portraitKey: "npc_568", age: 27, stats: { lit: 94, mar: 62, com: 95, art: 84, sch: 94, cha: 95, luc: 86 }, traits: ["過目不忘", "商聖轉世"], bio: "淺金褐柔長髮束金玉官簪垂赭白帶、溫沉琥珀褐眸細緻精明的戶部侍郎，著淡赭金黛青素白金雲交領寬袖官袍佩白玉籌牌，沉穩幹練能讀懂黃奇人面具下所有心思，是朝廷財政中流砥柱。" },
   { name: "茶克洵", role: "受", personality: "溫柔忠犬", occId: "occ_noble", clanId: "clan_nanjun", rank: 8, prefId: "pref_nanjun", portraitKey: "npc_569", age: 21, stats: { lit: 88, mar: 74, com: 90, art: 86, sch: 86, cha: 95, luc: 90 }, traits: ["貴人之相", "福澤綿長"], bio: "溫潤栗褐長髮束金菊玉簪垂褐白帶、暖琥珀眸流露謙厚赤誠的茶氏新任宗主，著茶褐素米白金菊祥雲交領寬袖華袍佩琥珀金菊墜，溫良堅毅、不畏強權，被世人敬稱為「菊花君子」。" },
-  { name: "杜影月", role: "受", personality: "朗潤赤誠", occId: "occ_official", clanId: "clan_shu", rank: 8, prefId: "pref_shu", portraitKey: "npc_570", age: 18, stats: { lit: 99, mar: 62, com: 80, art: 88, sch: 94, cha: 96, luc: 90 }, traits: ["文魁轉世", "過目不忘"], bio: "墨綠青翠長髮束白玉素簪垂雪帶、澄澈清眸滿懷溫純慧心的本朝最年輕狀元州牧，著素雪淡青瓷銀月流雲交領寬袖儒袍佩白玉明月璧，謙遜仁厚愛民如子，胸藏驚世學養與岐黃奇脈。" }
+  { name: "杜影月", role: "受", personality: "朗潤赤誠", occId: "occ_official", clanId: "clan_shu", rank: 8, prefId: "pref_shu", portraitKey: "npc_570", age: 18, stats: { lit: 99, mar: 62, com: 80, art: 88, sch: 94, cha: 96, luc: 90 }, traits: ["文魁轉世", "過目不忘"], bio: "墨綠青翠長髮束白玉素簪垂雪帶、澄澈清眸滿懷溫純慧心的本朝最年輕狀元州牧，著素雪淡青瓷銀月流雲交領寬袖儒袍佩白玉明月璧，謙遜仁厚愛民如子，胸藏驚世學養與岐黃奇脈。" },
+  // 2 Newly Painted New Legend of the Twin Heroes Long-Haired Pure-Human Ancient-Style Profiles (npc_571..npc_572)
+  { name: "小魚兒", role: "互攻", personality: "風流算計", occId: "occ_general", clanId: "clan_shu", rank: 8, prefId: "pref_shu", portraitKey: "npc_571", age: 19, stats: { lit: 82, mar: 94, com: 92, art: 84, sch: 99, cha: 97, luc: 98 }, traits: ["神機妙算", "吉星高照"], bio: "墨黑微亂長髮以赤帶銀扣高束馬尾、左頰斜劃一道俊氣刀疤且笑意狡黠不羈的「天下第一聰明人」少俠，著靛藍暗紫古銀雲紋交領勁袍佩革腕與青玉雙魚佩，滿腹奇謀鬼點子卻暗懷赤誠俠義。" },
+  { name: "花無缺", role: "攻", personality: "端方克制", occId: "occ_noble", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_572", age: 19, stats: { lit: 96, mar: 98, com: 84, art: 97, sch: 94, cha: 99, luc: 88 }, traits: ["冰肌玉骨", "玉樹臨風"], bio: "烏黑直瀑長髮冠白玉移花銀冠垂冰藍雪帶、清貴絕塵如玉無瑕的移花宮少公子，著素雪淡冰藍銀花流雲交領寬袖錦袍腰佩白玉摺扇與玉花墜，溫潤謙和、武功蓋世，舉世無雙卻甘為至情柔腸。" }
 ];
