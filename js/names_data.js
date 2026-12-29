@@ -1,4 +1,4 @@
-// Complete character name whitelist (781 names) and curated 655-portrait signature profiles.
+// Complete character name whitelist (787 names) and curated 661-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -81,10 +81,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "法蘭西斯", "尤依", "查理", "聖蘭", "恩斯特", "梅爾", "維克多", "亞利歐斯", "萊恩", "尼克斯",
   "傑德", "修格", "盧涅", "貝爾納",
   "雷尼", "賽玖", "凱爾", "天宮瀬名", "悠楠",
-  "鷹士", "一之瀨蓮", "華原雅紀", "深水颯大", "橘劍之助", "神城綾人", "時田楓", "若月龍太郎", "木野村透"
+  "鷹士", "一之瀨蓮", "華原雅紀", "深水颯大", "橘劍之助", "神城綾人", "時田楓", "若月龍太郎", "木野村透",
+  "八重垣薙羽哉", "祇王", "伊織愁一郎", "利光高虎", "東雲霖", "安綱"
 ];
 
-// 655 Signature NPC profiles mapped 1-to-1 to npc_01..npc_655 across all 13 hairstyles,
+// 661 Signature NPC profiles mapped 1-to-1 to npc_01..npc_661 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -796,5 +797,12 @@ const FEATURED_NPC_PROFILES = [
   { name: "神城綾人", role: "受", personality: "清雅病弱", occId: "occ_noble", clanId: "clan_chenliu", rank: 10, prefId: "pref_chenliu", portraitKey: "npc_652", age: 19, stats: { lit: 98, mar: 60, com: 78, art: 98, sch: 92, cha: 99, luc: 78 }, traits: ["冰肌玉骨", "文魁轉世"], bio: "柔順栗褐長髮束白玉簪垂淡紫絲帶、溫柔霧紫眼眸含著淡雅憂思的陳留清貴病弱公子，著象牙淡紫銀梅紋交領寬袖儒袍手捧線裝古籍佩白玉璧，肌膚勝雪、溫文有禮，教人不由心生憐惜。" },
   { name: "時田楓", role: "受", personality: "清冷克制", occId: "occ_diviner", clanId: "clan_yizhou", rank: 8, prefId: "pref_yizhou", portraitKey: "npc_653", age: 18, stats: { lit: 94, mar: 74, com: 76, art: 96, sch: 94, cha: 98, luc: 88 }, traits: ["靈心慧眼", "冰肌玉骨"], bio: "深紫柔瀑長髮別銀楓葉簪垂絳紫絲帶、架細銀框眼鏡而澄澈紫眸幽遠如夢的奇門雅士，著暮紫煙銀楓葉紋交領廣袖長袍佩紫玉楓佩，言行天然神祕、氣韻清絕，宛若遠山秋楓般難以捉摸。" },
   { name: "若月龍太郎", role: "攻", personality: "外冷內熱", occId: "occ_healer", clanId: "clan_kuaiji", rank: 9, prefId: "pref_kuaiji", portraitKey: "npc_654", age: 27, stats: { lit: 92, mar: 82, com: 82, art: 90, sch: 92, cha: 98, luc: 88 }, traits: ["巧舌如簧", "神機妙算"], bio: "鋼藍長髮束烏銀冠、冷峻湛藍眼眸噙著幾分慵懶笑意的會稽杏林名醫，披雪白大袖醫袍內搭玄靛藥草紋交領長袍佩白玉藥葫蘆，看似散漫毒舌且善烹調藥膳，實則醫術高超、最重照拂病患。" },
-  { name: "木野村透", role: "互攻", personality: "朗潤赤誠", occId: "occ_storyteller", clanId: "clan_market", rank: 7, prefId: "pref_danyang", portraitKey: "npc_655", age: 18, stats: { lit: 88, mar: 80, com: 84, art: 98, sch: 86, cha: 97, luc: 94 }, traits: ["天縱英才", "福澤綿長"], bio: "暖金柔長髮束檀木金簪垂素青帶、清朗琥珀眼眸洋溢真摯溫情的丹陽竹馬畫師才子，著青苔象牙金卷紋交領長袍手持畫卷佩暖黃玉璧，歷經刻苦蛻變而風采煥發，始終溫柔相伴不離不棄。" }
+  { name: "木野村透", role: "互攻", personality: "朗潤赤誠", occId: "occ_storyteller", clanId: "clan_market", rank: 7, prefId: "pref_danyang", portraitKey: "npc_655", age: 18, stats: { lit: 88, mar: 80, com: 84, art: 98, sch: 86, cha: 97, luc: 94 }, traits: ["天縱英才", "福澤綿長"], bio: "暖金柔長髮束檀木金簪垂素青帶、清朗琥珀眼眸洋溢真摯溫情的丹陽竹馬畫師才子，著青苔象牙金卷紋交領長袍手持畫卷佩暖黃玉璧，歷經刻苦蛻變而風采煥發，始終溫柔相伴不離不棄。" },
+  // 6 Newly Painted Asaki, Yumemishi Long-Haired Pure-Human Ancient-Style Profiles (npc_656..npc_661)
+  { name: "八重垣薙羽哉", role: "攻", personality: "端方克制", occId: "occ_noble", clanId: "clan_yizhou", rank: 10, prefId: "pref_yizhou", portraitKey: "npc_656", age: 19, stats: { lit: 88, mar: 94, com: 84, art: 82, sch: 88, cha: 98, luc: 86 }, traits: ["龍章鳳姿", "武聖轉世"], bio: "栗褐長髮束玄金髮冠垂暗紅絲帶、沉穩暖褐雙眸剛毅而深情的山鄉望族少主，著深松青與琥珀褐金葉紋交領廣袖漢服佩古玉佩與長劍，年少擔起一鄉重任，外冷心熱而重諾守信。" },
+  { name: "祇王", role: "受", personality: "外冷內熱", occId: "occ_diviner", clanId: "clan_yizhou", rank: 9, prefId: "pref_yizhou", portraitKey: "npc_657", age: 18, stats: { lit: 94, mar: 86, com: 80, art: 92, sch: 94, cha: 99, luc: 90 }, traits: ["冰肌玉骨", "靈心慧眼"], bio: "煙灰銀高束長馬尾綴銀扣紺帶、澄澈藍眸藏著歷經滄桑之沉靜的清貴俊少年，著銀灰深藍仙鶴祥雲紋交領廣袖漢服佩蒼藍玉璧，貌雖年少卻心智老練沉穩，唯對認可之人死心護持。" },
+  { name: "伊織愁一郎", role: "攻", personality: "清冷克制", occId: "occ_diviner", clanId: "clan_chenliu", rank: 9, prefId: "pref_chenliu", portraitKey: "npc_658", age: 22, stats: { lit: 92, mar: 90, com: 76, art: 84, sch: 94, cha: 98, luc: 80 }, traits: ["心如止水", "靈心慧眼"], bio: "漆黑長直髮束烏銀簪垂墨帶、膚色蒼白而深邃墨褐雙眸靜謐幽冷的玄衣除祟雅士，著玄墨銀雲紋交領長袍外罩玄黑長披袍佩墨玉護佩，不善言辭卻始終默默擋在親近之人身前。" },
+  { name: "利光高虎", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_sanchuan", rank: 8, prefId: "pref_sanchuan", portraitKey: "npc_659", age: 18, stats: { lit: 80, mar: 94, com: 78, art: 82, sch: 84, cha: 97, luc: 90 }, traits: ["武聖轉世", "吉星高照"], bio: "亮蒼青高束長馬尾佩銀環藏青帶、明澈青眸鋒芒耀眼的熱血除祟少俠，著天青深藍雪白銀紋交領武衫配護腕與青松石玉佩，性情直爽傲氣而不失赤誠，危難關頭絕不退縮半步。" },
+  { name: "東雲霖", role: "攻", personality: "溫潤腹黑", occId: "occ_broker", clanId: "clan_blackmarket", rank: 9, prefId: "pref_nanjun", portraitKey: "npc_660", age: 27, stats: { lit: 94, mar: 82, com: 98, art: 92, sch: 99, cha: 99, luc: 90 }, traits: ["神機妙算", "巧舌如簧"], bio: "漆黑長髮束鎏金簪垂絳紅絲帶、架細金框眼鏡而金珀銳眸笑意難測的九州秘聞牙行名士，著絳紫玄墨織金雲紋交領華袍執描金烏木折扇佩琥珀金玉佩，風雅妖冶、消息靈通，談笑間洞察天下機密。" },
+  { name: "安綱", role: "攻", personality: "沉穩儒雅", occId: "occ_graincloth", clanId: "clan_yizhou", rank: 9, prefId: "pref_yizhou", portraitKey: "npc_661", age: 29, stats: { lit: 95, mar: 84, com: 95, art: 96, sch: 94, cha: 97, luc: 88 }, traits: ["福澤綿長", "文魁轉世"], bio: "深藍長髮束白玉銅簪垂藏青帶、常年雙目微彎含笑而氣度從容的望族大總管，著深藍素灰銀竹雲紋交領禮袍佩白玉牌佩，處事滴水不漏且廚藝絕倫，溫柔周全的笑意裡藏著深沉忠義。" }
 ];
