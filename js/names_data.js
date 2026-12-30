@@ -1,4 +1,4 @@
-// Complete character name whitelist (853 names) and curated 727-portrait signature profiles.
+// Complete character name whitelist (867 names) and curated 741-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -91,10 +91,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "柯諾爾", "萊伊",
   "崎山蓉司", "城沼哲雄", "三田睦", "翁長善彌", "上屋武彥",
   "瀨良垣蒼葉", "紅雀", "諾伊茲", "敏克", "庫利亞", "蓮",
-  "陶青樺", "孟元堅", "貴紗烙", "燕旺珂", "李琉舜", "朱緋真", "氷霧", "史銳慶", "使春", "李暫嶺", "彰欄", "白憐迅"
+  "陶青樺", "孟元堅", "貴紗烙", "燕旺珂", "李琉舜", "朱緋真", "氷霧", "史銳慶", "使春", "李暫嶺", "彰欄", "白憐迅",
+  "海德維希", "威貝納", "勞勒斯", "曹勒斯", "貝爾納·赫佐格", "艾尼爾", "菲迪南", "哈根", "席維歐", "阿什拉夫", "狄克", "堤莫", "彥斯", "艾德華"
 ];
 
-// 727 Signature NPC profiles mapped 1-to-1 to npc_01..npc_727 across all 13 hairstyles,
+// 741 Signature NPC profiles mapped 1-to-1 to npc_01..npc_741 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -886,5 +887,20 @@ const FEATURED_NPC_PROFILES = [
   { name: "使春", role: "受", personality: "溫柔忠犬", occId: "occ_healer", clanId: "clan_danyang", rank: 7, prefId: "pref_danyang", portraitKey: "npc_724", age: 20, stats: { lit: 88, mar: 74, com: 84, art: 90, sch: 84, cha: 97, luc: 94 }, traits: ["福澤綿長", "百毒不侵"], bio: "烏亮純黑長髮以春青絲帶半束配柔暖分層瀏海、溫潤深栗雙眸含著和煦笑意的江南杏林雅侍，著嫩春青象牙深栗竹雲交領長袍佩青玉佩，心思細膩、溫柔體貼，如春日暖陽般撫慰人心。" },
   { name: "李暫嶺", role: "攻", personality: "外冷內熱", occId: "occ_thug", clanId: "clan_chenliu", rank: 9, prefId: "pref_chenliu", portraitKey: "npc_725", age: 23, stats: { lit: 84, mar: 97, com: 78, art: 80, sch: 94, cha: 98, luc: 84 }, traits: ["心如止水", "武聖轉世"], bio: "深夜暗紫長髮半束配俐落碎分瀏海、冷冽紫晶雙眸沉靜銳利的陳留玄衣影衛，著玄墨暗紫冷銀回紋交領勁袍佩革腕銀扣，身手絕倫、行事低調果決，冰冷外殼下始終忠守心底所護之人。" },
   { name: "彰欄", role: "互攻", personality: "沉穩儒雅", occId: "occ_diviner", clanId: "clan_yizhou", rank: 10, prefId: "pref_yizhou", portraitKey: "npc_726", age: 28, stats: { lit: 99, mar: 90, com: 84, art: 98, sch: 99, cha: 99, luc: 96 }, traits: ["靈心慧眼", "心如止水"], bio: "香檳淡金長瀑髮以白玉雲簪配淺粉絲帶半挽、柔雅分瀏海映澄澈粉紅雙眸的隱世仙姿高師，著純珠白淡金淺粉仙鶴祥雲交領廣袖道袍佩白玉盤長結，通曉天機道法，微笑之間洞徹塵世因果。" },
-  { name: "白憐迅", role: "攻", personality: "端方克制", occId: "occ_general", clanId: "clan_nanjun", rank: 9, prefId: "pref_nanjun", portraitKey: "npc_727", age: 23, stats: { lit: 90, mar: 96, com: 80, art: 86, sch: 92, cha: 99, luc: 84 }, traits: ["武聖轉世", "玉樹臨風"], bio: "淺銀灰長髮以深靛絲帶配磨銀簪挽武髻、端整層次瀏海映清冷銀灰眼眸的南郡清貴少將，著冰白鉛藍灰銀回紋交領武袍佩護腕與玄鞘長劍，氣度清朗而略帶幽影，忠勇克己、劍意凜然。" }
+  { name: "白憐迅", role: "攻", personality: "端方克制", occId: "occ_general", clanId: "clan_nanjun", rank: 9, prefId: "pref_nanjun", portraitKey: "npc_727", age: 23, stats: { lit: 90, mar: 96, com: 80, art: 86, sch: 92, cha: 99, luc: 84 }, traits: ["武聖轉世", "玉樹臨風"], bio: "淺銀灰長髮以深靛絲帶配磨銀簪挽武髻、端整層次瀏海映清冷銀灰眼眸的南郡清貴少將，著冰白鉛藍灰銀回紋交領武袍佩護腕與玄鞘長劍，氣度清朗而略帶幽影，忠勇克己、劍意凜然。" },
+  // 14 Newly Painted Zettai Fukujuu Meirei Long-Haired Pure-Human Ancient-Style Profiles (npc_728..npc_741)
+  { name: "海德維希", role: "攻", personality: "溫潤腹黑", occId: "occ_noble", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_728", age: 23, stats: { lit: 96, mar: 88, com: 96, art: 94, sch: 99, cha: 99, luc: 88 }, traits: ["神機妙算", "龍章鳳姿"], bio: "及腰璨金長髮冠玄金藍寶冠垂深藍帶、湛藍銳眸笑意冰冷優雅的京城首富嫡子，著玄墨紺藍織金牡丹流雲交領廣袖華袍佩藍寶金帶，面容溫雅八面玲瓏，骨子裡卻冷酷腹黑最擅駕馭人心。" },
+  { name: "威貝納", role: "攻", personality: "桀驁剛烈", occId: "occ_general", clanId: "clan_sanchuan", rank: 9, prefId: "pref_sanchuan", portraitKey: "npc_729", age: 23, stats: { lit: 78, mar: 98, com: 80, art: 76, sch: 88, cha: 97, luc: 90 }, traits: ["武聖轉世", "天生神力"], bio: "微麥健朗膚色、煙銀灰長髮繫暗紅帶高束狂放武尾配飛揚碎瀏海的孤狼武將，鋼灰銳眸噙著桀驁痞笑，著炭灰暗絳冷銀回紋交領勁袍佩革腕，性情火爆率直卻重諾可靠、戰力悍勇無匹。" },
+  { name: "勞勒斯", role: "互攻", personality: "清冷克制", occId: "occ_general", clanId: "clan_taiyuan", rank: 10, prefId: "pref_taiyuan", portraitKey: "npc_730", age: 27, stats: { lit: 88, mar: 99, com: 78, art: 76, sch: 92, cha: 97, luc: 80 }, traits: ["心如止水", "武聖轉世"], bio: "淡金直長髮全數後梳冠古銅軍冠、金琥珀冷眸喜怒不形於色的「假面將軍」，著深橄欖玄墨古銅雲紋肩飾交領戰袍佩革腕與長劍，律己森嚴、沉默剛毅，冰冷假面下背負沉重過往。" },
+  { name: "曹勒斯", role: "受", personality: "清冷克制", occId: "occ_official", clanId: "clan_chenliu", rank: 10, prefId: "pref_chenliu", portraitKey: "npc_731", age: 26, stats: { lit: 99, mar: 84, com: 86, art: 92, sch: 99, cha: 99, luc: 82 }, traits: ["冰肌玉骨", "過目不忘"], bio: "純雪冰銀長髮繫冰藍絲帶配銳利分瀏海、冷豔玫瑰粉眸清高疏離的「冰之美貌」密探典籍官，著冰青雪白冷銀蓮雲交領廣袖儒袍手持古卷佩冰玉牌，言辭犀利毒舌，實則才智絕倫而身世堪憐。" },
+  { name: "貝爾納·赫佐格", role: "攻", personality: "溫潤腹黑", occId: "occ_pawnbroker", clanId: "clan_blackmarket", rank: 10, prefId: "pref_guangling", portraitKey: "npc_732", age: 28, stats: { lit: 90, mar: 86, com: 98, art: 92, sch: 98, cha: 99, luc: 90 }, traits: ["商聖轉世", "神機妙算"], bio: "煙灰長髮優雅後梳冠玄金髮冠、暖栗細眸含著從容縱容微笑的江湖名門黑市少主，著深酒紅玄墨古金牡丹雲紋交領華袍手持烏金折扇，行事紳士儒雅不尚暴力，卻憑手腕與胸襟令群雄折服。" },
+  { name: "艾尼爾", role: "受", personality: "朗潤赤誠", occId: "occ_noble", clanId: "clan_danyang", rank: 8, prefId: "pref_danyang", portraitKey: "npc_733", age: 18, stats: { lit: 90, mar: 66, com: 80, art: 94, sch: 78, cha: 99, luc: 94 }, traits: ["貴人之相", "福澤綿長"], bio: "暖陽燦金柔長髮繫素白絲帶配輕盈羽狀瀏海、澄澈金琥珀雙眸如天使純淨的豪門溫室少爺，著珠白天青淡金流雲交領廣袖雅袍佩暖琥珀玉環，天真赤誠毫無城府，綻放一笑便如晨曦破曉。" },
+  { name: "菲迪南", role: "受", personality: "驕矜風流", occId: "occ_noble", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_734", age: 21, stats: { lit: 88, mar: 74, com: 84, art: 96, sch: 80, cha: 99, luc: 92 }, traits: ["玉樹臨風", "體有異香"], bio: "波浪金長瀑髮冠鎏金薔薇簪垂緋帶且頂綴俏皮捲翹呆毛、粉紅明眸流光溢彩的愛花王孫公子，著象牙緋紅織金薔薇祥雲交領廣袖華袍手持紅薔薇，性情自戀浮誇又天然脫線，卻自帶純真貴氣。" },
+  { name: "哈根", role: "攻", personality: "外冷內熱", occId: "occ_healer", clanId: "clan_kuaiji", rank: 9, prefId: "pref_kuaiji", portraitKey: "npc_735", age: 28, stats: { lit: 97, mar: 80, com: 84, art: 88, sch: 96, cha: 99, luc: 88 }, traits: ["百毒不侵", "靈心慧眼"], bio: "純雪絲滑長髮以鈷藍絲帶配銀簪高束馬尾、冷冽蔚藍挑眸俊美難近的太醫院名醫，著純白青瓷深藍銀花仙鶴交領廣袖醫袍腰懸白玉藥葫蘆，醫術冠絕杏林、談吐優雅，冷淡表象下別有執著。" },
+  { name: "席維歐", role: "互攻", personality: "驕矜風流", occId: "occ_broker", clanId: "clan_blackmarket", rank: 9, prefId: "pref_guangling", portraitKey: "npc_736", age: 23, stats: { lit: 88, mar: 94, com: 92, art: 92, sch: 97, cha: 99, luc: 95 }, traits: ["靈心慧眼", "吉星高照"], bio: "深栗長髮束玄黑絲帶並額繫玄黑抹額、緋紅銳眸噙著自信促狹笑意的名震九州「黑十字」怪盜，著玄墨緋紅冷銀雲紋交領勁袍佩銀革護腕與紅穗，身手如魅、風流張揚，專為尋回故族奇珍而行。" },
+  { name: "阿什拉夫", role: "攻", personality: "霸道梟雄", occId: "occ_noble", clanId: "clan_nanhai", rank: 11, prefId: "pref_nanhai", portraitKey: "npc_737", age: 22, stats: { lit: 90, mar: 95, com: 96, art: 90, sch: 94, cha: 99, luc: 94 }, traits: ["龍章鳳姿", "鴻鵠之志"], bio: "健美褐膚、燦金披散長髮編雙縷金珠側辮配鎏金松石額冠的西域富國王儲，黃金銳眸高傲懾人，著純白松石綠鎏金太陽雲紋交領廣袖華袍腰佩寶飾短劍，尊貴狂放而極重血脈榮耀。" },
+  { name: "狄克", role: "攻", personality: "朗潤赤誠", occId: "occ_thug", clanId: "clan_nanjun", rank: 8, prefId: "pref_nanjun", portraitKey: "npc_738", age: 22, stats: { lit: 78, mar: 96, com: 82, art: 78, sch: 86, cha: 96, luc: 90 }, traits: ["天生神力", "武聖轉世"], bio: "色白挺拔、暖栗長髮以湛藍帶高束馬尾配蓬鬆碎瀏海的民間義俠自警頭領，湛藍挑眸熱血坦蕩、笑意爽朗，著靛藍赭褐古銅海浪雲紋交領勁袍佩編革帶與護腕，性烈固執卻最護百姓與弟兄。" },
+  { name: "堤莫", role: "受", personality: "驕矜風流", occId: "occ_courtesan", clanId: "clan_guangling", rank: 8, prefId: "pref_guangling", portraitKey: "npc_739", age: 18, stats: { lit: 84, mar: 70, com: 88, art: 98, sch: 90, cha: 99, luc: 90 }, traits: ["天生媚骨", "冰肌玉骨"], bio: "煙銀灰柔長髮別銀花簪垂梅紫絲帶配魅惑分瀏海、霧灰半垂美眸透出小惡魔笑意的廣陵頭牌清倌少年，著梅紫銀白淡藤花雲交領廣袖錦袍佩紫晶銀扣，叛逆冷俏而風情萬種，令諸多權貴傾倒。" },
+  { name: "彥斯", role: "互攻", personality: "朗潤赤誠", occId: "occ_storyteller", clanId: "clan_market", rank: 7, prefId: "pref_danyang", portraitKey: "npc_740", age: 20, stats: { lit: 80, mar: 94, com: 82, art: 88, sch: 80, cha: 96, luc: 94 }, traits: ["吉星高照", "天生神力"], bio: "暖栗長髮以翠綠素白絲帶高束馬尾配爽朗碎瀏海、澄澈琥珀橘眸洋溢陽光笑容的蹴鞠奇才少年，著象牙翠綠鎏金雲紋窄袖勁袍佩青玉環與布護腕，刻苦奮發、重家赤誠，渾身散發健朗朝氣。" },
+  { name: "艾德華", role: "受", personality: "清雅病弱", occId: "occ_diviner", clanId: "clan_yizhou", rank: 8, prefId: "pref_yizhou", portraitKey: "npc_741", age: 18, stats: { lit: 96, mar: 66, com: 76, art: 92, sch: 90, cha: 98, luc: 80 }, traits: ["文魁轉世", "心如止水"], bio: "暖橘銅柔長髮以深紺絲帶低束配端整分層瀏海、清透琥珀挑眸帶著沉靜微憂的清修書院優等少年，著深石青素白銀雲交領廣袖道袍懷抱線裝典籍腰佩念珠，寡言克己、純潔虔誠而深藏心結。" }
 ];
