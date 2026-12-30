@@ -1,4 +1,4 @@
-// Complete character name whitelist (906 names) and curated 818-portrait signature profiles.
+// Complete character name whitelist (909 names) and curated 821-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -99,10 +99,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "司狼神威", "有洙川空汰", "蒼軌征一狼", "皇昴流", "桃生封真", "麒飼遊人", "志勇草薙", "櫻塚星史郎", "玖月牙曉", "淺黃笙悟",
   "克雷夫", "菲利歐", "蘭提斯", "查凱多", "阿斯克特", "拉法卡", "伊格爾",
   "地場衛", "星野光", "大氣光", "夜天光", "艾利歐斯", "古幡元基",
-  "風摩洋介", "柳葉和也", "雨野拓郎"
+  "風摩洋介", "柳葉和也", "雨野拓郎",
+  "宇崎星夜", "加納望", "杜威"
 ];
 
-// 818 Signature NPC profiles mapped 1-to-1 to npc_01..npc_818 across all 13 hairstyles,
+// 821 Signature NPC profiles mapped 1-to-1 to npc_01..npc_821 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1000,5 +1001,9 @@ const FEATURED_NPC_PROFILES = [
   // 3 Newly Painted Wedding Peach Long-Haired Pure-Human Ancient-Style Profiles (npc_816..npc_818)
   { name: "風摩洋介", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_sanchuan", rank: 9, prefId: "pref_sanchuan", portraitKey: "npc_816", age: 19, stats: { lit: 80, mar: 97, com: 80, art: 78, sch: 86, cha: 97, luc: 92 }, traits: ["武聖轉世", "天生神力"], bio: "暖栗棕長髮以玄青絲帶高束武尾配躍動刺碎瀏海、明亮琥珀棕眸噙著爽朗笑意的疾風遊俠少年，著玄青素白古金雲紋交領勁袍佩革腕與碧玉環、手按收鞘長劍，平素嘴硬愛鬥嘴，臨危時卻義無反顧擋在心上人身前。" },
   { name: "柳葉和也", role: "攻", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_817", age: 20, stats: { lit: 95, mar: 92, com: 86, art: 94, sch: 92, cha: 99, luc: 94 }, traits: ["貴人之相", "玉樹臨風"], bio: "耀眼亮金長髮以天藍絲帶與白玉雲簪半束配溫雅中分瀏海、溫潤琥珀褐眸如春風和煦的聖園白馬世子，著月白天藍淡金雲紋交領廣袖華袍佩白玉鏤空墜，文武雙全、儀表堂堂，待人寬厚優雅而深藏守護正道之志。" },
-  { name: "雨野拓郎", role: "受", personality: "端方克制", occId: "occ_healer", clanId: "clan_kuaiji", rank: 7, prefId: "pref_kuaiji", portraitKey: "npc_818", age: 18, stats: { lit: 98, mar: 66, com: 88, art: 88, sch: 94, cha: 94, luc: 88 }, traits: ["文魁轉世", "過目不忘"], bio: "深褐柔順長髮以暗紅絲帶低束垂尾配清秀分瀏海、架細銀圓框眼鏡而溫潤暗褐雙眸透出謙謹神采的會稽博學書生，著米白青灰暗紅雲紋交領文袍懷執線裝典籍佩青玉墜，學識淵博、心思細膩，內向怯懦下卻為了珍視之人鼓起無比勇氣。" }
+  { name: "雨野拓郎", role: "受", personality: "端方克制", occId: "occ_healer", clanId: "clan_kuaiji", rank: 7, prefId: "pref_kuaiji", portraitKey: "npc_818", age: 18, stats: { lit: 98, mar: 66, com: 88, art: 88, sch: 94, cha: 94, luc: 88 }, traits: ["文魁轉世", "過目不忘"], bio: "深褐柔順長髮以暗紅絲帶低束垂尾配清秀分瀏海、架細銀圓框眼鏡而溫潤暗褐雙眸透出謙謹神采的會稽博學書生，著米白青灰暗紅雲紋交領文袍懷執線裝典籍佩青玉墜，學識淵博、心思細膩，內向怯懦下卻為了珍視之人鼓起無比勇氣。" },
+  // 3 Newly Painted Nurse Angel Ririka SOS Long-Haired Pure-Human Ancient-Style Profiles (npc_819..npc_821)
+  { name: "宇崎星夜", role: "攻", personality: "朗潤赤誠", occId: "occ_noble", clanId: "clan_sanchuan", rank: 8, prefId: "pref_sanchuan", portraitKey: "npc_819", age: 18, stats: { lit: 86, mar: 92, com: 80, art: 82, sch: 86, cha: 97, luc: 92 }, traits: ["福澤綿長", "吉星高照"], bio: "暖栗棕長髮以緋金絲帶半束配活潑碎瀏海、明亮溫潤琥珀棕眸透出赤誠笑意的星夜俠氣少年，著月白寶藍鎏金雲紋交領廣袖袍繫玄緋腰帶佩白玉環，重情護短、勇敢熱忱，始終如暖陽般默默守護在青梅竹馬身旁。" },
+  { name: "加納望", role: "攻", personality: "清冷克制", occId: "occ_official", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_820", age: 20, stats: { lit: 97, mar: 94, com: 86, art: 95, sch: 97, cha: 99, luc: 90 }, traits: ["貴人之相", "靈心慧眼"], bio: "暖赤橙長髮以淡紫絲帶與白玉雲簪半束配清俊中分瀏海、深邃紫羅蘭雙眸透出神祕氣度的異域貴冑使者，著純雪幽紫銀金雲紋交領廣袖華袍佩紫玉鏤空墜，冷峻優雅而心懷大愛，總於暗中指引並守護蒼生。" },
+  { name: "杜威", role: "攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_taiyuan", rank: 10, prefId: "pref_taiyuan", portraitKey: "npc_821", age: 21, stats: { lit: 84, mar: 98, com: 78, art: 86, sch: 90, cha: 98, luc: 88 }, traits: ["武聖轉世", "冰肌玉骨"], bio: "碧青藍綠長髮以玄銀絲帶高束武尾配輕盈垂額瀏海、清冽湛藍銳眸帶著幾分桀驁孤冷的絕代劍客，著玄紺孔雀青冷銀雲紋交領勁袍佩藍玉環與收鞘長劍，昔日曾為暗影刺客，終為真情所感而棄暗投明、仗劍護道。" }
 ];
