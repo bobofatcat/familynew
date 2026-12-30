@@ -1,4 +1,4 @@
-// Complete character name whitelist (903 names) and curated 815-portrait signature profiles.
+// Complete character name whitelist (906 names) and curated 818-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -98,10 +98,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "李小狼", "木之本桃矢", "柊澤艾利歐",
   "司狼神威", "有洙川空汰", "蒼軌征一狼", "皇昴流", "桃生封真", "麒飼遊人", "志勇草薙", "櫻塚星史郎", "玖月牙曉", "淺黃笙悟",
   "克雷夫", "菲利歐", "蘭提斯", "查凱多", "阿斯克特", "拉法卡", "伊格爾",
-  "地場衛", "星野光", "大氣光", "夜天光", "艾利歐斯", "古幡元基"
+  "地場衛", "星野光", "大氣光", "夜天光", "艾利歐斯", "古幡元基",
+  "風摩洋介", "柳葉和也", "雨野拓郎"
 ];
 
-// 815 Signature NPC profiles mapped 1-to-1 to npc_01..npc_815 across all 13 hairstyles,
+// 818 Signature NPC profiles mapped 1-to-1 to npc_01..npc_818 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -995,5 +996,9 @@ const FEATURED_NPC_PROFILES = [
   { name: "大氣光", role: "攻", personality: "端方克制", occId: "occ_official", clanId: "clan_chenliu", rank: 10, prefId: "pref_chenliu", portraitKey: "npc_812", age: 20, stats: { lit: 99, mar: 88, com: 90, art: 97, sch: 98, cha: 98, luc: 88 }, traits: ["文魁轉世", "神機妙算"], bio: "深栗棕柔順長髮露額後梳以紫金絲帶束高尾、垂兩縷修長鬢髮而沉靜紫羅蘭眸透出超然智識的詩書樂才，著月白黛藍梅紫鎏金交領廣袖文袍懷執詩卷佩紫玉墜，博學冷靜、理性克制，唯對知音與宿願懷抱熾熱忠誠。" },
   { name: "夜天光", role: "受", personality: "清冷克制", occId: "occ_courtesan", clanId: "clan_kuaiji", rank: 9, prefId: "pref_kuaiji", portraitKey: "npc_813", age: 18, stats: { lit: 92, mar: 86, com: 84, art: 98, sch: 92, cha: 99, luc: 90 }, traits: ["冰肌玉骨", "琴仙轉世"], bio: "銀白柔亮長髮以淺翠絲帶低束垂尾配輕盈覆額碎瀏海、清亮翠綠美眸略帶孤傲疏離神色的星光清雅公子，著純雪銀青翠雲交領廣袖華袍佩碧玉環與白穗，外表毒舌冷淡、不易親近，實則重情重義且最愛小動物。" },
   { name: "艾利歐斯", role: "受", personality: "溫柔忠犬", occId: "occ_diviner", clanId: "clan_yizhou", rank: 10, prefId: "pref_yizhou", portraitKey: "npc_814", age: 18, stats: { lit: 96, mar: 80, com: 78, art: 96, sch: 94, cha: 99, luc: 96 }, traits: ["靈心慧眼", "吉星高照"], bio: "純雪銀白長髮以香檳金帶半束配柔和羽瀏海、溫潤琥珀金橙雙眸澄澈聖潔的聖地大祭司少年，著純白香檳金雲日交領廣袖祭袍綴淺藍裡袖、手執青帶金珀晶墜，性情溫良虔誠，願以一身清輝守護世間美夢。" },
-  { name: "古幡元基", role: "互攻", personality: "務實忠誠", occId: "occ_graincloth", clanId: "clan_danyang", rank: 6, prefId: "pref_danyang", portraitKey: "npc_815", age: 21, stats: { lit: 88, mar: 74, com: 92, art: 86, sch: 84, cha: 96, luc: 94 }, traits: ["福澤綿長", "玉樹臨風"], bio: "暖陽亮金長髮以松綠絲帶低束配招牌微捲中分瀏海、溫和翠綠雙眸總帶著如沐春風笑意的丹陽茶樓溫厚東家兼儒生兄長，著月白松綠竹葉鎏金交領儒袍佩翠玉鏤空墜，體貼可靠、待人真誠，是眾人最信賴的知心兄長。" }
+  { name: "古幡元基", role: "互攻", personality: "務實忠誠", occId: "occ_graincloth", clanId: "clan_danyang", rank: 6, prefId: "pref_danyang", portraitKey: "npc_815", age: 21, stats: { lit: 88, mar: 74, com: 92, art: 86, sch: 84, cha: 96, luc: 94 }, traits: ["福澤綿長", "玉樹臨風"], bio: "暖陽亮金長髮以松綠絲帶低束配招牌微捲中分瀏海、溫和翠綠雙眸總帶著如沐春風笑意的丹陽茶樓溫厚東家兼儒生兄長，著月白松綠竹葉鎏金交領儒袍佩翠玉鏤空墜，體貼可靠、待人真誠，是眾人最信賴的知心兄長。" },
+  // 3 Newly Painted Wedding Peach Long-Haired Pure-Human Ancient-Style Profiles (npc_816..npc_818)
+  { name: "風摩洋介", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_sanchuan", rank: 9, prefId: "pref_sanchuan", portraitKey: "npc_816", age: 19, stats: { lit: 80, mar: 97, com: 80, art: 78, sch: 86, cha: 97, luc: 92 }, traits: ["武聖轉世", "天生神力"], bio: "暖栗棕長髮以玄青絲帶高束武尾配躍動刺碎瀏海、明亮琥珀棕眸噙著爽朗笑意的疾風遊俠少年，著玄青素白古金雲紋交領勁袍佩革腕與碧玉環、手按收鞘長劍，平素嘴硬愛鬥嘴，臨危時卻義無反顧擋在心上人身前。" },
+  { name: "柳葉和也", role: "攻", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_817", age: 20, stats: { lit: 95, mar: 92, com: 86, art: 94, sch: 92, cha: 99, luc: 94 }, traits: ["貴人之相", "玉樹臨風"], bio: "耀眼亮金長髮以天藍絲帶與白玉雲簪半束配溫雅中分瀏海、溫潤琥珀褐眸如春風和煦的聖園白馬世子，著月白天藍淡金雲紋交領廣袖華袍佩白玉鏤空墜，文武雙全、儀表堂堂，待人寬厚優雅而深藏守護正道之志。" },
+  { name: "雨野拓郎", role: "受", personality: "端方克制", occId: "occ_healer", clanId: "clan_kuaiji", rank: 7, prefId: "pref_kuaiji", portraitKey: "npc_818", age: 18, stats: { lit: 98, mar: 66, com: 88, art: 88, sch: 94, cha: 94, luc: 88 }, traits: ["文魁轉世", "過目不忘"], bio: "深褐柔順長髮以暗紅絲帶低束垂尾配清秀分瀏海、架細銀圓框眼鏡而溫潤暗褐雙眸透出謙謹神采的會稽博學書生，著米白青灰暗紅雲紋交領文袍懷執線裝典籍佩青玉墜，學識淵博、心思細膩，內向怯懦下卻為了珍視之人鼓起無比勇氣。" }
 ];
