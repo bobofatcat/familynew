@@ -1,4 +1,4 @@
-// Complete character name whitelist (877 names) and curated 779-portrait signature profiles.
+// Complete character name whitelist (877 names) and curated 781-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -97,7 +97,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "其扇晟尋", "蓼丸一貴", "東鄉遊馬", "白洲武彌", "我妻大河"
 ];
 
-// 779 Signature NPC profiles mapped 1-to-1 to npc_01..npc_779 across all 13 hairstyles,
+// 781 Signature NPC profiles mapped 1-to-1 to npc_01..npc_781 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -948,5 +948,8 @@ const FEATURED_NPC_PROFILES = [
   { name: "藍波", role: "互攻", personality: "驕矜風流", occId: "occ_noble", clanId: "clan_guangling", rank: 9, prefId: "pref_guangling", portraitKey: "npc_776", age: 19, stats: { lit: 84, mar: 92, com: 86, art: 90, sch: 86, cha: 98, luc: 92 }, traits: ["玉樹臨風", "福澤綿長"], bio: "濃密波浪捲漆黑長髮繫翠金絲帶、微垂翠綠美眸與右頰細小十文字痕流露慵懶風情的成年雷之守護者，著玄墨翠綠古金雷雲交領廣袖貴袍佩翠玉金扣，平日瀟灑愛鬧，關鍵時刻總以渾身雷霆氣勢扛下所有風波。" },
   { name: "笹川了平", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_taiyuan", rank: 9, prefId: "pref_taiyuan", portraitKey: "npc_777", age: 19, stats: { lit: 72, mar: 98, com: 76, art: 74, sch: 78, cha: 95, luc: 92 }, traits: ["天生神力", "武聖轉世"], bio: "銀白刺翹露額高束馬尾、熱血鋼灰雙眸與左眉上十文字拳傷朝氣十足的晴之守護者，著旭日晴金雪白古銅雲紋交領武袍配白布纏腕與旭日琥珀扣，拳風剛猛且懷抱「極限」熱忱，重情護妹、始終以赤誠振奮人心。" },
   { name: "雲雀恭彌", role: "攻", personality: "冷峻權貴", occId: "occ_general", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_778", age: 19, stats: { lit: 90, mar: 99, com: 84, art: 88, sch: 94, cha: 99, luc: 88 }, traits: ["武聖轉世", "心如止水"], bio: "漆黑柔順直長髮無冠低束深紫絲帶配招牌覆額碎直瀏海、冷冽青灰鳳眸孤傲難犯的雲之守護者，著玄墨深紫冷銀浮雲交領廣袖華袍佩浮雲紫玉佩，厭惡群聚、獨來獨往如天際浮雲，卻以絕強武力默默守護己方疆土。" },
-  { name: "六道骸", role: "攻", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_blackmarket", rank: 11, prefId: "pref_changsha", portraitKey: "npc_779", age: 20, stats: { lit: 96, mar: 96, com: 90, art: 98, sch: 99, cha: 99, luc: 90 }, traits: ["神機妙算", "靈心慧眼"], bio: "深靛藍長直髮頂起招牌鳳梨葉微翹髮束配銳利斜瀏海、右目緋紅左目蒼藍異瞳妖冶莫測的霧之守護者與絕代幻術師，著深靛霧銀暗紅蓮雲交領廣袖華袍執玄藍銀骨折扇佩紅蓮玉，神祕危險、虛實難辨，唯於笑意間操弄人心。" }
+  { name: "六道骸", role: "攻", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_blackmarket", rank: 11, prefId: "pref_changsha", portraitKey: "npc_779", age: 20, stats: { lit: 96, mar: 96, com: 90, art: 98, sch: 99, cha: 99, luc: 90 }, traits: ["神機妙算", "靈心慧眼"], bio: "深靛藍長直髮頂起招牌鳳梨葉微翹髮束配銳利斜瀏海、右目緋紅左目蒼藍異瞳妖冶莫測的霧之守護者與絕代幻術師，著深靛霧銀暗紅蓮雲交領廣袖華袍執玄藍銀骨折扇佩紅蓮玉，神祕危險、虛實難辨，唯於笑意間操弄人心。" },
+  // 2 Newly Painted Tsubasa: RESERVoir CHRoNiCLE Long-Haired Pure-Human Ancient-Style Profiles (npc_780..npc_781)
+  { name: "黑鋼", role: "攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_taiyuan", rank: 11, prefId: "pref_taiyuan", portraitKey: "npc_780", age: 25, stats: { lit: 82, mar: 99, com: 76, art: 74, sch: 90, cha: 97, luc: 86 }, traits: ["武聖轉世", "天生神力"], bio: "濃密刺翹漆黑長髮以暗紅帶高束武尾、微麥肌骨而冷峻紅眸銳氣逼人的日本國最強武將，著玄墨青灰銀龍赤雲交領重袍佩玄鐵皮腕與銀龍腰扣、手按收鞘銀龍古劍，平日寡言冷臉卻極重諾言，願為守護之人赴湯蹈火。" },
+  { name: "法伊", role: "受", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_kuaiji", rank: 11, prefId: "pref_kuaiji", portraitKey: "npc_781", age: 24, stats: { lit: 98, mar: 86, com: 86, art: 98, sch: 99, cha: 99, luc: 88 }, traits: ["冰肌玉骨", "神機妙算"], bio: "柔亮燦金羽層長髮繫晴藍絲帶配優雅側分瀏海、澄澈蒼藍美眸總噙著溫柔難測笑意的色雷斯國絕世術士，著雪白晴藍冷銀雲羽交領廣袖仙袍綴白狐絨袖邊佩蒼晶玉佩，談笑風生宛若春雪，溫雅面具下卻深藏萬千思緒。" }
 ];
