@@ -1,4 +1,4 @@
-// Complete character name whitelist (897 names) and curated 808-portrait signature profiles.
+// Complete character name whitelist (897 names) and curated 809-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -100,7 +100,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "克雷夫", "菲利歐", "蘭提斯", "查凱多", "阿斯克特", "拉法卡", "伊格爾"
 ];
 
-// 808 Signature NPC profiles mapped 1-to-1 to npc_01..npc_808 across all 13 hairstyles,
+// 809 Signature NPC profiles mapped 1-to-1 to npc_01..npc_809 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -985,5 +985,7 @@ const FEATURED_NPC_PROFILES = [
   { name: "悠", role: "受", personality: "朗潤赤誠", occId: "occ_healer", clanId: "clan_kuaiji", rank: 7, prefId: "pref_kuaiji", portraitKey: "npc_805", age: 18, stats: { lit: 96, mar: 66, com: 92, art: 94, sch: 94, cha: 97, luc: 92 }, traits: ["過目不忘", "靈心慧眼"], bio: "柔暖杏桃金長髮以青玉簪與淺綠絲帶半束配清秀中分垂頰瀏海、明澈晴藍眼眸洋溢靈氣的自稱「美少年天才」杏林才子，著米白嫩青草葉紋交領廣袖書生袍懷抱醫卷佩青玉墜，醫術廚藝兵法皆精，嘴毒心軟最善照料眾人。" },
   { name: "季夏", role: "受", personality: "端方克制", occId: "occ_noble", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_806", age: 20, stats: { lit: 90, mar: 96, com: 78, art: 92, sch: 84, cha: 99, luc: 92 }, traits: ["冰肌玉骨", "貴人之相"], bio: "雪白流瀑長髮以淺冰藍絲帶半束配覆右頰不對稱長瀏海、清澈天藍美眸端雅深情的白龍世家貴公子，著純雪冰藍銀鶴雲紋交領廣袖華袍佩白玉環，出身矜貴、潔身自愛且赤膽忠心，一腔純誠誓死護衛所尊之人。" },
   { name: "弦亞", role: "受", personality: "溫柔忠犬", occId: "occ_general", clanId: "clan_yizhou", rank: 9, prefId: "pref_yizhou", portraitKey: "npc_807", age: 19, stats: { lit: 78, mar: 95, com: 74, art: 84, sch: 86, cha: 98, luc: 88 }, traits: ["靈心慧眼", "心如止水"], bio: "湛藍柔長髮以藏青絲帶低束配微碎垂額瀏海、澄澈金珀眼眸綴以優雅朱紅眼角紋飾的青龍靜默劍客，著玄靛冷銀雲紋交領長袍披雪白狐裘肩領、腰佩青玉環與收鞘古劍，性情寡言害羞卻心懷極致溫柔，總於暗處默默守護。" },
-  { name: "翟鶴", role: "攻", personality: "驕矜風流", occId: "occ_courtesan", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_808", age: 25, stats: { lit: 92, mar: 97, com: 90, art: 98, sch: 94, cha: 99, luc: 92 }, traits: ["玉樹臨風", "巧舌如簧"], bio: "濃翠長髮以梅紫金邊絲帶高束馬尾配遮覆右目之妖冶長瀏海、微垂淺紫桃花眼噙著慵懶風流笑意的綠龍雅客，著月白深梅紫古金卷花交領廣袖華袍執金骨折扇佩紫玉墜，崇尚自由、言辭撩人，灑脫身姿下卻最重情義。" }
+  { name: "翟鶴", role: "攻", personality: "驕矜風流", occId: "occ_courtesan", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_808", age: 25, stats: { lit: 92, mar: 97, com: 90, art: 98, sch: 94, cha: 99, luc: 92 }, traits: ["玉樹臨風", "巧舌如簧"], bio: "濃翠長髮以梅紫金邊絲帶高束馬尾配遮覆右目之妖冶長瀏海、微垂淺紫桃花眼噙著慵懶風流笑意的綠龍雅客，著月白深梅紫古金卷花交領廣袖華袍執金骨折扇佩紫玉墜，崇尚自由、言辭撩人，灑脫身姿下卻最重情義。" },
+  // 1 Newly Painted Fushigi Yugi: Genbu Kaiden Long-Haired Pure-Human Ancient-Style Profile (npc_809)
+  { name: "紫義", role: "受", personality: "清冷克制", occId: "occ_official", clanId: "clan_crown", rank: 9, prefId: "pref_capital", portraitKey: "npc_809", age: 18, stats: { lit: 94, mar: 92, com: 84, art: 96, sch: 98, cha: 99, luc: 76 }, traits: ["冰肌玉骨", "神機妙算"], bio: "淡白金柔長髮繫皇紫絲帶配輕盈分層碎瀏海、細眉下紫藍冷眸清絕陰柔的俱東七星士討伐隊統領，著月白銀雲交領廣袖袍外披深紫長帛、腰懸紫玉環與細長佩劍，容顏纖麗似雪卻心性冷徹深沉，唯於執念前不擇手段。" }
 ];
