@@ -1,4 +1,4 @@
-// Complete character name whitelist (877 names) and curated 781-portrait signature profiles.
+// Complete character name whitelist (880 names) and curated 785-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -94,10 +94,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "陶青樺", "孟元堅", "貴紗烙", "燕旺珂", "李琉舜", "朱緋真", "氷霧", "史銳慶", "使春", "李暫嶺", "彰欄", "白憐迅",
   "海德維希", "威貝納", "勞勒斯", "曹勒斯", "貝爾納·赫佐格", "艾尼爾", "菲迪南", "哈根", "席維歐", "阿什拉夫", "狄克", "堤莫", "彥斯", "艾德華",
   "詹卡洛", "貝爾納多", "魯奇諾", "朱利奧", "伊萬",
-  "其扇晟尋", "蓼丸一貴", "東鄉遊馬", "白洲武彌", "我妻大河"
+  "其扇晟尋", "蓼丸一貴", "東鄉遊馬", "白洲武彌", "我妻大河",
+  "李小狼", "木之本桃矢", "柊澤艾利歐"
 ];
 
-// 781 Signature NPC profiles mapped 1-to-1 to npc_01..npc_781 across all 13 hairstyles,
+// 785 Signature NPC profiles mapped 1-to-1 to npc_01..npc_785 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -951,5 +952,10 @@ const FEATURED_NPC_PROFILES = [
   { name: "六道骸", role: "攻", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_blackmarket", rank: 11, prefId: "pref_changsha", portraitKey: "npc_779", age: 20, stats: { lit: 96, mar: 96, com: 90, art: 98, sch: 99, cha: 99, luc: 90 }, traits: ["神機妙算", "靈心慧眼"], bio: "深靛藍長直髮頂起招牌鳳梨葉微翹髮束配銳利斜瀏海、右目緋紅左目蒼藍異瞳妖冶莫測的霧之守護者與絕代幻術師，著深靛霧銀暗紅蓮雲交領廣袖華袍執玄藍銀骨折扇佩紅蓮玉，神祕危險、虛實難辨，唯於笑意間操弄人心。" },
   // 2 Newly Painted Tsubasa: RESERVoir CHRoNiCLE Long-Haired Pure-Human Ancient-Style Profiles (npc_780..npc_781)
   { name: "黑鋼", role: "攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_taiyuan", rank: 11, prefId: "pref_taiyuan", portraitKey: "npc_780", age: 25, stats: { lit: 82, mar: 99, com: 76, art: 74, sch: 90, cha: 97, luc: 86 }, traits: ["武聖轉世", "天生神力"], bio: "濃密刺翹漆黑長髮以暗紅帶高束武尾、微麥肌骨而冷峻紅眸銳氣逼人的日本國最強武將，著玄墨青灰銀龍赤雲交領重袍佩玄鐵皮腕與銀龍腰扣、手按收鞘銀龍古劍，平日寡言冷臉卻極重諾言，願為守護之人赴湯蹈火。" },
-  { name: "法伊", role: "受", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_kuaiji", rank: 11, prefId: "pref_kuaiji", portraitKey: "npc_781", age: 24, stats: { lit: 98, mar: 86, com: 86, art: 98, sch: 99, cha: 99, luc: 88 }, traits: ["冰肌玉骨", "神機妙算"], bio: "柔亮燦金羽層長髮繫晴藍絲帶配優雅側分瀏海、澄澈蒼藍美眸總噙著溫柔難測笑意的色雷斯國絕世術士，著雪白晴藍冷銀雲羽交領廣袖仙袍綴白狐絨袖邊佩蒼晶玉佩，談笑風生宛若春雪，溫雅面具下卻深藏萬千思緒。" }
+  { name: "法伊", role: "受", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_kuaiji", rank: 11, prefId: "pref_kuaiji", portraitKey: "npc_781", age: 24, stats: { lit: 98, mar: 86, com: 86, art: 98, sch: 99, cha: 99, luc: 88 }, traits: ["冰肌玉骨", "神機妙算"], bio: "柔亮燦金羽層長髮繫晴藍絲帶配優雅側分瀏海、澄澈蒼藍美眸總噙著溫柔難測笑意的色雷斯國絕世術士，著雪白晴藍冷銀雲羽交領廣袖仙袍綴白狐絨袖邊佩蒼晶玉佩，談笑風生宛若春雪，溫雅面具下卻深藏萬千思緒。" },
+  // 4 Newly Painted Cardcaptor Sakura Long-Haired Pure-Human Ancient-Style Profiles (npc_782..npc_785)
+  { name: "雪兔", role: "受", personality: "溫柔忠犬", occId: "occ_healer", clanId: "clan_danyang", rank: 8, prefId: "pref_danyang", portraitKey: "npc_782", age: 19, stats: { lit: 94, mar: 72, com: 82, art: 94, sch: 88, cha: 99, luc: 94 }, traits: ["冰肌玉骨", "福澤綿長"], bio: "月銀灰柔長髮無冠繫素白藍帶配溫柔側分瀏海、架細銀圓框眼鏡而淺褐暖眸洋溢和煦笑意的丹陽溫雅公子，著月白銀藍新月雲紋交領廣袖書生袍佩月華玉環，性情如春風明月般溫潤體貼，總能以柔聲細語撫慰人心。" },
+  { name: "李小狼", role: "攻", personality: "端方克制", occId: "occ_diviner", clanId: "clan_nanhai", rank: 10, prefId: "pref_nanhai", portraitKey: "npc_783", age: 18, stats: { lit: 92, mar: 96, com: 82, art: 86, sch: 94, cha: 98, luc: 92 }, traits: ["武聖轉世", "靈心慧眼"], bio: "暖栗刺層長髮以翠金編繩高束道門馬尾、澄澈金珀雙眸堅毅赤誠的嶺南道門望族李氏少主，著翠綠雪白鎏金雲紋交領道袍佩八卦羅盤玉佩與收鞘李氏古劍，精通奇門符劍與武藝，外剛內柔、重諾深情且從不輕言退縮。" },
+  { name: "木之本桃矢", role: "攻", personality: "外冷內熱", occId: "occ_official", clanId: "clan_danyang", rank: 9, prefId: "pref_danyang", portraitKey: "npc_784", age: 20, stats: { lit: 90, mar: 88, com: 88, art: 88, sch: 90, cha: 98, luc: 90 }, traits: ["靈心慧眼", "絕世情種"], bio: "深濃焦褐直長髮無冠繫暗緋絲帶配端整左分瀏海、深褐靜眸外冷內熱的丹陽俊逸長兄，著玄褐米白淡緋桃枝花紋交領漢袍佩桃枝暖玉佩，看似嘴硬愛逗人且不多言，實則天生靈感敏銳，始終傾盡全力守護至親與摯愛。" },
+  { name: "柊澤艾利歐", role: "攻", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_chenliu", rank: 11, prefId: "pref_chenliu", portraitKey: "npc_785", age: 18, stats: { lit: 99, mar: 86, com: 92, art: 96, sch: 99, cha: 99, luc: 96 }, traits: ["神機妙算", "過目不忘"], bio: "深紺藍長直髮冠鎏金日月小冠配中分垂鬢瀏海、架細長方眼鏡而深青灰眸洞徹天機的陳留星月大術士，著玄紺鎏金日月星辰交領廣袖道袍執星月折扇佩星盤玉扣，談吐謙和從容，運籌帷幄間早將萬象因果盡收眼底。" }
 ];
