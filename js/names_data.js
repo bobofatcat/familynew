@@ -1,4 +1,4 @@
-// Complete character name whitelist (890 names) and curated 795-portrait signature profiles.
+// Complete character name whitelist (897 names) and curated 802-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -96,10 +96,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "詹卡洛", "貝爾納多", "魯奇諾", "朱利奧", "伊萬",
   "其扇晟尋", "蓼丸一貴", "東鄉遊馬", "白洲武彌", "我妻大河",
   "李小狼", "木之本桃矢", "柊澤艾利歐",
-  "司狼神威", "有洙川空汰", "蒼軌征一狼", "皇昴流", "桃生封真", "麒飼遊人", "志勇草薙", "櫻塚星史郎", "玖月牙曉", "淺黃笙悟"
+  "司狼神威", "有洙川空汰", "蒼軌征一狼", "皇昴流", "桃生封真", "麒飼遊人", "志勇草薙", "櫻塚星史郎", "玖月牙曉", "淺黃笙悟",
+  "克雷夫", "菲利歐", "蘭提斯", "查凱多", "阿斯克特", "拉法卡", "伊格爾"
 ];
 
-// 795 Signature NPC profiles mapped 1-to-1 to npc_01..npc_795 across all 13 hairstyles,
+// 802 Signature NPC profiles mapped 1-to-1 to npc_01..npc_802 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -969,5 +970,13 @@ const FEATURED_NPC_PROFILES = [
   { name: "志勇草薙", role: "攻", personality: "務實忠誠", occId: "occ_general", clanId: "clan_yizhou", rank: 9, prefId: "pref_yizhou", portraitKey: "npc_792", age: 26, stats: { lit: 80, mar: 98, com: 78, art: 82, sch: 86, cha: 96, luc: 90 }, traits: ["天生神力", "福澤綿長"], bio: "寬肩偉岸、漆黑長髮低束林綠布帶配率直瀏海、深灰眼眸滿懷溫柔慈悲的大地守護者，著深林綠褐炭古銅山岳交領重袍佩玄革護腕與山林碧玉腰扣，武藝剛猛如岳卻最愛草木生靈，是最溫厚可靠的鐵血巨漢。" },
   { name: "櫻塚星史郎", role: "攻", personality: "溫潤腹黑", occId: "occ_healer", clanId: "clan_blackmarket", rank: 11, prefId: "pref_chenliu", portraitKey: "npc_793", age: 34, stats: { lit: 96, mar: 98, com: 90, art: 94, sch: 99, cha: 99, luc: 88 }, traits: ["神機妙算", "心如止水"], bio: "漆黑直長髮簪玄銀夜櫻簪配柔美中分瀏海、架細銀眼鏡而右淡灰盲眸與左深墨銳眸噙著溫雅笑意的「櫻塚護」絕世暗殺者，著玄墨夜櫻落英銀紋交領華袍佩櫻花玉扣，人前斯文如杏林雅士，實則冷酷莫測、唯獨牽動皇門宿怨。" },
   { name: "玖月牙曉", role: "受", personality: "清雅病弱", occId: "occ_diviner", clanId: "clan_yizhou", rank: 10, prefId: "pref_yizhou", portraitKey: "npc_794", age: 20, stats: { lit: 96, mar: 64, com: 74, art: 99, sch: 96, cha: 99, luc: 78 }, traits: ["冰肌玉骨", "靈心慧眼"], bio: "淡香檳金極長直髮無冠繫煙紫絲帶配輕盈中分瀏海、夢幻淡金琥珀雙眸流露哀婉空靈之色的地之龍「夢見」，著珠白煙紫月銀流雲交領廣袖仙袍佩月華夢珠墜，貌若易碎琉璃，長年於夢境中窺見九州未來命途。" },
-  { name: "淺黃笙悟", role: "攻", personality: "桀驁剛烈", occId: "occ_thug", clanId: "clan_blackmarket", rank: 9, prefId: "pref_nanjun", portraitKey: "npc_795", age: 20, stats: { lit: 82, mar: 96, com: 80, art: 82, sch: 88, cha: 97, luc: 86 }, traits: ["武聖轉世", "天生神力"], bio: "暖古銅棕刺碎長髮高束深藍絲帶馬尾配張揚斜碎瀏海、銳利茶琥珀雙眸不羈冷傲的水術悍將，著蒼濤深藍炭灰銀浪交領武袍佩玄革銀腕與蒼濤銀扣，孤傲桀驁、行如疾浪，於亂世激流中獨守一份不屈鋒芒。" }
+  { name: "淺黃笙悟", role: "攻", personality: "桀驁剛烈", occId: "occ_thug", clanId: "clan_blackmarket", rank: 9, prefId: "pref_nanjun", portraitKey: "npc_795", age: 20, stats: { lit: 82, mar: 96, com: 80, art: 82, sch: 88, cha: 97, luc: 86 }, traits: ["武聖轉世", "天生神力"], bio: "暖古銅棕刺碎長髮高束深藍絲帶馬尾配張揚斜碎瀏海、銳利茶琥珀雙眸不羈冷傲的水術悍將，著蒼濤深藍炭灰銀浪交領武袍佩玄革銀腕與蒼濤銀扣，孤傲桀驁、行如疾浪，於亂世激流中獨守一份不屈鋒芒。" },
+  // 7 Newly Painted Magic Knight Rayearth (CLAMP) Long-Haired Pure-Human Ancient-Style Profiles (npc_796..npc_802)
+  { name: "克雷夫", role: "受", personality: "清冷克制", occId: "occ_diviner", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_796", age: 24, stats: { lit: 99, mar: 86, com: 84, art: 96, sch: 99, cha: 99, luc: 92 }, traits: ["神機妙算", "龜年鶴壽"], bio: "淺紫銀柔長髮半束海藍絲帶與碧玉簪、額綴海藍寶金紋抹額而冰藍明眸清澈深邃的錫菲羅國師大導師，著月白霜藍淡金雲紋交領廣袖仙袍執錦軸書卷佩海藍玉環，駐顏不老、洞曉千載秘法，外冷沉靜卻始終傾力守護故國。" },
+  { name: "菲利歐", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_sanchuan", rank: 9, prefId: "pref_sanchuan", portraitKey: "npc_797", age: 21, stats: { lit: 82, mar: 96, com: 86, art: 82, sch: 90, cha: 97, luc: 92 }, traits: ["武聖轉世", "吉星高照"], bio: "翠綠碎瀏海長髮以暗褐絲帶半束垂尾、琥珀金眸噙著灑脫笑意且鼻梁與左頰帶清淺劍痕的遊俠世子，著象牙森綠古金卷草紋交領俠袍佩青玉環與收鞘長劍，豪爽機敏、重諾深情，浪跡江湖卻總於危難時挺身相護。" },
+  { name: "蘭提斯", role: "攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_taiyuan", rank: 11, prefId: "pref_taiyuan", portraitKey: "npc_798", age: 24, stats: { lit: 90, mar: 99, com: 80, art: 84, sch: 94, cha: 99, luc: 88 }, traits: ["武聖轉世", "奇骨貫頂"], bio: "漆黑微刺碎瀏長髮半束灰藍絲帶、深邃蔚藍銳眸清冷孤傲的錫菲羅唯一魔劍士，著玄墨冷銀雲紋交領武袍外披冰藍銀扣大氅、腰懸收鞘玄銀長劍，寡言內斂卻胸懷天下慈悲，願以手中利劍斬斷宿命枷鎖。" },
+  { name: "查凱多", role: "攻", personality: "偏執深情", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_799", age: 26, stats: { lit: 96, mar: 97, com: 88, art: 92, sch: 99, cha: 99, luc: 82 }, traits: ["龍章鳳姿", "神機妙算"], bio: "濃黑飛揚長髮高束玄銀紫晶小冠配銳利斜分瀏海、深邃紫羅蘭鳳眸冷峻威嚴的攝政大神官，著玄墨皇紫古金繁花交領廣袖重袍佩紫玉環，權傾朝野、殺伐決斷，冷酷表象下唯獨對所愛傾盡一切癡心。" },
+  { name: "阿斯克特", role: "受", personality: "溫柔忠犬", occId: "occ_noble", clanId: "clan_kuaiji", rank: 8, prefId: "pref_kuaiji", portraitKey: "npc_800", age: 19, stats: { lit: 90, mar: 84, com: 82, art: 92, sch: 88, cha: 97, luc: 92 }, traits: ["靈心慧眼", "福澤綿長"], bio: "溫潤栗棕長髮半束淺青絲帶配柔順分層瀏海、清澈翠綠雙眸滿載真摯暖意的會稽青衣公子，著象牙月青淡金雲紋交領廣袖儒袍手持竹骨折扇佩青玉墜，年少脫胎換骨、謙和赤誠，對珍視之人一往情深。" },
+  { name: "拉法卡", role: "攻", personality: "端方克制", occId: "occ_general", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_801", age: 27, stats: { lit: 84, mar: 99, com: 78, art: 80, sch: 88, cha: 97, luc: 90 }, traits: ["武聖轉世", "天生神力"], bio: "淺金直長髮以藏藍銀扣高束武尾配飄逸雙鬢、寶藍銳眸英氣堂堂且耳綴素銀細飾的禁軍第一劍豪統領，著鋼藍銀灰素白雲紋交領將袍佩青玉佩與收鞘長劍，忠肝義膽、武藝超群，如鋼鐵長城般護衛王都。" },
+  { name: "伊格爾", role: "互攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_danyang", rank: 11, prefId: "pref_danyang", portraitKey: "npc_802", age: 22, stats: { lit: 98, mar: 92, com: 90, art: 96, sch: 99, cha: 99, luc: 84 }, traits: ["冰肌玉骨", "神機妙算"], bio: "銀白淺金柔長髮以緋紅絲帶銀釦半束配優雅中分羽瀏海、溫潤琥珀金眸總噙著從容哀美笑意的奧托札姆總帥公子，著月白銀灰緋邊雲紋交領華袍外披銀繡肩氅佩白玉佩，智勇雙全、風華絕代，溫雅笑顏下背負著沉重家國使命。" }
 ];
