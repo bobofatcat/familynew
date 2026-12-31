@@ -114,7 +114,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "高里", "傑路剛帝士", "傑洛士"
 ];
 
-// 962 Signature NPC profiles mapped 1-to-1 to npc_01..npc_962 across all 13 hairstyles,
+// 963 Signature NPC profiles mapped 1-to-1 to npc_01..npc_963 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1182,5 +1182,7 @@ const FEATURED_NPC_PROFILES = [
   { name: "五道佳斗", role: "互攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_taiyuan", rank: 10, prefId: "pref_taiyuan", portraitKey: "npc_959", age: 25, stats: { lit: 86, mar: 93, com: 86, art: 84, sch: 90, cha: 96, luc: 94 }, traits: ["巧舌如簧", "吉星高照"], bio: "烏黑清爽微亂側分瀏海配橄欖金帶高束長馬尾、明亮琥珀榛棕眼眸常帶爽朗笑意的軍中副將，著軍青玄墨鎏銅雲紋交領廣袖武袍、一手執軍報書卷而一手按銅柄佩劍並懸琥珀玉環，為人開朗機敏、善解人意，最能化解僵局。" },
   { name: "辰石幸次", role: "受", personality: "溫柔忠犬", occId: "occ_noble", clanId: "clan_danyang", rank: 9, prefId: "pref_danyang", portraitKey: "npc_960", age: 20, stats: { lit: 90, mar: 84, com: 86, art: 88, sch: 84, cha: 95, luc: 86 }, traits: ["心如止水", "福澤綿長"], bio: "暖深栗棕長髮以黛藍絲帶半束、柔和偏左長瀏海配溫潤茶眸與極淡微雀斑的謙和世家次子，著黛藍藏青純雪古金雲紋交領廣袖儒袍、雙手恭謹捧持素絹書卷佩青白玉環，性情良善寬厚，雖生於嚴苛門第仍不改赤子仁心。" },
   { name: "辰石一志", role: "攻", personality: "風流算計", occId: "occ_noble", clanId: "clan_danyang", rank: 11, prefId: "pref_danyang", portraitKey: "npc_961", age: 26, stats: { lit: 94, mar: 86, com: 96, art: 94, sch: 97, cha: 98, luc: 90 }, traits: ["神機妙算", "巧舌如簧"], bio: "深酒紅紫褐微捲側分長髮以絳金絲帶與金雲簪半束、酒褐銳眸含著從容玩味笑意的世家少主，著絳紫玄金牡丹雲紋交領廣袖華袍、腰懸琥珀金玉佩並悠然執絳金摺扇，表面看似風流灑脫，實則眼光毒辣、暗藏深沉算略。" },
-  { name: "鶴木新", role: "攻", personality: "溫潤腹黑", occId: "occ_broker", clanId: "clan_guangling", rank: 11, prefId: "pref_guangling", portraitKey: "npc_962", age: 24, stats: { lit: 97, mar: 92, com: 98, art: 94, sch: 99, cha: 98, luc: 92 }, traits: ["靈心慧眼", "神機妙算"], bio: "溫雅微捲栗棕長髮以墨綠金帶半束、細金框古風眼鏡後一雙深翠綠眸清冷沉靜的商行少東兼隱世幻術師，著深墨綠鎏金仙鶴祥雲紋交領廣袖華袍、腰懸翠玉仙鶴佩並雙手輕執青金摺扇，舉止彬彬有禮，實則心思縝密、執念深沉。" }
+  { name: "鶴木新", role: "攻", personality: "溫潤腹黑", occId: "occ_broker", clanId: "clan_guangling", rank: 11, prefId: "pref_guangling", portraitKey: "npc_962", age: 24, stats: { lit: 97, mar: 92, com: 98, art: 94, sch: 99, cha: 98, luc: 92 }, traits: ["靈心慧眼", "神機妙算"], bio: "溫雅微捲栗棕長髮以墨綠金帶半束、細金框古風眼鏡後一雙深翠綠眸清冷沉靜的商行少東兼隱世幻術師，著深墨綠鎏金仙鶴祥雲紋交領廣袖華袍、腰懸翠玉仙鶴佩並雙手輕執青金摺扇，舉止彬彬有禮，實則心思縝密、執念深沉。" },
+  // 1 Newly Painted Shining Nikki (Xiao Yang / Shawn) Long-Haired Pure-Human Ancient-Style Profile (npc_963)
+  { name: "肖揚", role: "攻", personality: "驕矜風流", occId: "occ_noble", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_963", age: 20, stats: { lit: 84, mar: 86, com: 92, art: 96, sch: 88, cha: 98, luc: 92 }, traits: ["玉樹臨風", "巧舌如簧"], bio: "淺銀紫微亂斜碎瀏海配玄黑金邊絲帶半束長髮、銳利紫羅蘭眼眸噙著桀驁玩味笑意的世家少爺，著玄墨緋金菱格雲紋交領廣袖華袍、腰懸紫玉環穗並輕執玄緋摺扇，平日嘴硬傲氣、不拘禮法，對心上人卻深情護短至極。" }
 ];
