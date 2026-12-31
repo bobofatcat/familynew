@@ -103,10 +103,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "宇崎星夜", "加納望", "杜威",
   "進藤光", "藤原佐為", "塔矢亮", "加賀鐵男", "三谷祐輝", "和谷義高", "伊角慎一郎",
   "基拉", "亞斯蘭", "飛鳥真", "布拉加", "蔡爾", "亞路", "史汀",
-  "尼奧", "尼爾·巴里路", "海涅", "吉伯特", "伊撒古", "迪亞加", "尼哥路"
+  "尼奧", "尼爾·巴里路", "海涅", "吉伯特", "伊撒古", "迪亞加", "尼哥路",
+  "相模玲", "羽山秋人", "加村直澄"
 ];
 
-// 894 Signature NPC profiles mapped 1-to-1 to npc_01..npc_894 across all 13 hairstyles,
+// 897 Signature NPC profiles mapped 1-to-1 to npc_01..npc_897 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1093,5 +1094,9 @@ const FEATURED_NPC_PROFILES = [
   { name: "吉伯特", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_891", age: 32, stats: { lit: 99, mar: 82, com: 95, art: 96, sch: 99, cha: 99, luc: 90 }, traits: ["神機妙算", "巧舌如簧"], bio: "深栗棕波浪側分瀏海配暗金絲帶半束長髮、冷青灰雙眸溫文深邃而笑意莫測的當朝宰輔，著暗酒紅象牙白鎏金雲紋交領廣袖朝袍、手執白金折扇佩玉墜，辭令動人如春風化雨，胸中卻藏著重塑天下的宏大棋局。" },
   { name: "伊撒古", role: "攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_taiyuan", rank: 11, prefId: "pref_taiyuan", portraitKey: "npc_892", age: 19, stats: { lit: 90, mar: 98, com: 84, art: 84, sch: 94, cha: 99, luc: 90 }, traits: ["武聖轉世", "龍章鳳姿"], bio: "淺銀冰藍齊眉碎瀏海配米金絲帶高束尖冠馬尾、冷冽冰碧眼眸神情驕傲凜然的白衣統帥，著雪白深鋼藍鎏金雲紋交領廣袖將袍、手按長劍佩冰藍玉環，傲骨錚錚、口硬心軟，實則是極護同袍且治軍嚴明的名門俊傑。" },
   { name: "迪亞加", role: "攻", personality: "驕矜風流", occId: "occ_general", clanId: "clan_nanjun", rank: 10, prefId: "pref_nanjun", portraitKey: "npc_893", age: 19, stats: { lit: 84, mar: 95, com: 86, art: 86, sch: 90, cha: 97, luc: 92 }, traits: ["武聖轉世", "福澤綿長"], bio: "暖麥金色銳利碎瀏海配低束長馬尾、小麥俊顏配銳利碧綠眼眸噙著灑脫笑意的瀟灑武將，著玄灰橄欖綠素白古金雲紋交領廣袖武袍佩碧玉墜，表面玩世不恭而重情重義，歷經世事後更見豁達明辨之風度。" },
-  { name: "尼哥路", role: "受", personality: "溫柔忠犬", occId: "occ_storyteller", clanId: "clan_kuaiji", rank: 9, prefId: "pref_kuaiji", portraitKey: "npc_894", age: 18, stats: { lit: 94, mar: 90, com: 82, art: 99, sch: 90, cha: 98, luc: 84 }, traits: ["琴仙轉世", "冰肌玉骨"], bio: "深森墨綠柔順分層瀏海配米金絲帶半束長髮、溫潤碧綠眼眸漾著純淨暖笑的清雅樂師公子，著月白深玄墨綠暗紫鎏金雲紋交領廣袖袍、手執絲軸樂譜佩翠玉金穗，酷愛絲竹音律、性情溫良赤誠，為護摯友甘願奮不顧身。" }
+  { name: "尼哥路", role: "受", personality: "溫柔忠犬", occId: "occ_storyteller", clanId: "clan_kuaiji", rank: 9, prefId: "pref_kuaiji", portraitKey: "npc_894", age: 18, stats: { lit: 94, mar: 90, com: 82, art: 99, sch: 90, cha: 98, luc: 84 }, traits: ["琴仙轉世", "冰肌玉骨"], bio: "深森墨綠柔順分層瀏海配米金絲帶半束長髮、溫潤碧綠眼眸漾著純淨暖笑的清雅樂師公子，著月白深玄墨綠暗紫鎏金雲紋交領廣袖袍、手執絲軸樂譜佩翠玉金穗，酷愛絲竹音律、性情溫良赤誠，為護摯友甘願奮不顧身。" },
+  // 3 Newly Painted Kodocha (Kodomo no Omocha / Miho Obana) Long-Haired Pure-Human Ancient-Style Profiles (npc_895..npc_897)
+  { name: "相模玲", role: "受", personality: "務實忠誠", occId: "occ_broker", clanId: "clan_market", rank: 0, prefId: "pref_capital", portraitKey: "npc_895", age: 22, stats: { lit: 94, mar: 78, com: 97, art: 90, sch: 96, cha: 98, luc: 88 }, traits: ["神機妙算", "巧舌如簧"], bio: "深栗墨褐柔順長髮以藏青金邊絲帶半束配俐落側分瀏海、架古銅細框茶晶墨鏡而眉目溫潤英俊的能幹總管公子，著月白玄墨藏青鎏金雲紋交領廣袖袍、手執絲軸名冊佩琥珀玉環，為人細緻體貼、任勞任怨，舉手投足間盡顯可靠從容氣度。" },
+  { name: "羽山秋人", role: "攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_sanchuan", rank: 10, prefId: "pref_sanchuan", portraitKey: "npc_896", age: 18, stats: { lit: 84, mar: 98, com: 78, art: 82, sch: 90, cha: 99, luc: 90 }, traits: ["武聖轉世", "心如止水"], bio: "暖金褐色微亂碎層瀏海配玄藍絲帶半束長髮、銳利琥珀褐眸透著清冷孤傲與深藏溫柔的少年武學奇才，著玄墨素白古金雲紋交領廣袖武袍、手按玄銀長劍佩琥珀玉環，言辭寡少而內心赤誠，對認定之人始終沉默堅定相護。" },
+  { name: "加村直澄", role: "受", personality: "溫柔忠犬", occId: "occ_courtesan", clanId: "clan_guangling", rank: 9, prefId: "pref_guangling", portraitKey: "npc_897", age: 18, stats: { lit: 90, mar: 74, com: 86, art: 99, sch: 88, cha: 99, luc: 92 }, traits: ["琴仙轉世", "冰肌玉骨"], bio: "淺水銀藍蓬鬆分層瀏海配素白絲帶半束長髮、澄澈水藍眼眸漾著治癒暖笑的絕美樂師貴公子，著月白霧藍鎏金雲紋交領廣袖華袍、手執金鑲白玉橫笛佩冰藍玉環，姿容如玉且溫柔深情，總以清越笛音與誠摯陪伴撫慰人心。" }
 ];
