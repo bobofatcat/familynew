@@ -108,10 +108,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "須王環", "鳳鏡夜", "常陸院光", "常陸院馨", "埴之塚光邦", "銛之塚崇",
   "萊爾", "紅龍", "利保遜", "柏齊", "沙慈",
   "卡洛", "胡茲", "羅比", "沙亞", "歐巴", "卡利斯",
-  "真壁一騎", "皆城總士", "將陵僚", "春日井甲洋", "近藤劍司", "西尾暉"
+  "真壁一騎", "皆城總士", "將陵僚", "春日井甲洋", "近藤劍司", "西尾暉",
+  "草薙北斗", "出雲銀河", "吉良國進", "阿魯提亞", "史巴爾"
 ];
 
-// 937 Signature NPC profiles mapped 1-to-1 to npc_01..npc_937 across all 13 hairstyles,
+// 942 Signature NPC profiles mapped 1-to-1 to npc_01..npc_942 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1149,5 +1150,11 @@ const FEATURED_NPC_PROFILES = [
   { name: "將陵僚", role: "受", personality: "溫柔忠犬", occId: "occ_storyteller", clanId: "clan_kuaiji", rank: 9, prefId: "pref_kuaiji", portraitKey: "npc_934", age: 18, stats: { lit: 92, mar: 92, com: 84, art: 90, sch: 92, cha: 97, luc: 82 }, traits: ["心如止水", "靈心慧眼"], bio: "深栗墨褐蓬鬆微捲中分瀏海配松綠絲帶半束長髮、溫潤深茶褐眼眸盛滿赤誠與無畏勇氣的清朗少年，著米白松綠藏青古金雲紋交領廣袖袍、雙手輕捧青帶素絹書卷佩淺碧玉環，身處絕境仍微笑前行，以一紙遺書留存滿腔深情。" },
   { name: "春日井甲洋", role: "受", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_chenliu", rank: 10, prefId: "pref_chenliu", portraitKey: "npc_935", age: 18, stats: { lit: 92, mar: 94, com: 86, art: 90, sch: 90, cha: 97, luc: 86 }, traits: ["心如止水", "福澤綿長"], bio: "柔和淺茶亞麻中分長髮以天青絲帶高半束、溫柔暖茶眼眸清澄安靜的溫厚世家公子，著月白粉青鎏金雲紋交領廣袖華袍、手執淡青金扇佩碧青玉環，性情良善寬仁，歷經生死別離仍以無悔守護回應摯友呼喚。" },
   { name: "近藤劍司", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_sanchuan", rank: 11, prefId: "pref_sanchuan", portraitKey: "npc_936", age: 19, stats: { lit: 84, mar: 96, com: 88, art: 80, sch: 92, cha: 96, luc: 92 }, traits: ["武聖轉世", "福澤綿長"], bio: "暖栗棕張揚碎層瀏海配陶紅金帶高束馬尾、明亮琥珀茶眸閃爍開朗可靠笑意的前鋒主將，著雪白陶紅玄青鎏金雲紋交領廣袖將袍、手按赤金長劍佩琥珀玉環，從青澀少年歷練成獨當一面之隊長，重情重義令人安心。" },
-  { name: "西尾暉", role: "受", personality: "務實忠誠", occId: "occ_storyteller", clanId: "clan_guangling", rank: 9, prefId: "pref_guangling", portraitKey: "npc_937", age: 18, stats: { lit: 90, mar: 93, com: 84, art: 92, sch: 90, cha: 97, luc: 84 }, traits: ["靈心慧眼", "冰肌玉骨"], bio: "柔和淺亞麻棕圓弧蓬鬆齊層瀏海配煙緋絲帶半束長髮、清澈暖褐眼眸真誠靦腆的清秀工巧射手，著月白藏青煙緋鎏金雲紋交領廣袖袍、雙手輕捧紅帶圖卷佩暖玉環，溫順細心且箭藝精準，為護姊姊與同伴毅然挺身而出。" }
+  { name: "西尾暉", role: "受", personality: "務實忠誠", occId: "occ_storyteller", clanId: "clan_guangling", rank: 9, prefId: "pref_guangling", portraitKey: "npc_937", age: 18, stats: { lit: 90, mar: 93, com: 84, art: 92, sch: 90, cha: 97, luc: 84 }, traits: ["靈心慧眼", "冰肌玉骨"], bio: "柔和淺亞麻棕圓弧蓬鬆齊層瀏海配煙緋絲帶半束長髮、清澈暖褐眼眸真誠靦腆的清秀工巧射手，著月白藏青煙緋鎏金雲紋交領廣袖袍、雙手輕捧紅帶圖卷佩暖玉環，溫順細心且箭藝精準，為護姊姊與同伴毅然挺身而出。" },
+  // 5 Newly Painted GEAR Fighter Dendoh (Hirokazu Hisayuki) Long-Haired Pure-Human Ancient-Style Profiles (npc_938..npc_942)
+  { name: "草薙北斗", role: "受", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_938", age: 18, stats: { lit: 95, mar: 90, com: 86, art: 90, sch: 95, cha: 98, luc: 92 }, traits: ["神機妙算", "靈心慧眼"], bio: "暖栗棕整齊中分瀏海配寶藍白帶高半束長髮、溫潤茶褐眼眸閃爍聰慧冷靜光芒的清雅少年，著雪白寶藍鎏金雲紋交領廣袖袍、雙手輕持藍帶書卷佩藍玉白穗，行事細心沉著而重義護友，與銀河並肩守護家園安寧。" },
+  { name: "出雲銀河", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_taiyuan", rank: 10, prefId: "pref_taiyuan", portraitKey: "npc_939", age: 18, stats: { lit: 78, mar: 98, com: 82, art: 78, sch: 84, cha: 97, luc: 94 }, traits: ["武聖轉世", "天生神力"], bio: "深烏黑張揚上揚碎瀏海配朱金絲帶高束馬尾、明亮黑褐銳眸洋溢熾熱陽光笑意的武道館少主，著雪白朱紅玄墨鎏金龍雲紋交領廣袖武袍、手按赤金長劍佩紅琥珀玉環，熱血直率、拳腳剛猛，總憑一股赤子豪情衝鋒陷陣。" },
+  { name: "吉良國進", role: "攻", personality: "務實忠誠", occId: "occ_official", clanId: "clan_chenliu", rank: 10, prefId: "pref_chenliu", portraitKey: "npc_940", age: 24, stats: { lit: 94, mar: 88, com: 90, art: 86, sch: 94, cha: 97, luc: 90 }, traits: ["過目不忘", "福澤綿長"], bio: "烏黑深藍清爽側分長髮以藏藍絲帶半束、清澈湛藍眼眸透著穩重可靠氣度的巧匠都尉，著雪白藏藍冷銀古金雲紋交領廣袖袍、手執機關圖冊佩藍玉環，處事幹練且性情溫厚，無論朝堂軍務或後輩起居皆能妥帖周全。" },
+  { name: "阿魯提亞", role: "攻", personality: "冷峻權貴", occId: "occ_general", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_941", age: 26, stats: { lit: 94, mar: 99, com: 86, art: 90, sch: 96, cha: 99, luc: 86 }, traits: ["龍章鳳姿", "武聖轉世"], bio: "淺薄荷青綠流麗中分長髮以玄黑緋金帶半束、冷冽碧綠銳眸蘊藏王族傲骨與宿命哀愁的黑衣親王，著玄墨暗緋鎏金雲紋交領廣袖將袍、雙手穩按黑金長劍佩碧玉紅穗，劍勢凜然無雙，歷盡劫波後重拾守護至親之誓言。" },
+  { name: "史巴爾", role: "受", personality: "偏執深情", occId: "occ_noble", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_942", age: 17, stats: { lit: 92, mar: 96, com: 82, art: 94, sch: 92, cha: 99, luc: 86 }, traits: ["冰肌玉骨", "龍章鳳姿"], bio: "亮金柔順中分長髮以暗紅絲帶半束、眉心點綴赤金菱紋且清澈緋紅眼眸流露高傲與深情依戀的少年皇子，著純雪深紫緋金雲紋交領廣袖王袍、腰佩白金長劍與赤玉金穗，本性純粹赤誠，對兄長阿魯提亞懷抱無比執著之羈絆。" }
 ];
