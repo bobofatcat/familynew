@@ -111,10 +111,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "真壁一騎", "皆城總士", "將陵僚", "春日井甲洋", "近藤劍司", "西尾暉",
   "草薙北斗", "出雲銀河", "吉良國進", "阿魯提亞", "史巴爾",
   "八神太一", "石田大和", "泉光子郎", "城戶丈", "高石岳", "本宮大輔", "火田伊織", "一乘寺賢", "松田啟人", "李建良",
-  "高里", "傑路剛帝士", "傑洛士"
+  "高里", "傑路剛帝士", "傑洛士",
+  "秋月蒼真", "霧谷魁斗", "西園寺春人", "席恩", "奇爾連恩", "吉德", "杜雷哈特"
 ];
 
-// 970 Signature NPC profiles mapped 1-to-1 to npc_01..npc_970 across all 13 hairstyles,
+// 977 Signature NPC profiles mapped 1-to-1 to npc_01..npc_977 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1193,5 +1194,13 @@ const FEATURED_NPC_PROFILES = [
   { name: "裁度", role: "受", personality: "溫潤腹黑", occId: "occ_graincloth", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_968", age: 18, stats: { lit: 92, mar: 84, com: 97, art: 98, sch: 95, cha: 98, luc: 90 }, traits: ["巧舌如簧", "靈心慧眼"], bio: "清雅翡翠綠帶淺青挑染的微亂碎瀏海配玄金絲帶與金針髮簪半束長髮、澄澈碧綠眼眸精明考究的綢緞名家少主，著玄墨翡翠鎏金雲卉紋交領廣袖華袍、腰佩碧玉盤結並手執青金摺扇，裁衣度勢皆分毫不差，談笑間盡顯行商雅韻。" },
   { name: "費奧多爾", role: "互攻", personality: "清冷克制", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_969", age: 22, stats: { lit: 98, mar: 92, com: 94, art: 94, sch: 99, cha: 99, luc: 88 }, traits: ["龍章鳳姿", "神機妙算"], bio: "亞麻金微捲長髮配緋金絲帶與金雲髮簪半束、清澈湛藍眼眸透著高貴憂鬱氣息的北境帝王青年，著墨藍純雪緋金雲紋交領廣袖王袍、雙手輕持金帶詔書卷軸並懸藍寶金玉環，身負家國重任而神色端凝，舉手投足皆有王者氣度。" },
   // 1 Newly Painted Arknights Endfield (Camille Arnot / Camus) Long-Haired Pure-Human Ancient-Style Profile (npc_970)
-  { name: "卡繆", role: "攻", personality: "冷峻權貴", occId: "occ_noble", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_970", age: 24, stats: { lit: 95, mar: 96, com: 92, art: 92, sch: 97, cha: 99, luc: 88 }, traits: ["心如止水", "玉樹臨風"], bio: "冷調深青藍挑染淺青碎瀏海配玄緋絲帶與銀簪半束長髮、清冷青碧銳眸微點緋韻的疏離貴族大管家，著玄墨暗青緋邊鎏銀雲紋交領廣袖華袍、腰懸赤珠銀玉環並執玄緋摺扇，氣度孤高威嚴、手段雷厲風行，是最為可靠而莫測之護衛。" }
+  { name: "卡繆", role: "攻", personality: "冷峻權貴", occId: "occ_noble", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_970", age: 24, stats: { lit: 95, mar: 96, com: 92, art: 92, sch: 97, cha: 99, luc: 88 }, traits: ["心如止水", "玉樹臨風"], bio: "冷調深青藍挑染淺青碎瀏海配玄緋絲帶與銀簪半束長髮、清冷青碧銳眸微點緋韻的疏離貴族大管家，著玄墨暗青緋邊鎏銀雲紋交領廣袖華袍、腰懸赤珠銀玉環並執玄緋摺扇，氣度孤高威嚴、手段雷厲風行，是最為可靠而莫測之護衛。" },
+  // 7 Newly Painted Shining Wind (Tony Taka) Long-Haired Pure-Human Ancient-Style Profiles (npc_971..npc_977)
+  { name: "秋月蒼真", role: "攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_taiyuan", rank: 11, prefId: "pref_taiyuan", portraitKey: "npc_971", age: 18, stats: { lit: 88, mar: 98, com: 82, art: 86, sch: 90, cha: 99, luc: 90 }, traits: ["武聖轉世", "玉樹臨風"], bio: "銀白飄逸碎層瀏海配藏青絲帶半束長髮、璀璨琥珀金眸冷峻清朗的銀月劍士，著墨藍純雪鎏銀新月雲紋交領廣袖武袍、腰懸銀月青玉佩並手按玄銀佩劍，劍法凌厲如銀月清輝，雖曾因立場與摯友交鋒，心中始終重義守諾。" },
+  { name: "霧谷魁斗", role: "受", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_972", age: 17, stats: { lit: 88, mar: 95, com: 84, art: 86, sch: 88, cha: 98, luc: 96 }, traits: ["吉星高照", "靈心慧眼"], bio: "暖淺茶棕分層碎瀏海配天藍緋紅絲帶半束長髮、清澈暖茶眼眸洋溢真摯勇氣的七色心劍使，著純雪天青緋邊鎏金星雲紋交領廣袖武袍、腰佩暖金玉環並手按金柄長劍，心地純良真誠，能以羈絆化作心劍守護所珍視之人。" },
+  { name: "西園寺春人", role: "攻", personality: "端方克制", occId: "occ_official", clanId: "clan_chenliu", rank: 11, prefId: "pref_chenliu", portraitKey: "npc_973", age: 18, stats: { lit: 97, mar: 94, com: 92, art: 94, sch: 96, cha: 99, luc: 90 }, traits: ["文魁轉世", "龍章鳳姿"], bio: "亮金柔順側分長髮以藏青絲帶半束、清澈翠綠眼眸端方從容的名門劍道世家公子，著純雪藏青配碧綠細邊鎏金雲紋交領廣袖儒袍、腰佩翠玉環穗並輕執象牙金扇，文武全才、氣度高華，一舉一動皆恪守完美風範。" },
+  { name: "席恩", role: "互攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_kuaiji", rank: 11, prefId: "pref_kuaiji", portraitKey: "npc_974", age: 19, stats: { lit: 90, mar: 97, com: 84, art: 92, sch: 92, cha: 99, luc: 92 }, traits: ["心如止水", "武聖轉世"], bio: "深紫羅蘭碎層長髮以純白玄黑雙色絲帶半束、深邃紫羅蘭明眸蘊含雙生光暗氣韻的少年劍客，著純雪玄墨紫銀龍紋交領廣袖雙色武袍、腰懸陰陽玉佩並手按紫銀長劍，外表清冷神祕，內心實則溫柔重情而無畏宿命。" },
+  { name: "奇爾連恩", role: "攻", personality: "清冷克制", occId: "occ_diviner", clanId: "clan_guangling", rank: 11, prefId: "pref_guangling", portraitKey: "npc_975", age: 24, stats: { lit: 98, mar: 92, com: 88, art: 96, sch: 99, cha: 99, luc: 84 }, traits: ["神機妙算", "冰肌玉骨"], bio: "霜雪銀灰微中分長髮配銀霜髮冠與墨藍絲帶、冰藍寒眸冷冽孤高的帝國軍師，著冰藍黛青純雪鎏銀雪花雲紋交領廣袖華袍、腰懸冰晶青玉佩並執銀藍摺扇，算略冰冷無情、氣韻清絕如嚴冬飛雪，唯對同胞懷抱深沉執念。" },
+  { name: "吉德", role: "攻", personality: "桀驁剛烈", occId: "occ_general", clanId: "clan_sanchuan", rank: 11, prefId: "pref_sanchuan", portraitKey: "npc_976", age: 23, stats: { lit: 86, mar: 99, com: 80, art: 84, sch: 88, cha: 97, luc: 80 }, traits: ["天生神力", "武聖轉世"], bio: "烏黑銳利碎層長髮以深紫絲帶半束、熾烈赤紫雷眸透著悲壯威煞之氣的黑雷魔劍士，著玄墨暗紫鎏金龍雷雲紋交領廣袖將袍、腰懸紫玉佩並緊握金柄聖劍，身負王族亡魂與不朽劍咒，戰意凜然卻難掩高貴劍心。" },
+  { name: "杜雷哈特", role: "攻", personality: "霸道梟雄", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_977", age: 21, stats: { lit: 96, mar: 99, com: 94, art: 92, sch: 98, cha: 99, luc: 92 }, traits: ["龍章鳳姿", "鴻鵠之志"], bio: "璀璨帝王金長髮戴黃金帝冠並垂緋金長帶、威嚴金綠帝眸神色睥睨群雄的黃金心劍皇帝，著赤金玄邊金龍祥雲紋交領廣袖帝袍、腰佩金玉印環並按龍首金柄寶劍，智勇兼備且雄心萬丈，誓以鐵腕重塑天下秩序。" }
 ];
