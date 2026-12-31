@@ -1,4 +1,4 @@
-// Complete character name whitelist (916 names) and curated 828-portrait signature profiles.
+// Complete character name whitelist (916 names) and curated 831-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -104,7 +104,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "進藤光", "藤原佐為", "塔矢亮", "加賀鐵男", "三谷祐輝", "和谷義高", "伊角慎一郎"
 ];
 
-// 828 Signature NPC profiles mapped 1-to-1 to npc_01..npc_828 across all 13 hairstyles,
+// 831 Signature NPC profiles mapped 1-to-1 to npc_01..npc_831 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1014,5 +1014,9 @@ const FEATURED_NPC_PROFILES = [
   { name: "加賀鐵男", role: "攻", personality: "桀驁剛烈", occId: "occ_gambler", clanId: "clan_sanchuan", rank: 9, prefId: "pref_sanchuan", portraitKey: "npc_825", age: 20, stats: { lit: 88, mar: 92, com: 88, art: 90, sch: 96, cha: 97, luc: 92 }, traits: ["神機妙算", "巧舌如簧"], bio: "深赤紅刺層長髮以玄金絲帶高束武尾、熾烈琥珀棕眸噙著桀驁戲謔笑意的紅髮將棋魁首，著玄墨深緋古金雲紋交領長袍執烏木金扇佩紅瑪瑙墜，脾氣火爆毒舌卻重情義、極富領袖氣魄，實則棋才絕佳。" },
   { name: "三谷祐輝", role: "受", personality: "外冷內熱", occId: "occ_gambler", clanId: "clan_guangling", rank: 7, prefId: "pref_guangling", portraitKey: "npc_826", age: 18, stats: { lit: 86, mar: 74, com: 92, art: 88, sch: 94, cha: 95, luc: 90 }, traits: ["靈心慧眼", "巧舌如簧"], bio: "淺紅褐碎長髮以玄灰絲帶低束配微斜銳利瀏海、狹長冷褐灰眸帶著幾分孤傲戲謔的市井棋才少年，著玄灰素白赤銅雲紋交領長袍佩墨翠玉墜，初時玩世不恭愛以棋局戲人，實則極重同伴情誼且手腕精明。" },
   { name: "和谷義高", role: "攻", personality: "朗潤赤誠", occId: "occ_storyteller", clanId: "clan_nanjun", rank: 8, prefId: "pref_nanjun", portraitKey: "npc_827", age: 19, stats: { lit: 88, mar: 80, com: 86, art: 92, sch: 94, cha: 96, luc: 94 }, traits: ["福澤綿長", "吉星高照"], bio: "暖栗棕長髮高束垂肩馬尾繫赭金松綠雙帶配躍動刺碎瀏海、微麥膚色與明亮琥珀雙眸洋溢開朗笑意的熱血棋友，著米白暖金蒼綠雲紋交領廣袖袍佩琥珀玉墜，豁達仗義、熱心提攜後進，是最值得信賴的摯友。" },
-  { name: "伊角慎一郎", role: "攻", personality: "沉穩儒雅", occId: "occ_official", clanId: "clan_kuaiji", rank: 10, prefId: "pref_kuaiji", portraitKey: "npc_828", age: 21, stats: { lit: 96, mar: 78, com: 84, art: 96, sch: 97, cha: 99, luc: 90 }, traits: ["玉樹臨風", "心如止水"], bio: "烏黑柔順長直髮以天青絲帶與青玉簪半束配端正溫潤側分瀏海、深沉墨灰靜眸清和誠摯的遠遊學藝棋道兄長，著天青月白墨灰竹雲交領廣袖文袍手執棋譜書卷佩青玉墜，溫厚謙和、百折不撓，遠赴九州磨礪終成大器。" }
+  { name: "伊角慎一郎", role: "攻", personality: "沉穩儒雅", occId: "occ_official", clanId: "clan_kuaiji", rank: 10, prefId: "pref_kuaiji", portraitKey: "npc_828", age: 21, stats: { lit: 96, mar: 78, com: 84, art: 96, sch: 97, cha: 99, luc: 90 }, traits: ["玉樹臨風", "心如止水"], bio: "烏黑柔順長直髮以天青絲帶與青玉簪半束配端正溫潤側分瀏海、深沉墨灰靜眸清和誠摯的遠遊學藝棋道兄長，著天青月白墨灰竹雲交領廣袖文袍手執棋譜書卷佩青玉墜，溫厚謙和、百折不撓，遠赴九州磨礪終成大器。" },
+  // 3 Newly Painted ONE PIECE Long-Haired Pure-Human Ancient-Style Profiles (npc_829..npc_831)
+  { name: "魯夫", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_nanhai", rank: 12, prefId: "pref_nanhai", portraitKey: "npc_829", age: 19, stats: { lit: 62, mar: 99, com: 70, art: 72, sch: 78, cha: 99, luc: 99 }, traits: ["天生神力", "吉星高照"], bio: "烏黑刺碎長髮高束赤金馬尾、左眼下帶兩針小疤而笑顏燦爛無畏的南海草帽豪俠少主，著赤紅玄藍鎏金龍雲交領華袍繫黃金玉帶佩金玉墜，天性灑脫重義、無懼強權，懷抱稱霸四海之宏願而令天下豪傑甘心追隨。" },
+  { name: "索隆", role: "攻", personality: "桀驁剛烈", occId: "occ_general", clanId: "clan_taiyuan", rank: 11, prefId: "pref_taiyuan", portraitKey: "npc_830", age: 21, stats: { lit: 68, mar: 99, com: 68, art: 74, sch: 84, cha: 98, luc: 90 }, traits: ["武聖轉世", "天生神力"], bio: "苔綠銳刺長髮以玄黑布帶高束武尾、左目閉闔帶直長刀疤且左耳垂三枚金墜的天下第一三刀流大劍豪，著墨綠玄墨古金雲紋交領武袍繫緋紅腰帶佩三柄名劍，嗜酒重諾、劍心如鐵，唯獨極易迷途路癡。" },
+  { name: "香吉士", role: "攻", personality: "驕矜風流", occId: "occ_courtesan", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_831", age: 21, stats: { lit: 88, mar: 97, com: 92, art: 99, sch: 94, cha: 99, luc: 90 }, traits: ["玉樹臨風", "巧舌如簧"], bio: "亮金柔長髮以寶藍金帶低束且長瀏海遮覆右目、外露鋼藍左眸上方生著招牌捲眉並蓄清淺鬍渣的風流紳士名廚公子，著玄黑寶藍鎏金雲花交領廣袖華袍執玄金折扇佩藍玉墜，廚藝與腿功皆冠絕四海、極具騎士風度。" }
 ];
