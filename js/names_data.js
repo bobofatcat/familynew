@@ -110,10 +110,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "卡洛", "胡茲", "羅比", "沙亞", "歐巴", "卡利斯",
   "真壁一騎", "皆城總士", "將陵僚", "春日井甲洋", "近藤劍司", "西尾暉",
   "草薙北斗", "出雲銀河", "吉良國進", "阿魯提亞", "史巴爾",
-  "八神太一", "石田大和", "泉光子郎", "城戶丈", "高石岳", "本宮大輔", "火田伊織", "一乘寺賢", "松田啟人", "李建良"
+  "八神太一", "石田大和", "泉光子郎", "城戶丈", "高石岳", "本宮大輔", "火田伊織", "一乘寺賢", "松田啟人", "李建良",
+  "高里", "傑路剛帝士", "傑洛士"
 ];
 
-// 952 Signature NPC profiles mapped 1-to-1 to npc_01..npc_952 across all 13 hairstyles,
+// 955 Signature NPC profiles mapped 1-to-1 to npc_01..npc_955 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1168,5 +1169,9 @@ const FEATURED_NPC_PROFILES = [
   { name: "火田伊織", role: "受", personality: "端方克制", occId: "occ_general", clanId: "clan_kuaiji", rank: 10, prefId: "pref_kuaiji", portraitKey: "npc_949", age: 17, stats: { lit: 93, mar: 94, com: 86, art: 86, sch: 92, cha: 95, luc: 90 }, traits: ["心如止水", "武聖轉世"], bio: "烏黑柔順齊整平直瀏海配靛青赭金絲帶低束長馬尾、清澈墨眸端方堅定的劍道世家少年，著赭金藏青竹紋鎏金交領廣袖武袍、手按黑漆佩劍並垂古銅方印玉穗，秉性正直誠篤、嚴守禮義，以沉穩劍心明辨是非。" },
   { name: "一乘寺賢", role: "受", personality: "清冷克制", occId: "occ_official", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_950", age: 18, stats: { lit: 99, mar: 93, com: 90, art: 95, sch: 98, cha: 99, luc: 88 }, traits: ["龍章鳳姿", "靈心慧眼"], bio: "深靛藍黑順滑側掃長瀏海配墨綠絲帶與銀簪半束長髮、深邃寶藍眼眸溫潤微帶清愁的天才貴公子，著深碧藏青鎏銀雲紋交領廣袖華袍、手執墨綠銀扇佩翠玉長穗，文武雙絕而性情謙和溫柔，以赤誠仁善守護所珍視之人。" },
   { name: "松田啟人", role: "受", personality: "溫柔忠犬", occId: "occ_storyteller", clanId: "clan_danyang", rank: 9, prefId: "pref_danyang", portraitKey: "npc_951", age: 17, stats: { lit: 90, mar: 90, com: 86, art: 98, sch: 88, cha: 98, luc: 94 }, traits: ["靈心慧眼", "福澤綿長"], bio: "暖淺栗棕微亂蓬鬆碎瀏海配赤紅寶藍絲帶半束長髮、明亮暖紅茶褐眼眸洋溢真摯幻想神采的畫卷少年，著朱紅雪白寶藍鎏金焰雲紋交領廣袖袍、雙手輕捧丹青畫軸佩赤琥珀玉環，想像奇詭、赤子溫柔，能以真誠之心感化萬物。" },
-  { name: "李建良", role: "互攻", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_kuaiji", rank: 10, prefId: "pref_kuaiji", portraitKey: "npc_952", age: 17, stats: { lit: 96, mar: 94, com: 90, art: 94, sch: 96, cha: 99, luc: 92 }, traits: ["心如止水", "玉樹臨風"], bio: "深墨藍黑順滑中分瀏海配青玉簪與粉青絲帶半束長髮、沉靜冷灰眼眸從容淡泊的太極武學儒雅公子，著粉青雪白煙藍竹雲紋鎏金交領廣袖華袍、手執象牙青扇佩碧玉雲紋白穗，深諳太極剛柔之道，處變不驚、待人溫厚如春風。" }
+  { name: "李建良", role: "互攻", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_kuaiji", rank: 10, prefId: "pref_kuaiji", portraitKey: "npc_952", age: 17, stats: { lit: 96, mar: 94, com: 90, art: 94, sch: 96, cha: 99, luc: 92 }, traits: ["心如止水", "玉樹臨風"], bio: "深墨藍黑順滑中分瀏海配青玉簪與粉青絲帶半束長髮、沉靜冷灰眼眸從容淡泊的太極武學儒雅公子，著粉青雪白煙藍竹雲紋鎏金交領廣袖華袍、手執象牙青扇佩碧玉雲紋白穗，深諳太極剛柔之道，處變不驚、待人溫厚如春風。" },
+  // 3 Newly Painted Slayers (Rui Araizumi) Long-Haired Pure-Human Ancient-Style Profiles (npc_953..npc_955)
+  { name: "高里", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_taiyuan", rank: 11, prefId: "pref_taiyuan", portraitKey: "npc_953", age: 22, stats: { lit: 62, mar: 99, com: 74, art: 82, sch: 68, cha: 99, luc: 96 }, traits: ["武聖轉世", "天生神力"], bio: "燦金柔順微偏分長髮配寶藍金紋抹額與高束藍帶、湛藍眼眸透著爽朗溫厚笑意的高大劍客，著寶藍藏青純雪鎏銀雲紋交領廣袖武袍、緋金腰帶佩淡金玉環並按金柄長劍，平日憨直少心機，臨敵之際劍勢神威無人能擋。" },
+  { name: "傑路剛帝士", role: "互攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_chenliu", rank: 10, prefId: "pref_chenliu", portraitKey: "npc_954", age: 20, stats: { lit: 94, mar: 96, com: 84, art: 86, sch: 94, cha: 98, luc: 82 }, traits: ["心如止水", "玉樹臨風"], bio: "冷調淺藍紫銀銳刺碎瀏海配墨藍絲帶高半束長髮、冷冽鋼藍銳眸神色端凝峻拔的魔劍奇才，著藏青煙藍暗緋鑲邊鎏銀龍雲紋交領廣袖武袍、手按銀柄墨鞘長劍佩紫青玉環，外貌冷峻寡言，實則重諾正直而暗護同伴。" },
+  { name: "傑洛士", role: "攻", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_955", age: 22, stats: { lit: 99, mar: 95, com: 94, art: 96, sch: 99, cha: 99, luc: 98 }, traits: ["神機妙算", "巧舌如簧"], bio: "深紫羅蘭順滑齊眉圓弧瀏海配月白金帶紫玉簪半束長髮、常年微彎如新月笑眼的神秘玄門祭司，著高貴堇紫純雪鎏金雲紋交領廣袖法袍、腰懸紫玉佩並輕執金環古木法杖，言談溫雅帶笑卻深不可測，常以『這是秘密』一句令各方勢力莫測高深。" }
 ];
