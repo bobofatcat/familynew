@@ -114,7 +114,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "高里", "傑路剛帝士", "傑洛士"
 ];
 
-// 955 Signature NPC profiles mapped 1-to-1 to npc_01..npc_955 across all 13 hairstyles,
+// 957 Signature NPC profiles mapped 1-to-1 to npc_01..npc_957 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1173,5 +1173,8 @@ const FEATURED_NPC_PROFILES = [
   // 3 Newly Painted Slayers (Rui Araizumi) Long-Haired Pure-Human Ancient-Style Profiles (npc_953..npc_955)
   { name: "高里", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_taiyuan", rank: 11, prefId: "pref_taiyuan", portraitKey: "npc_953", age: 22, stats: { lit: 62, mar: 99, com: 74, art: 82, sch: 68, cha: 99, luc: 96 }, traits: ["武聖轉世", "天生神力"], bio: "燦金柔順微偏分長髮配寶藍金紋抹額與高束藍帶、湛藍眼眸透著爽朗溫厚笑意的高大劍客，著寶藍藏青純雪鎏銀雲紋交領廣袖武袍、緋金腰帶佩淡金玉環並按金柄長劍，平日憨直少心機，臨敵之際劍勢神威無人能擋。" },
   { name: "傑路剛帝士", role: "互攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_chenliu", rank: 10, prefId: "pref_chenliu", portraitKey: "npc_954", age: 20, stats: { lit: 94, mar: 96, com: 84, art: 86, sch: 94, cha: 98, luc: 82 }, traits: ["心如止水", "玉樹臨風"], bio: "冷調淺藍紫銀銳刺碎瀏海配墨藍絲帶高半束長髮、冷冽鋼藍銳眸神色端凝峻拔的魔劍奇才，著藏青煙藍暗緋鑲邊鎏銀龍雲紋交領廣袖武袍、手按銀柄墨鞘長劍佩紫青玉環，外貌冷峻寡言，實則重諾正直而暗護同伴。" },
-  { name: "傑洛士", role: "攻", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_955", age: 22, stats: { lit: 99, mar: 95, com: 94, art: 96, sch: 99, cha: 99, luc: 98 }, traits: ["神機妙算", "巧舌如簧"], bio: "深紫羅蘭順滑齊眉圓弧瀏海配月白金帶紫玉簪半束長髮、常年微彎如新月笑眼的神秘玄門祭司，著高貴堇紫純雪鎏金雲紋交領廣袖法袍、腰懸紫玉佩並輕執金環古木法杖，言談溫雅帶笑卻深不可測，常以『這是秘密』一句令各方勢力莫測高深。" }
+  { name: "傑洛士", role: "攻", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_955", age: 22, stats: { lit: 99, mar: 95, com: 94, art: 96, sch: 99, cha: 99, luc: 98 }, traits: ["神機妙算", "巧舌如簧"], bio: "深紫羅蘭順滑齊眉圓弧瀏海配月白金帶紫玉簪半束長髮、常年微彎如新月笑眼的神秘玄門祭司，著高貴堇紫純雪鎏金雲紋交領廣袖法袍、腰懸紫玉佩並輕執金環古木法杖，言談溫雅帶笑卻深不可測，常以『這是秘密』一句令各方勢力莫測高深。" },
+  // 2 Newly Painted The Apothecary Diaries (Kusuriya no Hitorigoto) Long-Haired Pure-Human Ancient-Style Profiles (npc_956..npc_957)
+  { name: "壬氏", role: "攻", personality: "溫潤腹黑", occId: "occ_noble", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_956", age: 19, stats: { lit: 97, mar: 86, com: 92, art: 98, sch: 96, cha: 99, luc: 95 }, traits: ["龍章鳳姿", "冰肌玉骨"], bio: "深紫墨黑如緞中分碎瀏海配銀月花簪與淺紫絲帶半束長髮、紫晶明眸流光瀲灩的傾國皇族貴公子，著御紫雪白鎏銀牡丹瑞月紋交領廣袖華袍、腰懸翡翠新月紫玉佩並輕執象牙紫扇，笑靨如天仙般顛倒眾生，實則心懷社稷且深情專注。" },
+  { name: "高順", role: "攻", personality: "務實忠誠", occId: "occ_official", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_957", age: 37, stats: { lit: 93, mar: 96, com: 92, art: 84, sch: 95, cha: 94, luc: 88 }, traits: ["心如止水", "福澤綿長"], bio: "烏黑長髮後梳整齊並以深青絲帶與古銅銀簪束冠、劍眉微蹙而深褐墨眸沉穩篤定的三十七歲宮廷近衛重臣，著蒼青玄墨鎏銀雲浪紋交領廣袖官袍、腰懸深碧官玉牌並手捧宮廷文書卷軸，外貌威嚴幹練、武藝卓絕，內心卻最重情義與仁厚體貼。" }
 ];
