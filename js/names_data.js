@@ -105,10 +105,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "基拉", "亞斯蘭", "飛鳥真", "布拉加", "蔡爾", "亞路", "史汀",
   "尼奧", "尼爾·巴里路", "海涅", "吉伯特", "伊撒古", "迪亞加", "尼哥路",
   "相模玲", "羽山秋人", "加村直澄",
-  "須王環", "鳳鏡夜", "常陸院光", "常陸院馨", "埴之塚光邦", "銛之塚崇"
+  "須王環", "鳳鏡夜", "常陸院光", "常陸院馨", "埴之塚光邦", "銛之塚崇",
+  "萊爾", "紅龍", "利保遜", "柏齊", "沙慈"
 ];
 
-// 903 Signature NPC profiles mapped 1-to-1 to npc_01..npc_903 across all 13 hairstyles,
+// 908 Signature NPC profiles mapped 1-to-1 to npc_01..npc_908 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1106,5 +1107,11 @@ const FEATURED_NPC_PROFILES = [
   { name: "常陸院光", role: "攻", personality: "驕矜風流", occId: "occ_noble", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_900", age: 17, stats: { lit: 88, mar: 84, com: 90, art: 95, sch: 92, cha: 99, luc: 90 }, traits: ["巧舌如簧", "玉樹臨風"], bio: "明亮暖橘茶褐長髮高束半髻垂暗緋金帶、左分右斜碎瀏海下暖金琥珀眼眸噙著狡黠小惡魔笑意的名門雙生兄長，著象牙白暗緋鎏金雲紋交領廣袖華袍、手執朱金折扇佩琥珀墜，頑皮直率且佔有慾強，與弟馨心意相通而漸懂獨立擔當。" },
   { name: "常陸院馨", role: "互攻", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_901", age: 17, stats: { lit: 92, mar: 82, com: 92, art: 96, sch: 95, cha: 99, luc: 90 }, traits: ["靈心慧眼", "玉樹臨風"], bio: "明亮暖橘茶褐長髮以青碧絲帶半束、右分左斜碎瀏海下溫潤金琥珀眼眸盈滿體貼柔光的名門雙生幼弟，著月白青碧鎏金雲紋交領廣袖華袍、手執古詩玉卷佩青玉墜，較兄長光更為纖細成熟且善解人意，常於無聲處替身邊人妥帖設想。" },
   { name: "埴之塚光邦", role: "受", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_danyang", rank: 11, prefId: "pref_danyang", portraitKey: "npc_902", age: 18, stats: { lit: 88, mar: 99, com: 80, art: 92, sch: 88, cha: 99, luc: 96 }, traits: ["武聖轉世", "冰肌玉骨"], bio: "明亮暖金蓬鬆圓弧瀏海配粉紅金帶半髻長髮、亮閃琥珀茶眸漾著天真甜笑的童顏武道世家宗師少主，著珠白桃粉鎏金雲紋交領廣袖袍、手執素粉折扇腰佩白玉瑞兔墜，嗜甜可愛卻懷絕世武功，與表弟銛之塚崇形影不離。" },
-  { name: "銛之塚崇", role: "攻", personality: "務實忠誠", occId: "occ_general", clanId: "clan_danyang", rank: 11, prefId: "pref_danyang", portraitKey: "npc_903", age: 18, stats: { lit: 86, mar: 99, com: 78, art: 82, sch: 88, cha: 98, luc: 90 }, traits: ["武聖轉世", "心如止水"], bio: "漆黑銳利前掃碎瀏海配墨銀絲帶低束長髮、沉靜墨黑眼眸穩重內斂的高挑劍道世家名士，著雪白玄墨冷銀雲紋交領廣袖武袍、手按玄漆銀劍佩墨綠玉環，寡言沉著且重諾守義，以如山嶽般厚實的肩膀默默守護光邦與眾友。" }
+  { name: "銛之塚崇", role: "攻", personality: "務實忠誠", occId: "occ_general", clanId: "clan_danyang", rank: 11, prefId: "pref_danyang", portraitKey: "npc_903", age: 18, stats: { lit: 86, mar: 99, com: 78, art: 82, sch: 88, cha: 98, luc: 90 }, traits: ["武聖轉世", "心如止水"], bio: "漆黑銳利前掃碎瀏海配墨銀絲帶低束長髮、沉靜墨黑眼眸穩重內斂的高挑劍道世家名士，著雪白玄墨冷銀雲紋交領廣袖武袍、手按玄漆銀劍佩墨綠玉環，寡言沉著且重諾守義，以如山嶽般厚實的肩膀默默守護光邦與眾友。" },
+  // 5 Newly Painted Mobile Suit Gundam 00 Wave 2 (Yun Kouga) Long-Haired Pure-Human Ancient-Style Profiles (npc_904..npc_908)
+  { name: "萊爾", role: "攻", personality: "驕矜風流", occId: "occ_general", clanId: "clan_danyang", rank: 11, prefId: "pref_danyang", portraitKey: "npc_904", age: 24, stats: { lit: 88, mar: 98, com: 90, art: 86, sch: 94, cha: 99, luc: 92 }, traits: ["武聖轉世", "靈心慧眼"], bio: "暖栗紅棕高束半馬尾長髮配中分瀏海與額前碎髮、清亮翠綠眼眸噙著灑脫微挑笑意的神射手公子，與雙生兄長洛克昂容貌無二而更顯冷峻不羈，著雪白墨綠古金雲紋交領廣袖武袍、左手戴翠玉扳指按佩短劍，承繼狙擊之名而走出獨屬自己的信念。" },
+  { name: "紅龍", role: "攻", personality: "務實忠誠", occId: "occ_general", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_905", age: 25, stats: { lit: 90, mar: 96, com: 88, art: 84, sch: 92, cha: 96, luc: 82 }, traits: ["武聖轉世", "心如止水"], bio: "烏黑柔亮長髮以朱紅絲帶半束配沉靜中分瀏海、深黑銳眸端方冷峻的名門貼身武者執事，著玄墨緋紅鎏金雲紋交領廣袖武袍、手按玄金長劍腰佩赤玉環，身手卓絕且沉默忠誠，畢生竭力護衛族主周全而無怨無悔。" },
+  { name: "利保遜", role: "攻", personality: "冷峻權貴", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_906", age: 20, stats: { lit: 99, mar: 96, com: 96, art: 97, sch: 99, cha: 99, luc: 86 }, traits: ["神機妙算", "龍章鳳姿"], bio: "淺薄荷青綠輕盈羽層瀏海配白金絲帶半束長髮、冷傲深紫羅蘭眼眸俯瞰眾生的超凡權貴公子，著純雪淡紫鎏金雲紋交領廣袖華袍、手執白金折扇佩紫玉環，容顏清絕高貴而野心熾盛，自詡能以天命棋手之姿引領蒼生變革。" },
+  { name: "柏齊", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_taiyuan", rank: 10, prefId: "pref_taiyuan", portraitKey: "npc_907", age: 28, stats: { lit: 74, mar: 94, com: 80, art: 78, sch: 76, cha: 95, luc: 99 }, traits: ["吉星高照", "福澤綿長"], bio: "暗緋酒紅赤褐張揚後掠碎瀏海配紫金絲帶高束馬尾、明亮紫眸閃耀自信豪爽笑意的傳奇不死身勇將，著素白深紫橄欖灰鎏金雲紋交領廣袖將袍、手按紫金長劍佩紫玉環，性情爽朗重情且氣運逆天，百戰絕境總能平安生還而堪稱奇蹟。" },
+  { name: "沙慈", role: "受", personality: "溫柔忠犬", occId: "occ_storyteller", clanId: "clan_market", rank: 8, prefId: "pref_chenliu", portraitKey: "npc_908", age: 18, stats: { lit: 93, mar: 74, com: 88, art: 86, sch: 90, cha: 95, luc: 90 }, traits: ["文魁轉世", "心如止水"], bio: "暖茶栗棕柔順微亂碎瀏海配淺藍絲帶半髻長髮、溫潤茶褐眼眸澄澈誠懇的青年工巧書生，著月白霧藍古金雲紋交領廣袖儒袍、雙手輕持藍帶機關圖卷佩暖琥珀玉環，本性良善溫厚，歷經亂世風波後愈發堅定守護摯愛的決心。" }
 ];
