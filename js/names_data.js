@@ -107,10 +107,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "相模玲", "羽山秋人", "加村直澄",
   "須王環", "鳳鏡夜", "常陸院光", "常陸院馨", "埴之塚光邦", "銛之塚崇",
   "萊爾", "紅龍", "利保遜", "柏齊", "沙慈",
-  "卡洛", "胡茲", "羅比", "沙亞", "歐巴", "卡利斯"
+  "卡洛", "胡茲", "羅比", "沙亞", "歐巴", "卡利斯",
+  "真壁一騎", "皆城總士", "將陵僚", "春日井甲洋", "近藤劍司", "西尾暉"
 ];
 
-// 931 Signature NPC profiles mapped 1-to-1 to npc_01..npc_931 across all 13 hairstyles,
+// 937 Signature NPC profiles mapped 1-to-1 to npc_01..npc_937 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1141,5 +1142,12 @@ const FEATURED_NPC_PROFILES = [
   { name: "羅洛", role: "受", personality: "偏執深情", occId: "occ_noble", clanId: "clan_kuaiji", rank: 9, prefId: "pref_kuaiji", portraitKey: "npc_929", age: 17, stats: { lit: 88, mar: 94, com: 80, art: 86, sch: 92, cha: 98, luc: 82 }, traits: ["冰肌玉骨", "心如止水"], bio: "柔順暖淺栗棕蓬鬆碎瀏海配煙紫絲帶高半束長髮、玫紫羅蘭大眸流露溫軟依戀與暗藏鋒芒的俊秀少年，著月白煙紫青灰冷銀雲紋交領廣袖袍、指尖輕撫胸前珍藏之金鑲白玉墜，身世孤寂卻將滿腔熾烈深情盡數託付兄長。" },
   // 2 Newly Painted Neon Genesis Evangelion (Yoshiyuki Sadamoto) Long-Haired Pure-Human Ancient-Style Profiles (npc_930..npc_931)
   { name: "碇真嗣", role: "受", personality: "清雅病弱", occId: "occ_storyteller", clanId: "clan_kuaiji", rank: 8, prefId: "pref_kuaiji", portraitKey: "npc_930", age: 17, stats: { lit: 90, mar: 82, com: 78, art: 95, sch: 84, cha: 97, luc: 84 }, traits: ["琴仙轉世", "靈心慧眼"], bio: "深墨茶褐柔順碎層瀏海配素白絲帶半束長髮、清澈深蔚藍眼眸含著內斂溫柔與靜默倔強的俊秀樂師少年，著雪白靛藍煙紫冷銀雲紋交領廣袖袍、雙手輕持紫帶樂譜卷佩翠綠玉環，敏銳細膩且擅長弦樂烹茗，於迷惘中漸學直面真心。" },
-  { name: "渚薰", role: "攻", personality: "清冷克制", occId: "occ_noble", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_931", age: 17, stats: { lit: 98, mar: 94, com: 86, art: 99, sch: 98, cha: 99, luc: 90 }, traits: ["冰肌玉骨", "琴仙轉世"], bio: "月銀淺灰白輕盈碎瀏海配素白緋邊絲帶半束長髮、清澈緋紅眼眸流轉空靈笑意與溫柔深情的絕塵月下公子，著純月白玄靛冷銀微緋雲紋交領廣袖華袍、雙手執月白玉橫笛佩赤玉白穗，超然物外且通曉雅樂，唯獨對心悅之人傾盡無盡溫柔。" }
+  { name: "渚薰", role: "攻", personality: "清冷克制", occId: "occ_noble", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_931", age: 17, stats: { lit: 98, mar: 94, com: 86, art: 99, sch: 98, cha: 99, luc: 90 }, traits: ["冰肌玉骨", "琴仙轉世"], bio: "月銀淺灰白輕盈碎瀏海配素白緋邊絲帶半束長髮、清澈緋紅眼眸流轉空靈笑意與溫柔深情的絕塵月下公子，著純月白玄靛冷銀微緋雲紋交領廣袖華袍、雙手執月白玉橫笛佩赤玉白穗，超然物外且通曉雅樂，唯獨對心悅之人傾盡無盡溫柔。" },
+  // 6 Newly Painted Fafner in the Azure (Hisashi Hirai) Long-Haired Pure-Human Ancient-Style Profiles (npc_932..npc_937)
+  { name: "真壁一騎", role: "互攻", personality: "沉穩儒雅", occId: "occ_general", clanId: "clan_danyang", rank: 12, prefId: "pref_danyang", portraitKey: "npc_932", age: 18, stats: { lit: 88, mar: 99, com: 82, art: 86, sch: 90, cha: 99, luc: 90 }, traits: ["武聖轉世", "心如止水"], bio: "烏黑亮澤長髮以天藍絲帶高半束配端正分層瀏海、憂鬱冷灰藍眼眸藏著溫厚仁善與絕不退讓信念的蒼穹少將，著純雪蒼藍玄金雲紋交領廣袖武袍、雙手穩按白金長劍佩淺藍玉環，擅長廚藝與劍道，為護龍宮故土甘願承擔一切痛楚。" },
+  { name: "皆城總士", role: "攻", personality: "清冷克制", occId: "occ_official", clanId: "clan_danyang", rank: 12, prefId: "pref_danyang", portraitKey: "npc_933", age: 19, stats: { lit: 99, mar: 95, com: 92, art: 94, sch: 99, cha: 99, luc: 88 }, traits: ["神機妙算", "冰肌玉骨"], bio: "冷亞麻灰褐長髮以深紫絲帶半束配右分斜瀏海、沉靜冷灰眼眸左目帶著一抹細淡豎痕的孤高清雅軍師，著玄墨暗紫素銀古金雲紋交領廣袖袍、手執紫銀折扇佩煙紫玉環，言辭冷靜如詩，與一騎心意相繫共守島嶼生靈。" },
+  { name: "將陵僚", role: "受", personality: "溫柔忠犬", occId: "occ_storyteller", clanId: "clan_kuaiji", rank: 9, prefId: "pref_kuaiji", portraitKey: "npc_934", age: 18, stats: { lit: 92, mar: 92, com: 84, art: 90, sch: 92, cha: 97, luc: 82 }, traits: ["心如止水", "靈心慧眼"], bio: "深栗墨褐蓬鬆微捲中分瀏海配松綠絲帶半束長髮、溫潤深茶褐眼眸盛滿赤誠與無畏勇氣的清朗少年，著米白松綠藏青古金雲紋交領廣袖袍、雙手輕捧青帶素絹書卷佩淺碧玉環，身處絕境仍微笑前行，以一紙遺書留存滿腔深情。" },
+  { name: "春日井甲洋", role: "受", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_chenliu", rank: 10, prefId: "pref_chenliu", portraitKey: "npc_935", age: 18, stats: { lit: 92, mar: 94, com: 86, art: 90, sch: 90, cha: 97, luc: 86 }, traits: ["心如止水", "福澤綿長"], bio: "柔和淺茶亞麻中分長髮以天青絲帶高半束、溫柔暖茶眼眸清澄安靜的溫厚世家公子，著月白粉青鎏金雲紋交領廣袖華袍、手執淡青金扇佩碧青玉環，性情良善寬仁，歷經生死別離仍以無悔守護回應摯友呼喚。" },
+  { name: "近藤劍司", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_sanchuan", rank: 11, prefId: "pref_sanchuan", portraitKey: "npc_936", age: 19, stats: { lit: 84, mar: 96, com: 88, art: 80, sch: 92, cha: 96, luc: 92 }, traits: ["武聖轉世", "福澤綿長"], bio: "暖栗棕張揚碎層瀏海配陶紅金帶高束馬尾、明亮琥珀茶眸閃爍開朗可靠笑意的前鋒主將，著雪白陶紅玄青鎏金雲紋交領廣袖將袍、手按赤金長劍佩琥珀玉環，從青澀少年歷練成獨當一面之隊長，重情重義令人安心。" },
+  { name: "西尾暉", role: "受", personality: "務實忠誠", occId: "occ_storyteller", clanId: "clan_guangling", rank: 9, prefId: "pref_guangling", portraitKey: "npc_937", age: 18, stats: { lit: 90, mar: 93, com: 84, art: 92, sch: 90, cha: 97, luc: 84 }, traits: ["靈心慧眼", "冰肌玉骨"], bio: "柔和淺亞麻棕圓弧蓬鬆齊層瀏海配煙緋絲帶半束長髮、清澈暖褐眼眸真誠靦腆的清秀工巧射手，著月白藏青煙緋鎏金雲紋交領廣袖袍、雙手輕捧紅帶圖卷佩暖玉環，溫順細心且箭藝精準，為護姊姊與同伴毅然挺身而出。" }
 ];
