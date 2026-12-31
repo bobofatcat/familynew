@@ -1,4 +1,4 @@
-// Complete character name whitelist (916 names) and curated 836-portrait signature profiles.
+// Complete character name whitelist (916 names) and curated 841-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -104,7 +104,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "進藤光", "藤原佐為", "塔矢亮", "加賀鐵男", "三谷祐輝", "和谷義高", "伊角慎一郎"
 ];
 
-// 836 Signature NPC profiles mapped 1-to-1 to npc_01..npc_836 across all 13 hairstyles,
+// 841 Signature NPC profiles mapped 1-to-1 to npc_01..npc_841 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1024,5 +1024,11 @@ const FEATURED_NPC_PROFILES = [
   { name: "奇犽", role: "互攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_taiyuan", rank: 10, prefId: "pref_taiyuan", portraitKey: "npc_833", age: 18, stats: { lit: 88, mar: 99, com: 86, art: 84, sch: 96, cha: 99, luc: 92 }, traits: ["武聖轉世", "冰肌玉骨"], bio: "銀白蓬鬆刺碎長髮繫藏藍絲帶配銳利雙鬢、湛藍貓眸閃爍狡黠與冷冽鋒芒的暗殺世家天才少主，著玄藍雪白冷銀雲紋交領勁袍佩藍玉環，身法如電、心思敏銳，看似毒舌愛鬧實則對摯友傾盡溫柔守護。" },
   { name: "酷拉皮卡", role: "受", personality: "端方克制", occId: "occ_official", clanId: "clan_chenliu", rank: 11, prefId: "pref_chenliu", portraitKey: "npc_834", age: 19, stats: { lit: 98, mar: 95, com: 92, art: 94, sch: 99, cha: 99, luc: 84 }, traits: ["神機妙算", "靈心慧眼"], bio: "亮金柔順長髮以寶藍金帶半束配端正瀏海、灰褐靜眸沉著清雅且左耳獨垂一枚紅寶石耳墜的窟盧塔遺族貴公子，著寶藍純雪朱金雲紋交領廣袖華袍佩紅玉環，冷靜縝密、深謀遠慮，身負血海宿願卻始終仁厚重情。" },
   { name: "雷歐力", role: "攻", personality: "務實忠誠", occId: "occ_healer", clanId: "clan_danyang", rank: 8, prefId: "pref_danyang", portraitKey: "npc_835", age: 21, stats: { lit: 92, mar: 82, com: 92, art: 78, sch: 88, cha: 96, luc: 90 }, traits: ["巧舌如簧", "福澤綿長"], bio: "烏黑刺翹後梳長髮以藏青金帶高束馬尾、架小圓框淡藍眼鏡而暖褐雙眸豪爽熱誠的仁心杏林兄長，著月白藏青鎏金雲紋醫袍佩青玉葫蘆墜、手執醫書古卷，口直心快、愛財有道，立志行醫濟世且極重同袍情義。" },
-  { name: "西索", role: "攻", personality: "風流算計", occId: "occ_gambler", clanId: "clan_blackmarket", rank: 11, prefId: "pref_guangling", portraitKey: "npc_836", age: 28, stats: { lit: 90, mar: 99, com: 92, art: 97, sch: 99, cha: 99, luc: 90 }, traits: ["神機妙算", "武聖轉世"], bio: "豔紅後梳長髮繫玄金絲帶垂落肩後、狹長金珀鳳眸妖冶莫測且右頰繪緋星左頰繪青淚、雙耳綴紅心細飾的絕世魔術狂客，著純雪深梅緋金菱紋交領廣袖華袍執紅金折扇佩菱形紅寶墜，嗜戰成癡、善弄幻術，於談笑間令強敵膽寒。" }
+  { name: "西索", role: "攻", personality: "風流算計", occId: "occ_gambler", clanId: "clan_blackmarket", rank: 11, prefId: "pref_guangling", portraitKey: "npc_836", age: 28, stats: { lit: 90, mar: 99, com: 92, art: 97, sch: 99, cha: 99, luc: 90 }, traits: ["神機妙算", "武聖轉世"], bio: "豔紅後梳長髮繫玄金絲帶垂落肩後、狹長金珀鳳眸妖冶莫測且右頰繪緋星左頰繪青淚、雙耳綴紅心細飾的絕世魔術狂客，著純雪深梅緋金菱紋交領廣袖華袍執紅金折扇佩菱形紅寶墜，嗜戰成癡、善弄幻術，於談笑間令強敵膽寒。" },
+  // 5 Newly Painted Attack on Titan (Hajime Isayama) Long-Haired Pure-Human Ancient-Style Profiles (npc_837..npc_841)
+  { name: "艾連", role: "攻", personality: "偏執深情", occId: "occ_general", clanId: "clan_taiyuan", rank: 11, prefId: "pref_taiyuan", portraitKey: "npc_837", age: 19, stats: { lit: 82, mar: 99, com: 74, art: 74, sch: 94, cha: 98, luc: 82 }, traits: ["武聖轉世", "鴻鵠之志"], bio: "深墨褐長髮半束墨綠高髻並散落微亂長鬢、清冽碧綠銳眸盛滿冷徹決意的自由之翼少將，著玄墨古銅雲紋交領內袍外披深松綠廣袖長袍、手按收鞘玄劍佩碧玉環，為求自由與護衛摯愛不惜與天下為敵。" },
+  { name: "阿爾敏", role: "受", personality: "沉穩儒雅", occId: "occ_official", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_838", age: 19, stats: { lit: 99, mar: 74, com: 88, art: 92, sch: 99, cha: 98, luc: 90 }, traits: ["神機妙算", "過目不忘"], bio: "亮金柔順長髮以墨綠絲帶半束配溫潤金瀏海、澄澈海藍眼眸懷抱遠方理想與仁善的兵團軍師公子，著月白暖駝松綠金翼雲紋交領廣袖文袍手執兵書輿圖佩海藍玉墜，膽識過人、足智多謀，總能於絕境中尋得生機。" },
+  { name: "約翰", role: "攻", personality: "務實忠誠", occId: "occ_general", clanId: "clan_sanchuan", rank: 9, prefId: "pref_sanchuan", portraitKey: "npc_839", age: 19, stats: { lit: 86, mar: 94, com: 84, art: 78, sch: 92, cha: 96, luc: 90 }, traits: ["武聖轉世", "福澤綿長"], bio: "淺灰褐長髮以深綠布帶高束垂肩馬尾配率性斜分瀏海、銳利琥珀褐眸搭下頷清淺鬍渣的兵團精銳騎將，著駝褐深綠素白金翼交領武袍佩革腕與收鞘長劍，言詞直率而處事冷靜清醒，關鍵時刻總能統領同袍力挽狂瀾。" },
+  { name: "艾爾文", role: "攻", personality: "冷峻權貴", occId: "occ_general", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_840", age: 35, stats: { lit: 97, mar: 96, com: 90, art: 86, sch: 99, cha: 99, luc: 88 }, traits: ["龍章鳳姿", "神機妙算"], bio: "亮金側分長髮以墨綠絲帶半束、濃眉之下冰藍銳眸川渟岳峙而氣吞山河的調查兵團大統帥，著駝金素白墨綠雲紋交領將袍外披銀扣碧玉墨綠大氅、腰佩碧玉環與統帥古劍，雄才大略、膽略驚世，一言便能令三軍獻出心臟。" },
+  { name: "里維", role: "攻", personality: "清冷克制", occId: "occ_general", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_841", age: 32, stats: { lit: 88, mar: 99, com: 84, art: 84, sch: 96, cha: 99, luc: 86 }, traits: ["武聖轉世", "心如止水"], bio: "漆黑直長髮以墨綠絲帶低束配招牌直落中分瀏海、狹長冷冽鋼灰鳳眸神色漠然的人類最強兵長，著玄褐冷銀雲紋交領勁袍配一塵不染素白中衣、外披墨綠銀紋大氅按劍而立，嗜潔寡言卻最重同袍性命，劍鋒所向無堅不摧。" }
 ];
