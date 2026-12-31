@@ -106,10 +106,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "尼奧", "尼爾·巴里路", "海涅", "吉伯特", "伊撒古", "迪亞加", "尼哥路",
   "相模玲", "羽山秋人", "加村直澄",
   "須王環", "鳳鏡夜", "常陸院光", "常陸院馨", "埴之塚光邦", "銛之塚崇",
-  "萊爾", "紅龍", "利保遜", "柏齊", "沙慈"
+  "萊爾", "紅龍", "利保遜", "柏齊", "沙慈",
+  "卡洛", "胡茲", "羅比", "沙亞", "歐巴", "卡利斯"
 ];
 
-// 916 Signature NPC profiles mapped 1-to-1 to npc_01..npc_916 across all 13 hairstyles,
+// 922 Signature NPC profiles mapped 1-to-1 to npc_01..npc_922 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1122,5 +1123,12 @@ const FEATURED_NPC_PROFILES = [
   { name: "張五飛", role: "攻", personality: "桀驁剛烈", occId: "occ_general", clanId: "clan_sanchuan", rank: 11, prefId: "pref_sanchuan", portraitKey: "npc_913", age: 18, stats: { lit: 90, mar: 99, com: 76, art: 82, sch: 90, cha: 96, luc: 88 }, traits: ["武聖轉世", "鴻鵠之志"], bio: "漆黑銳利碎層瀏海配朱金絲帶高束武尾、冷峻深黑眼眸透著不屈傲骨的龍族名門武者，著雪白墨綠緋紅鎏金龍雲紋交領廣袖武袍、手按朱金長劍佩翠玉環，恪守武人正義與氣節，誓以手中長劍斬斷世間虛偽強權。" },
   { name: "米利亞爾特", role: "攻", personality: "冷峻權貴", occId: "occ_noble", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_914", age: 20, stats: { lit: 96, mar: 99, com: 88, art: 92, sch: 97, cha: 99, luc: 88 }, traits: ["龍章鳳姿", "武聖轉世"], bio: "淺白金流瀉波浪長髮以寶藍絲帶半束、清冷冰藍雙眸透著王族威儀與宿命悲壯的流亡王儲，著純雪寶藍緋金雲紋交領廣袖王袍、雙手輕按朱金長劍佩藍玉環，氣度高華卓絕、武略雙全，懷抱以鐵血終結戰火之宏願。" },
   { name: "傑克斯", role: "攻", personality: "霸道梟雄", occId: "occ_general", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_915", age: 20, stats: { lit: 94, mar: 99, com: 88, art: 90, sch: 96, cha: 99, luc: 90 }, traits: ["龍章鳳姿", "武聖轉世"], bio: "淺白金波浪長髮以朱紅絲帶半束、面上覆以古風雕花銀白金紋半面面具而神態從容凜冽的閃光伯爵統帥，著緋紅雪白玄墨回紋鎏金交領將袍、手按白金長劍佩白玉紅穗，戰場迅若奔雷而風度如騎士，令敵友皆為之折服。" },
-  { name: "特列斯", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_916", age: 24, stats: { lit: 99, mar: 98, com: 95, art: 99, sch: 99, cha: 99, luc: 92 }, traits: ["神機妙算", "龍章鳳姿"], bio: "暖褐淺棕長髮後掠以藍金絲帶半束且額前獨垂一縷優雅弧髮、深邃藍寶石眼眸從容溫雅的貴族大統帥，著純雪寶藍鎏金雲紋交領廣袖禮袍、手執白薔薇腰佩金劍藍玉墜，儀態萬千、崇尚騎士美學，談笑間定奪天下大勢。" }
+  { name: "特列斯", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_916", age: 24, stats: { lit: 99, mar: 98, com: 95, art: 99, sch: 99, cha: 99, luc: 92 }, traits: ["神機妙算", "龍章鳳姿"], bio: "暖褐淺棕長髮後掠以藍金絲帶半束且額前獨垂一縷優雅弧髮、深邃藍寶石眼眸從容溫雅的貴族大統帥，著純雪寶藍鎏金雲紋交領廣袖禮袍、手執白薔薇腰佩金劍藍玉墜，儀態萬千、崇尚騎士美學，談笑間定奪天下大勢。" },
+  // 6 Newly Painted After War Gundam X (Nobuyoshi Nishimura) Long-Haired Pure-Human Ancient-Style Profiles (npc_917..npc_922)
+  { name: "卡洛", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_nanjun", rank: 10, prefId: "pref_nanjun", portraitKey: "npc_917", age: 18, stats: { lit: 82, mar: 98, com: 86, art: 82, sch: 88, cha: 98, luc: 96 }, traits: ["武聖轉世", "吉星高照"], bio: "深墨綠張揚碎層瀏海配寶藍金帶高束馬尾、明亮翡翠綠眸閃耀無畏陽光笑意的熱血少年遊俠，著雪白寶藍緋金龍雲紋交領廣袖武袍、手按青金長劍佩金月玉環，生性坦率大膽而重情專一，縱於戰後亂世仍相信人性與明天。" },
+  { name: "胡茲", role: "攻", personality: "桀驁剛烈", occId: "occ_general", clanId: "clan_taiyuan", rank: 10, prefId: "pref_taiyuan", portraitKey: "npc_918", age: 18, stats: { lit: 80, mar: 96, com: 92, art: 78, sch: 86, cha: 96, luc: 90 }, traits: ["武聖轉世", "福澤綿長"], bio: "亮暖金上揚碎層短瀏海配朱紅金帶高束馬尾、銳利碧藍眼眸噙著自信桀驁笑意的王牌傭兵劍客，著雪白朱紅玄墨鎏金雲紋交領廣袖武袍、手按朱金長劍佩碧藍玉環，口言利祿實則最顧家人與同伴，臨陣疾如飛鷹。" },
+  { name: "羅比", role: "互攻", personality: "驕矜風流", occId: "occ_courtesan", clanId: "clan_guangling", rank: 9, prefId: "pref_guangling", portraitKey: "npc_919", age: 19, stats: { lit: 88, mar: 94, com: 90, art: 92, sch: 90, cha: 99, luc: 92 }, traits: ["巧舌如簧", "玉樹臨風"], bio: "柔和淺暖金長髮以橄欖綠絲帶半束配流麗中分瀏海、溫潤碧綠眼眸洋溢瀟灑風流笑意的俊逸遊俠公子，著月白橄欖綠古銅金雲紋交領廣袖袍、手執翠金折扇佩碧玉墜，看似玩世不恭、處處留情，心底卻始終珍藏著深沉溫柔。" },
+  { name: "沙亞", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_blackmarket", rank: 11, prefId: "pref_capital", portraitKey: "npc_920", age: 22, stats: { lit: 96, mar: 96, com: 95, art: 92, sch: 99, cha: 99, luc: 88 }, traits: ["神機妙算", "龍章鳳姿"], bio: "深墨藍黑長髮以暗緋金帶半束配修長分層狼尾瀏海、冷冽深藍銳眸暗藏森寒算計的冷血貴族兄長，著玄墨暗酒紅鎏金雲紋交領廣袖華袍、手執墨紅金扇佩紅藍玉墜，儀態優雅卻心狠手辣，唯獨對胞弟歐巴懷抱偏執深情。" },
+  { name: "歐巴", role: "互攻", personality: "偏執深情", occId: "occ_general", clanId: "clan_blackmarket", rank: 10, prefId: "pref_capital", portraitKey: "npc_921", age: 20, stats: { lit: 90, mar: 95, com: 88, art: 88, sch: 94, cha: 98, luc: 86 }, traits: ["神機妙算", "武聖轉世"], bio: "煙紫暗紫羅蘭碎層長髮高束半馬尾配深青金帶、銳利茶褐眼眸冷峻森然的貴族幼弟，著深青碧玄墨古金雲紋交領廣袖武袍、腰懸青金長劍佩紫玉青穗，與兄長沙亞心意相連，為助兄長顛覆舊世不惜與天下為敵。" },
+  { name: "卡利斯", role: "受", personality: "清冷克制", occId: "occ_noble", clanId: "clan_kuaiji", rank: 11, prefId: "pref_kuaiji", portraitKey: "npc_922", age: 18, stats: { lit: 96, mar: 94, com: 86, art: 95, sch: 95, cha: 99, luc: 86 }, traits: ["冰肌玉骨", "靈心慧眼"], bio: "淺白金柔順圓弧齊層瀏海配冰藍絲帶半束長髮、澄澈海藍眼眸流露溫潤憂鬱氣質的雪城清貴少主，著純雪冰藍銀金雲紋交領廣袖華袍、手執素白書卷佩冰藍玉墜，曾陷宿命迷惘，得遇真心後毅然以仁德守護黎民。" }
 ];
