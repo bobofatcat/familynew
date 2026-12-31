@@ -1,4 +1,4 @@
-// Complete character name whitelist (916 names) and curated 831-portrait signature profiles.
+// Complete character name whitelist (916 names) and curated 836-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -104,7 +104,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "進藤光", "藤原佐為", "塔矢亮", "加賀鐵男", "三谷祐輝", "和谷義高", "伊角慎一郎"
 ];
 
-// 831 Signature NPC profiles mapped 1-to-1 to npc_01..npc_831 across all 13 hairstyles,
+// 836 Signature NPC profiles mapped 1-to-1 to npc_01..npc_836 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1018,5 +1018,11 @@ const FEATURED_NPC_PROFILES = [
   // 3 Newly Painted ONE PIECE Long-Haired Pure-Human Ancient-Style Profiles (npc_829..npc_831)
   { name: "魯夫", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_nanhai", rank: 12, prefId: "pref_nanhai", portraitKey: "npc_829", age: 19, stats: { lit: 62, mar: 99, com: 70, art: 72, sch: 78, cha: 99, luc: 99 }, traits: ["天生神力", "吉星高照"], bio: "烏黑刺碎長髮高束赤金馬尾、左眼下帶兩針小疤而笑顏燦爛無畏的南海草帽豪俠少主，著赤紅玄藍鎏金龍雲交領華袍繫黃金玉帶佩金玉墜，天性灑脫重義、無懼強權，懷抱稱霸四海之宏願而令天下豪傑甘心追隨。" },
   { name: "索隆", role: "攻", personality: "桀驁剛烈", occId: "occ_general", clanId: "clan_taiyuan", rank: 11, prefId: "pref_taiyuan", portraitKey: "npc_830", age: 21, stats: { lit: 68, mar: 99, com: 68, art: 74, sch: 84, cha: 98, luc: 90 }, traits: ["武聖轉世", "天生神力"], bio: "苔綠銳刺長髮以玄黑布帶高束武尾、左目閉闔帶直長刀疤且左耳垂三枚金墜的天下第一三刀流大劍豪，著墨綠玄墨古金雲紋交領武袍繫緋紅腰帶佩三柄名劍，嗜酒重諾、劍心如鐵，唯獨極易迷途路癡。" },
-  { name: "香吉士", role: "攻", personality: "驕矜風流", occId: "occ_courtesan", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_831", age: 21, stats: { lit: 88, mar: 97, com: 92, art: 99, sch: 94, cha: 99, luc: 90 }, traits: ["玉樹臨風", "巧舌如簧"], bio: "亮金柔長髮以寶藍金帶低束且長瀏海遮覆右目、外露鋼藍左眸上方生著招牌捲眉並蓄清淺鬍渣的風流紳士名廚公子，著玄黑寶藍鎏金雲花交領廣袖華袍執玄金折扇佩藍玉墜，廚藝與腿功皆冠絕四海、極具騎士風度。" }
+  { name: "香吉士", role: "攻", personality: "驕矜風流", occId: "occ_courtesan", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_831", age: 21, stats: { lit: 88, mar: 97, com: 92, art: 99, sch: 94, cha: 99, luc: 90 }, traits: ["玉樹臨風", "巧舌如簧"], bio: "亮金柔長髮以寶藍金帶低束且長瀏海遮覆右目、外露鋼藍左眸上方生著招牌捲眉並蓄清淺鬍渣的風流紳士名廚公子，著玄黑寶藍鎏金雲花交領廣袖華袍執玄金折扇佩藍玉墜，廚藝與腿功皆冠絕四海、極具騎士風度。" },
+  // 5 Newly Painted HUNTER x HUNTER (Yoshihiro Togashi) Long-Haired Pure-Human Ancient-Style Profiles (npc_832..npc_836)
+  { name: "小傑", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_yizhou", rank: 9, prefId: "pref_yizhou", portraitKey: "npc_832", age: 18, stats: { lit: 72, mar: 98, com: 76, art: 74, sch: 80, cha: 98, luc: 96 }, traits: ["天生神力", "吉星高照"], bio: "烏黑帶翠綠光澤之尖刺長髮高束橘綠高馬尾、澄澈金褐雙眸洋溢純真朝氣的鯨魚島奇才少年獵人，著翠綠月白橘紅鎏金雲紋交領俠袍佩翠玉環，天賦驚世、性情直率重義，對認定的羈絆與信念絕不動搖。" },
+  { name: "奇犽", role: "互攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_taiyuan", rank: 10, prefId: "pref_taiyuan", portraitKey: "npc_833", age: 18, stats: { lit: 88, mar: 99, com: 86, art: 84, sch: 96, cha: 99, luc: 92 }, traits: ["武聖轉世", "冰肌玉骨"], bio: "銀白蓬鬆刺碎長髮繫藏藍絲帶配銳利雙鬢、湛藍貓眸閃爍狡黠與冷冽鋒芒的暗殺世家天才少主，著玄藍雪白冷銀雲紋交領勁袍佩藍玉環，身法如電、心思敏銳，看似毒舌愛鬧實則對摯友傾盡溫柔守護。" },
+  { name: "酷拉皮卡", role: "受", personality: "端方克制", occId: "occ_official", clanId: "clan_chenliu", rank: 11, prefId: "pref_chenliu", portraitKey: "npc_834", age: 19, stats: { lit: 98, mar: 95, com: 92, art: 94, sch: 99, cha: 99, luc: 84 }, traits: ["神機妙算", "靈心慧眼"], bio: "亮金柔順長髮以寶藍金帶半束配端正瀏海、灰褐靜眸沉著清雅且左耳獨垂一枚紅寶石耳墜的窟盧塔遺族貴公子，著寶藍純雪朱金雲紋交領廣袖華袍佩紅玉環，冷靜縝密、深謀遠慮，身負血海宿願卻始終仁厚重情。" },
+  { name: "雷歐力", role: "攻", personality: "務實忠誠", occId: "occ_healer", clanId: "clan_danyang", rank: 8, prefId: "pref_danyang", portraitKey: "npc_835", age: 21, stats: { lit: 92, mar: 82, com: 92, art: 78, sch: 88, cha: 96, luc: 90 }, traits: ["巧舌如簧", "福澤綿長"], bio: "烏黑刺翹後梳長髮以藏青金帶高束馬尾、架小圓框淡藍眼鏡而暖褐雙眸豪爽熱誠的仁心杏林兄長，著月白藏青鎏金雲紋醫袍佩青玉葫蘆墜、手執醫書古卷，口直心快、愛財有道，立志行醫濟世且極重同袍情義。" },
+  { name: "西索", role: "攻", personality: "風流算計", occId: "occ_gambler", clanId: "clan_blackmarket", rank: 11, prefId: "pref_guangling", portraitKey: "npc_836", age: 28, stats: { lit: 90, mar: 99, com: 92, art: 97, sch: 99, cha: 99, luc: 90 }, traits: ["神機妙算", "武聖轉世"], bio: "豔紅後梳長髮繫玄金絲帶垂落肩後、狹長金珀鳳眸妖冶莫測且右頰繪緋星左頰繪青淚、雙耳綴紅心細飾的絕世魔術狂客，著純雪深梅緋金菱紋交領廣袖華袍執紅金折扇佩菱形紅寶墜，嗜戰成癡、善弄幻術，於談笑間令強敵膽寒。" }
 ];
