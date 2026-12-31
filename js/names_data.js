@@ -8,7 +8,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "凱亞", "行秋", "班尼特", "雷澤", "托馬", "五郎", "鹿野院平藏", "卡維", "菲米尼", "嘉明",
   "賽索斯", "歐洛倫", "溫迪", "達達利亞", "鍾離", "阿貝多", "魈", "楓原萬葉", "荒瀧一鬥", "提納裡",
   "流浪者", "艾爾海森", "林尼", "萊歐斯利", "基尼奇", "白術", "那刻夏", "白厄", "萬敵", "伊法",
-  "塔利雅", "白藏主", "不見岳", "弈", "青坊主", "封陽君", "申屠子夜", "瀧", "銀時", "月讀",
+  "塔利雅", "白藏主", "不見岳", "弈", "青坊主", "封陽君", "申屠子夜", "瀧", "月讀",
   "尋香行", "須佐", "阿修羅", "帝釋天", "鬼童丸", "大岳丸", "八岐", "鬼切", "山風", "玉藻前",
   "神啟荒", "茨木童", "酒吞", "一目連", "萊卡恩", "淺羽悠真", "雨果", "比利", "安東", "萊特",
   "本", "賽斯", "潘引壺", "沈星回", "黎深", "祁煜", "秦徹", "夏以晝", "那維萊特", "神裡綾人",
@@ -1035,8 +1035,9 @@ const FEATURED_NPC_PROFILES = [
   { name: "愛德華", role: "互攻", personality: "桀驁剛烈", occId: "occ_diviner", clanId: "clan_danyang", rank: 11, prefId: "pref_danyang", portraitKey: "npc_842", age: 19, stats: { lit: 97, mar: 95, com: 84, art: 86, sch: 99, cha: 98, luc: 88 }, traits: ["神機妙算", "過目不忘"], bio: "亮金長髮留招牌中分碎瀏海與頭頂呆毛、側垂粗辮並披散金絲而金珀銳眸鋒芒熾烈的天才少年鍊金奇士，著玄墨鎏金雲紋交領內袍外罩深緋廣袖大氅佩銅金玉墜，性情桀驁重諾、聰慧絕倫，為守護手足不惜踏破天下禁忌。" },
   { name: "阿爾馮斯", role: "受", personality: "沉穩儒雅", occId: "occ_diviner", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_843", age: 18, stats: { lit: 94, mar: 96, com: 82, art: 90, sch: 95, cha: 99, luc: 92 }, traits: ["武聖轉世", "福澤綿長"], bio: "暖金柔順長髮以銀藍絲帶半束配微鬆偏分金瀏海、暖金眼眸澄澈溫柔且眉宇舒朗的仁厚鍊金少年公子，著月白銀灰雲紋交領廣袖華袍繫青灰玉帶佩白玉雲墜，內柔外剛、武藝超群，始終以最溫軟赤誠之心護佑胞兄與蒼生。" },
   { name: "羅伊", role: "攻", personality: "冷峻權貴", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_844", age: 29, stats: { lit: 98, mar: 96, com: 92, art: 90, sch: 99, cha: 99, luc: 90 }, traits: ["龍章鳳姿", "神機妙算"], bio: "漆黑柔順長髮以深藍絲帶銀飾半束配招牌微垂額前碎瀏海、狹長深邃墨眸蘊藏熾烈野望與從容算計的焰之大佐權貴，著藏青暗金雲紋交領廣袖官袍配素白中衣、手持靛金折扇佩翠玉墜，談笑風流而心志如鐵，誓登中樞革除弊政。" },
-  // 11 Newly Painted Gintama (Hideaki Sorachi) Long-Haired Pure-Human Ancient-Style Profiles (npc_845..npc_855)
-  { name: "銀時", role: "攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_taiyuan", rank: 11, prefId: "pref_taiyuan", portraitKey: "npc_845", age: 27, stats: { lit: 82, mar: 99, com: 76, art: 80, sch: 88, cha: 99, luc: 92 }, traits: ["武聖轉世", "吉星高照"], bio: "銀白自然捲長髮配凌亂銀瀏海、半垂深紅死魚眼藏著銳利劍意的白夜叉浪客，著玄墨交領內袍外披純白藍雲浪紋廣袖長袍、腰懸古木佩劍與碧玉環，平日散漫無羈，臨危揮劍時卻能以一己之軀護盡所珍重之人。" },
+  // 1 Newly Painted Detective School Q (Fumiya Sato) Long-Haired Pure-Human Ancient-Style Profile (npc_845)
+  { name: "天草流", role: "受", personality: "清冷克制", occId: "occ_official", clanId: "clan_chenliu", rank: 10, prefId: "pref_chenliu", portraitKey: "npc_845", age: 18, stats: { lit: 99, mar: 82, com: 86, art: 92, sch: 99, cha: 99, luc: 88 }, traits: ["神機妙算", "靈心慧眼"], bio: "靛紫藍柔順長髮以銀藍絲帶半束配微碎垂額瀏海與掩頸長鬢、冷冽灰銀雙眸藏著超越年歲之憂鬱與絕頂睿智的天才少年推官，著月白暮靛冷銀雲紋交領廣袖袍手執密案卷宗佩灰玉墜，清冷孤絕、洞察入微，誓以己身智慧斬斷暗夜迷霧。" },
+  // 10 Newly Painted Gintama (Hideaki Sorachi) Long-Haired Pure-Human Ancient-Style Profiles (npc_846..npc_855)
   { name: "坂田銀時", role: "攻", personality: "驕矜風流", occId: "occ_broker", clanId: "clan_market", rank: 9, prefId: "pref_capital", portraitKey: "npc_846", age: 27, stats: { lit: 84, mar: 98, com: 80, art: 82, sch: 90, cha: 99, luc: 94 }, traits: ["巧舌如簧", "武聖轉世"], bio: "銀白微捲長髮以天藍絲帶半束配標誌性亂銀瀏海、懶散深紅雙眸含著幾分戲謔淺笑的萬事屋掌櫃，著雪白青藍雲紋交領廣袖袍配深靛內衣、手持藍白雲扇佩青玉墜，嗜甜怕麻煩卻最講信義，但凡接下委託便絕不輕言放棄。" },
   { name: "志村新八", role: "受", personality: "務實忠誠", occId: "occ_storyteller", clanId: "clan_market", rank: 7, prefId: "pref_capital", portraitKey: "npc_847", age: 18, stats: { lit: 90, mar: 82, com: 86, art: 86, sch: 90, cha: 92, luc: 90 }, traits: ["過目不忘", "福澤綿長"], bio: "深栗黑直長髮以素藍絲帶半束配端正齊分瀏海、架著細黑框古鏡而深棕眸子清澈誠摯的劍館少主，著淡天青雲紋交領廣袖文袍配素白中衣與墨藍腰帶、手持竹卷佩淡青玉墜，待人謙恭有禮、吐槽犀利，骨子裡卻極重道義與守護。" },
   { name: "近藤勳", role: "攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_sanchuan", rank: 11, prefId: "pref_sanchuan", portraitKey: "npc_848", age: 30, stats: { lit: 78, mar: 96, com: 78, art: 74, sch: 84, cha: 97, luc: 92 }, traits: ["天生神力", "福澤綿長"], bio: "深褐長髮高束粗武尾配英氣上翹前髮、蓄整齊絡腮短鬚而暖褐眼眸赤誠坦蕩的真選組大局長，著玄墨鎏金雲紋交領廣袖武袍繫靛金玉帶、按劍而立佩青玉墜，待部下肝膽相照、寬厚仁義，總以熱血真心凝聚全軍魂魄。" },
