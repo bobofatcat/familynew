@@ -114,7 +114,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "高里", "傑路剛帝士", "傑洛士"
 ];
 
-// 969 Signature NPC profiles mapped 1-to-1 to npc_01..npc_969 across all 13 hairstyles,
+// 970 Signature NPC profiles mapped 1-to-1 to npc_01..npc_970 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1191,5 +1191,7 @@ const FEATURED_NPC_PROFILES = [
   { name: "悚影", role: "攻", personality: "偏執深情", occId: "occ_courtesan", clanId: "clan_guangling", rank: 11, prefId: "pref_guangling", portraitKey: "npc_966", age: 23, stats: { lit: 92, mar: 97, com: 84, art: 99, sch: 94, cha: 99, luc: 84 }, traits: ["琴仙轉世", "冰肌玉骨"], bio: "冷亞麻銀灰斜掃長瀏海配玄緋絲帶高半束長髮、璀璨琥珀金眸藏盡深邃悲愴與魅惑的劇團伶人劍客，著玄墨暗緋鎏銀玫瑰祥雲紋交領廣袖華袍、腰懸赤瑪瑙玉佩並輕執古風素銀戲面，歌聲如魅攝魂，出刃如影絕情卻深藏執念。" },
   { name: "旅骨", role: "受", personality: "溫柔忠犬", occId: "occ_healer", clanId: "clan_kuaiji", rank: 9, prefId: "pref_kuaiji", portraitKey: "npc_967", age: 20, stats: { lit: 94, mar: 82, com: 86, art: 88, sch: 92, cha: 95, luc: 84 }, traits: ["過目不忘", "心如止水"], bio: "上白下墨漸層雙色蓬鬆長髮配深海藍絲帶半束、深海藍眸清澈靦腆的濱海測繪煉藥少年，著煙青蒼灰鎏銅海浪紋交領廣袖儒袍、雙手輕捧海圖煉藥書卷並佩碧玉海貝墜，生性羞怯寡言卻心細如髮，默默以巧手妙方守護同行旅人。" },
   { name: "裁度", role: "受", personality: "溫潤腹黑", occId: "occ_graincloth", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_968", age: 18, stats: { lit: 92, mar: 84, com: 97, art: 98, sch: 95, cha: 98, luc: 90 }, traits: ["巧舌如簧", "靈心慧眼"], bio: "清雅翡翠綠帶淺青挑染的微亂碎瀏海配玄金絲帶與金針髮簪半束長髮、澄澈碧綠眼眸精明考究的綢緞名家少主，著玄墨翡翠鎏金雲卉紋交領廣袖華袍、腰佩碧玉盤結並手執青金摺扇，裁衣度勢皆分毫不差，談笑間盡顯行商雅韻。" },
-  { name: "費奧多爾", role: "互攻", personality: "清冷克制", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_969", age: 22, stats: { lit: 98, mar: 92, com: 94, art: 94, sch: 99, cha: 99, luc: 88 }, traits: ["龍章鳳姿", "神機妙算"], bio: "亞麻金微捲長髮配緋金絲帶與金雲髮簪半束、清澈湛藍眼眸透著高貴憂鬱氣息的北境帝王青年，著墨藍純雪緋金雲紋交領廣袖王袍、雙手輕持金帶詔書卷軸並懸藍寶金玉環，身負家國重任而神色端凝，舉手投足皆有王者氣度。" }
+  { name: "費奧多爾", role: "互攻", personality: "清冷克制", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_969", age: 22, stats: { lit: 98, mar: 92, com: 94, art: 94, sch: 99, cha: 99, luc: 88 }, traits: ["龍章鳳姿", "神機妙算"], bio: "亞麻金微捲長髮配緋金絲帶與金雲髮簪半束、清澈湛藍眼眸透著高貴憂鬱氣息的北境帝王青年，著墨藍純雪緋金雲紋交領廣袖王袍、雙手輕持金帶詔書卷軸並懸藍寶金玉環，身負家國重任而神色端凝，舉手投足皆有王者氣度。" },
+  // 1 Newly Painted Arknights Endfield (Camille Arnot / Camus) Long-Haired Pure-Human Ancient-Style Profile (npc_970)
+  { name: "卡繆", role: "攻", personality: "冷峻權貴", occId: "occ_noble", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_970", age: 24, stats: { lit: 95, mar: 96, com: 92, art: 92, sch: 97, cha: 99, luc: 88 }, traits: ["心如止水", "玉樹臨風"], bio: "冷調深青藍挑染淺青碎瀏海配玄緋絲帶與銀簪半束長髮、清冷青碧銳眸微點緋韻的疏離貴族大管家，著玄墨暗青緋邊鎏銀雲紋交領廣袖華袍、腰懸赤珠銀玉環並執玄緋摺扇，氣度孤高威嚴、手段雷厲風行，是最為可靠而莫測之護衛。" }
 ];
