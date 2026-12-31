@@ -104,10 +104,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "進藤光", "藤原佐為", "塔矢亮", "加賀鐵男", "三谷祐輝", "和谷義高", "伊角慎一郎",
   "基拉", "亞斯蘭", "飛鳥真", "布拉加", "蔡爾", "亞路", "史汀",
   "尼奧", "尼爾·巴里路", "海涅", "吉伯特", "伊撒古", "迪亞加", "尼哥路",
-  "相模玲", "羽山秋人", "加村直澄"
+  "相模玲", "羽山秋人", "加村直澄",
+  "須王環", "鳳鏡夜", "常陸院光", "常陸院馨", "埴之塚光邦", "銛之塚崇"
 ];
 
-// 897 Signature NPC profiles mapped 1-to-1 to npc_01..npc_897 across all 13 hairstyles,
+// 903 Signature NPC profiles mapped 1-to-1 to npc_01..npc_903 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1098,5 +1099,12 @@ const FEATURED_NPC_PROFILES = [
   // 3 Newly Painted Kodocha (Kodomo no Omocha / Miho Obana) Long-Haired Pure-Human Ancient-Style Profiles (npc_895..npc_897)
   { name: "相模玲", role: "受", personality: "務實忠誠", occId: "occ_broker", clanId: "clan_market", rank: 0, prefId: "pref_capital", portraitKey: "npc_895", age: 22, stats: { lit: 94, mar: 78, com: 97, art: 90, sch: 96, cha: 98, luc: 88 }, traits: ["神機妙算", "巧舌如簧"], bio: "深栗墨褐柔順長髮以藏青金邊絲帶半束配俐落側分瀏海、架古銅細框茶晶墨鏡而眉目溫潤英俊的能幹總管公子，著月白玄墨藏青鎏金雲紋交領廣袖袍、手執絲軸名冊佩琥珀玉環，為人細緻體貼、任勞任怨，舉手投足間盡顯可靠從容氣度。" },
   { name: "羽山秋人", role: "攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_sanchuan", rank: 10, prefId: "pref_sanchuan", portraitKey: "npc_896", age: 18, stats: { lit: 84, mar: 98, com: 78, art: 82, sch: 90, cha: 99, luc: 90 }, traits: ["武聖轉世", "心如止水"], bio: "暖金褐色微亂碎層瀏海配玄藍絲帶半束長髮、銳利琥珀褐眸透著清冷孤傲與深藏溫柔的少年武學奇才，著玄墨素白古金雲紋交領廣袖武袍、手按玄銀長劍佩琥珀玉環，言辭寡少而內心赤誠，對認定之人始終沉默堅定相護。" },
-  { name: "加村直澄", role: "受", personality: "溫柔忠犬", occId: "occ_courtesan", clanId: "clan_guangling", rank: 9, prefId: "pref_guangling", portraitKey: "npc_897", age: 18, stats: { lit: 90, mar: 74, com: 86, art: 99, sch: 88, cha: 99, luc: 92 }, traits: ["琴仙轉世", "冰肌玉骨"], bio: "淺水銀藍蓬鬆分層瀏海配素白絲帶半束長髮、澄澈水藍眼眸漾著治癒暖笑的絕美樂師貴公子，著月白霧藍鎏金雲紋交領廣袖華袍、手執金鑲白玉橫笛佩冰藍玉環，姿容如玉且溫柔深情，總以清越笛音與誠摯陪伴撫慰人心。" }
+  { name: "加村直澄", role: "受", personality: "溫柔忠犬", occId: "occ_courtesan", clanId: "clan_guangling", rank: 9, prefId: "pref_guangling", portraitKey: "npc_897", age: 18, stats: { lit: 90, mar: 74, com: 86, art: 99, sch: 88, cha: 99, luc: 92 }, traits: ["琴仙轉世", "冰肌玉骨"], bio: "淺水銀藍蓬鬆分層瀏海配素白絲帶半束長髮、澄澈水藍眼眸漾著治癒暖笑的絕美樂師貴公子，著月白霧藍鎏金雲紋交領廣袖華袍、手執金鑲白玉橫笛佩冰藍玉環，姿容如玉且溫柔深情，總以清越笛音與誠摯陪伴撫慰人心。" },
+  // 6 Newly Painted Ouran High School Host Club (Bisco Hatori / Bones) Long-Haired Pure-Human Ancient-Style Profiles (npc_898..npc_903)
+  { name: "須王環", role: "互攻", personality: "朗潤赤誠", occId: "occ_noble", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_898", age: 18, stats: { lit: 90, mar: 80, com: 86, art: 98, sch: 84, cha: 99, luc: 95 }, traits: ["龍章鳳姿", "玉樹臨風"], bio: "亮金黃蓬鬆側掃瀏海配淡藍金絲帶半束長髮、優雅紫羅蘭眼眸漾著赤誠浪漫笑意的華族殿下公子，著雪白霧藍鎏金雲紋交領廣袖華袍佩紫玉金穗、手執白粉薔薇花枝，看似多情浮誇實則純真仁厚，總以炙熱真心守護身邊每一位摯友。" },
+  { name: "鳳鏡夜", role: "攻", personality: "溫潤腹黑", occId: "occ_broker", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_899", age: 18, stats: { lit: 99, mar: 78, com: 99, art: 90, sch: 99, cha: 98, luc: 90 }, traits: ["神機妙算", "過目不忘"], bio: "烏黑柔亮直長髮以墨銀絲帶半束配俐落分層瀏海、銀絲長方古鏡後冷冽玄灰眸光深不可測的世家暗影軍師，著月白玄墨冷銀雲紋交領廣袖袍、手抱黑面線裝帳冊佩墨玉銀穗，處事精明冷靜且洞察人心，口言利益卻始終默然護航同袍。" },
+  { name: "常陸院光", role: "攻", personality: "驕矜風流", occId: "occ_noble", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_900", age: 17, stats: { lit: 88, mar: 84, com: 90, art: 95, sch: 92, cha: 99, luc: 90 }, traits: ["巧舌如簧", "玉樹臨風"], bio: "明亮暖橘茶褐長髮高束半髻垂暗緋金帶、左分右斜碎瀏海下暖金琥珀眼眸噙著狡黠小惡魔笑意的名門雙生兄長，著象牙白暗緋鎏金雲紋交領廣袖華袍、手執朱金折扇佩琥珀墜，頑皮直率且佔有慾強，與弟馨心意相通而漸懂獨立擔當。" },
+  { name: "常陸院馨", role: "互攻", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_901", age: 17, stats: { lit: 92, mar: 82, com: 92, art: 96, sch: 95, cha: 99, luc: 90 }, traits: ["靈心慧眼", "玉樹臨風"], bio: "明亮暖橘茶褐長髮以青碧絲帶半束、右分左斜碎瀏海下溫潤金琥珀眼眸盈滿體貼柔光的名門雙生幼弟，著月白青碧鎏金雲紋交領廣袖華袍、手執古詩玉卷佩青玉墜，較兄長光更為纖細成熟且善解人意，常於無聲處替身邊人妥帖設想。" },
+  { name: "埴之塚光邦", role: "受", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_danyang", rank: 11, prefId: "pref_danyang", portraitKey: "npc_902", age: 18, stats: { lit: 88, mar: 99, com: 80, art: 92, sch: 88, cha: 99, luc: 96 }, traits: ["武聖轉世", "冰肌玉骨"], bio: "明亮暖金蓬鬆圓弧瀏海配粉紅金帶半髻長髮、亮閃琥珀茶眸漾著天真甜笑的童顏武道世家宗師少主，著珠白桃粉鎏金雲紋交領廣袖袍、手執素粉折扇腰佩白玉瑞兔墜，嗜甜可愛卻懷絕世武功，與表弟銛之塚崇形影不離。" },
+  { name: "銛之塚崇", role: "攻", personality: "務實忠誠", occId: "occ_general", clanId: "clan_danyang", rank: 11, prefId: "pref_danyang", portraitKey: "npc_903", age: 18, stats: { lit: 86, mar: 99, com: 78, art: 82, sch: 88, cha: 98, luc: 90 }, traits: ["武聖轉世", "心如止水"], bio: "漆黑銳利前掃碎瀏海配墨銀絲帶低束長髮、沉靜墨黑眼眸穩重內斂的高挑劍道世家名士，著雪白玄墨冷銀雲紋交領廣袖武袍、手按玄漆銀劍佩墨綠玉環，寡言沉著且重諾守義，以如山嶽般厚實的肩膀默默守護光邦與眾友。" }
 ];
