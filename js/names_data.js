@@ -114,7 +114,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "高里", "傑路剛帝士", "傑洛士"
 ];
 
-// 957 Signature NPC profiles mapped 1-to-1 to npc_01..npc_957 across all 13 hairstyles,
+// 962 Signature NPC profiles mapped 1-to-1 to npc_01..npc_962 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1176,5 +1176,11 @@ const FEATURED_NPC_PROFILES = [
   { name: "傑洛士", role: "攻", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_955", age: 22, stats: { lit: 99, mar: 95, com: 94, art: 96, sch: 99, cha: 99, luc: 98 }, traits: ["神機妙算", "巧舌如簧"], bio: "深紫羅蘭順滑齊眉圓弧瀏海配月白金帶紫玉簪半束長髮、常年微彎如新月笑眼的神秘玄門祭司，著高貴堇紫純雪鎏金雲紋交領廣袖法袍、腰懸紫玉佩並輕執金環古木法杖，言談溫雅帶笑卻深不可測，常以『這是秘密』一句令各方勢力莫測高深。" },
   // 2 Newly Painted The Apothecary Diaries (Kusuriya no Hitorigoto) Long-Haired Pure-Human Ancient-Style Profiles (npc_956..npc_957)
   { name: "壬氏", role: "攻", personality: "溫潤腹黑", occId: "occ_noble", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_956", age: 19, stats: { lit: 97, mar: 86, com: 92, art: 98, sch: 96, cha: 99, luc: 95 }, traits: ["龍章鳳姿", "冰肌玉骨"], bio: "深紫墨黑如緞中分碎瀏海配銀月花簪與淺紫絲帶半束長髮、紫晶明眸流光瀲灩的傾國皇族貴公子，著御紫雪白鎏銀牡丹瑞月紋交領廣袖華袍、腰懸翡翠新月紫玉佩並輕執象牙紫扇，笑靨如天仙般顛倒眾生，實則心懷社稷且深情專注。" },
-  { name: "高順", role: "攻", personality: "務實忠誠", occId: "occ_official", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_957", age: 37, stats: { lit: 93, mar: 96, com: 92, art: 84, sch: 95, cha: 94, luc: 88 }, traits: ["心如止水", "福澤綿長"], bio: "烏黑長髮後梳整齊並以深青絲帶與古銅銀簪束冠、劍眉微蹙而深褐墨眸沉穩篤定的三十七歲宮廷近衛重臣，著蒼青玄墨鎏銀雲浪紋交領廣袖官袍、腰懸深碧官玉牌並手捧宮廷文書卷軸，外貌威嚴幹練、武藝卓絕，內心卻最重情義與仁厚體貼。" }
+  { name: "高順", role: "攻", personality: "務實忠誠", occId: "occ_official", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_957", age: 37, stats: { lit: 93, mar: 96, com: 92, art: 84, sch: 95, cha: 94, luc: 88 }, traits: ["心如止水", "福澤綿長"], bio: "烏黑長髮後梳整齊並以深青絲帶與古銅銀簪束冠、劍眉微蹙而深褐墨眸沉穩篤定的三十七歲宮廷近衛重臣，著蒼青玄墨鎏銀雲浪紋交領廣袖官袍、腰懸深碧官玉牌並手捧宮廷文書卷軸，外貌威嚴幹練、武藝卓絕，內心卻最重情義與仁厚體貼。" },
+  // 5 Newly Painted My Happy Marriage (Watashi no Shiawase na Kekkon) Long-Haired Pure-Human Ancient-Style Profiles (npc_958..npc_962)
+  { name: "久堂清霞", role: "攻", personality: "外冷內熱", occId: "occ_general", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_958", age: 27, stats: { lit: 95, mar: 99, com: 90, art: 92, sch: 96, cha: 99, luc: 92 }, traits: ["龍章鳳姿", "武聖轉世"], bio: "淡亞麻淺金長髮以玄青絲帶低束、垂墜碎瀏海襯出清澈冰藍銳眸與冷峻絕塵容顏的名門統帥，著墨灰玄青鎏銀雲雷紋交領廣袖將袍、腰懸冰玉環並手按玄鞘銀柄長劍，素以冷冽嚴苛聞名朝野，對所愛之人卻傾盡溫柔與守護。" },
+  { name: "五道佳斗", role: "互攻", personality: "朗潤赤誠", occId: "occ_general", clanId: "clan_taiyuan", rank: 10, prefId: "pref_taiyuan", portraitKey: "npc_959", age: 25, stats: { lit: 86, mar: 93, com: 86, art: 84, sch: 90, cha: 96, luc: 94 }, traits: ["巧舌如簧", "吉星高照"], bio: "烏黑清爽微亂側分瀏海配橄欖金帶高束長馬尾、明亮琥珀榛棕眼眸常帶爽朗笑意的軍中副將，著軍青玄墨鎏銅雲紋交領廣袖武袍、一手執軍報書卷而一手按銅柄佩劍並懸琥珀玉環，為人開朗機敏、善解人意，最能化解僵局。" },
+  { name: "辰石幸次", role: "受", personality: "溫柔忠犬", occId: "occ_noble", clanId: "clan_danyang", rank: 9, prefId: "pref_danyang", portraitKey: "npc_960", age: 20, stats: { lit: 90, mar: 84, com: 86, art: 88, sch: 84, cha: 95, luc: 86 }, traits: ["心如止水", "福澤綿長"], bio: "暖深栗棕長髮以黛藍絲帶半束、柔和偏左長瀏海配溫潤茶眸與極淡微雀斑的謙和世家次子，著黛藍藏青純雪古金雲紋交領廣袖儒袍、雙手恭謹捧持素絹書卷佩青白玉環，性情良善寬厚，雖生於嚴苛門第仍不改赤子仁心。" },
+  { name: "辰石一志", role: "攻", personality: "風流算計", occId: "occ_noble", clanId: "clan_danyang", rank: 11, prefId: "pref_danyang", portraitKey: "npc_961", age: 26, stats: { lit: 94, mar: 86, com: 96, art: 94, sch: 97, cha: 98, luc: 90 }, traits: ["神機妙算", "巧舌如簧"], bio: "深酒紅紫褐微捲側分長髮以絳金絲帶與金雲簪半束、酒褐銳眸含著從容玩味笑意的世家少主，著絳紫玄金牡丹雲紋交領廣袖華袍、腰懸琥珀金玉佩並悠然執絳金摺扇，表面看似風流灑脫，實則眼光毒辣、暗藏深沉算略。" },
+  { name: "鶴木新", role: "攻", personality: "溫潤腹黑", occId: "occ_broker", clanId: "clan_guangling", rank: 11, prefId: "pref_guangling", portraitKey: "npc_962", age: 24, stats: { lit: 97, mar: 92, com: 98, art: 94, sch: 99, cha: 98, luc: 92 }, traits: ["靈心慧眼", "神機妙算"], bio: "溫雅微捲栗棕長髮以墨綠金帶半束、細金框古風眼鏡後一雙深翠綠眸清冷沉靜的商行少東兼隱世幻術師，著深墨綠鎏金仙鶴祥雲紋交領廣袖華袍、腰懸翠玉仙鶴佩並雙手輕執青金摺扇，舉止彬彬有禮，實則心思縝密、執念深沉。" }
 ];
