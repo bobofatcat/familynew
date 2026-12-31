@@ -113,10 +113,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "八神太一", "石田大和", "泉光子郎", "城戶丈", "高石岳", "本宮大輔", "火田伊織", "一乘寺賢", "松田啟人", "李建良",
   "高里", "傑路剛帝士", "傑洛士",
   "秋月蒼真", "霧谷魁斗", "西園寺春人", "席恩", "奇爾連恩", "吉德", "杜雷哈特",
-  "歐路菲", "埃德", "卡美悠", "路易", "石月直司", "艾扎克"
+  "歐路菲", "埃德", "卡美悠", "路易", "石月直司", "艾扎克",
+  "凱爾·穆爾西利", "查南沙", "馬利", "魯沙法", "烏爾希", "烏塞爾"
 ];
 
-// 983 Signature NPC profiles mapped 1-to-1 to npc_01..npc_983 across all 13 hairstyles,
+// 989 Signature NPC profiles mapped 1-to-1 to npc_01..npc_989 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1210,5 +1211,12 @@ const FEATURED_NPC_PROFILES = [
   { name: "卡美悠", role: "受", personality: "清雅病弱", occId: "occ_diviner", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_980", age: 17, stats: { lit: 94, mar: 72, com: 84, art: 97, sch: 92, cha: 99, luc: 96 }, traits: ["冰肌玉骨", "靈心慧眼"], bio: "雪白微捲中分長髮配粉紅絲帶與珍珠簪、紅寶石般清澈紅眸流露溫婉羞怯神采的絕美貴族末子，著純雪淡粉鎏銀玫瑰祥雲紋交領廣袖華袍、腰懸粉玉花佩並輕執象牙粉扇，體質清弱卻具靈視之慧，與花草靈鳥皆有奇緣。" },
   { name: "路易", role: "攻", personality: "冷峻權貴", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_981", age: 19, stats: { lit: 99, mar: 88, com: 94, art: 92, sch: 99, cha: 99, luc: 88 }, traits: ["神機妙算", "龍章鳳姿"], bio: "深靛藍黑順滑長髮配御紫絲帶與銀簪半束、冷冽深寶藍眼眸孤傲清絕的公爵世子，著玄墨御紫鎏銀夜雲紋交領廣袖華袍、腰懸紫晶銀玉環並執玄紫銀扇，才智超群且精於格物權謀，表面冷峻高傲卻暗藏深沉抱負。" },
   { name: "石月直司", role: "受", personality: "端方克制", occId: "occ_official", clanId: "clan_kuaiji", rank: 10, prefId: "pref_kuaiji", portraitKey: "npc_982", age: 18, stats: { lit: 97, mar: 92, com: 86, art: 96, sch: 93, cha: 97, luc: 90 }, traits: ["心如止水", "文魁轉世"], bio: "烏黑直順清雅微中分長髮配素青絲帶束冠、沉靜細長深茶褐眼眸透著東方君子風骨的留學才俊，著墨藍茶青竹雲紋鎏銀交領廣袖儒袍、雙手恭謹捧持古詩卷軸佩青玉環，深諳茶道詩書與劍道弓藝，溫潤端方令人心折。" },
-  { name: "艾扎克", role: "攻", personality: "溫潤腹黑", occId: "occ_broker", clanId: "clan_chenliu", rank: 11, prefId: "pref_chenliu", portraitKey: "npc_983", age: 28, stats: { lit: 95, mar: 95, com: 96, art: 92, sch: 99, cha: 99, luc: 92 }, traits: ["巧舌如簧", "神機妙算"], bio: "深栗棕成熟側分長髮配酒紅金帶半束、細金框古風眼鏡後一雙銳利鋼藍眼眸蘊含成年魅力與深沉城府的異邦密使貴爵，著玄褐酒紅鎏金雲卉紋交領廣袖華袍、手按金柄長劍佩琥珀金玉環，談吐風流儒雅卻暗掌多方機密。" }
+  { name: "艾扎克", role: "攻", personality: "溫潤腹黑", occId: "occ_broker", clanId: "clan_chenliu", rank: 11, prefId: "pref_chenliu", portraitKey: "npc_983", age: 28, stats: { lit: 95, mar: 95, com: 96, art: 92, sch: 99, cha: 99, luc: 92 }, traits: ["巧舌如簧", "神機妙算"], bio: "深栗棕成熟側分長髮配酒紅金帶半束、細金框古風眼鏡後一雙銳利鋼藍眼眸蘊含成年魅力與深沉城府的異邦密使貴爵，著玄褐酒紅鎏金雲卉紋交領廣袖華袍、手按金柄長劍佩琥珀金玉環，談吐風流儒雅卻暗掌多方機密。" },
+  // 6 Newly Painted Red River / Anatolia Story (Chie Shinohara) Long-Haired Pure-Human Ancient-Style Profiles (npc_984..npc_989)
+  { name: "凱爾·穆爾西利", role: "攻", personality: "霸道梟雄", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_984", age: 22, stats: { lit: 97, mar: 98, com: 95, art: 94, sch: 99, cha: 99, luc: 94 }, traits: ["龍章鳳姿", "神機妙算"], bio: "燦金微捲分瀏海垂落長髮並戴鎏金額環、璀璨琥珀金眸英氣逼人的帝國三皇子兼神官，著純雪寶藍鎏金日輪雲紋交領廣袖華袍、腰佩金玉雙環，智勇兼備且深情果決，既能執政定邦亦願為心上人與天下抗衡。" },
+  { name: "查南沙", role: "受", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_985", age: 20, stats: { lit: 95, mar: 90, com: 90, art: 96, sch: 92, cha: 98, luc: 88 }, traits: ["文魁轉世", "福澤綿長"], bio: "蜜栗微捲中偏分長髮垂肩、澄澈榛褐眼眸洋溢溫潤赤誠笑意的帝國四皇子，著象牙白與赭緋鎏金花卉雲紋交領廣袖華袍、手持素金摺扇，性情寬厚爽朗、重情講義，於宮廷波譎雲詭之中始終堅守手足深誼。" },
+  { name: "馬利", role: "互攻", personality: "端方克制", occId: "occ_general", clanId: "clan_chenliu", rank: 11, prefId: "pref_chenliu", portraitKey: "npc_986", age: 19, stats: { lit: 95, mar: 94, com: 94, art: 88, sch: 96, cha: 96, luc: 90 }, traits: ["心如止水", "過目不忘"], bio: "栗棕微捲長髮束青銅暗青抹額、沉穩琥珀青銅眼眸清正冷靜的帝國五皇子暨邊關要塞鎮守，著蒼青玄墨鎏銅邊紋交領廣袖軍政華袍、腰懸方印玉佩並執軍政卷軸，少年老成、處事周全，堪為定國安邦之棟樑。" },
+  { name: "魯沙法", role: "攻", personality: "務實忠誠", occId: "occ_general", clanId: "clan_taiyuan", rank: 10, prefId: "pref_taiyuan", portraitKey: "npc_987", age: 23, stats: { lit: 84, mar: 99, com: 84, art: 82, sch: 90, cha: 96, luc: 88 }, traits: ["武聖轉世", "天生神力"], bio: "烏黑俐落碎瀏海配玄鐵暗緋高束長馬尾、堅毅深邃墨眸沉靜寡言的親衛副將暨百步穿楊神射手，著玄灰鐵青暗紅邊紋交領廣袖武袍、珍藏玄黑曜石雕玉佩於身前，忠貞不渝且武藝超群，甘以性命護所敬之人周全。" },
+  { name: "烏爾希", role: "受", personality: "偏執深情", occId: "occ_diviner", clanId: "clan_guangling", rank: 11, prefId: "pref_guangling", portraitKey: "npc_988", age: 24, stats: { lit: 97, mar: 82, com: 92, art: 95, sch: 99, cha: 99, luc: 84 }, traits: ["神機妙算", "冰肌玉骨"], bio: "淡鉑金垂順中分細碎瀏海配銀簪墨紫長帶、冰藍寒眸泛著妖異淡笑的秘殿大祭司，著夜紫玄墨銀雲紋交領廣袖祭袍、腰佩暗紫晶銀流蘇印結並執玄銀摺扇，容色陰柔絕豔而心思深沉詭譎，精於巫蠱籌謀卻暗懷偏執忠念。" },
+  { name: "烏塞爾", role: "攻", personality: "霸道梟雄", occId: "occ_general", clanId: "clan_sanchuan", rank: 12, prefId: "pref_sanchuan", portraitKey: "npc_989", age: 24, stats: { lit: 94, mar: 99, com: 96, art: 90, sch: 99, cha: 99, luc: 95 }, traits: ["鴻鵠之志", "武聖轉世"], bio: "日曬小麥膚色配耀目金髮松石金帶高束長馬尾、右琥珀金左深褐異色雙瞳狂傲凌厲的南邦名將兼異日雄主，著赤金青金松石純雪日鷹雲紋交領廣袖將袍，雄才大略、豪爽不羈，以金鷹之志縱橫沙場與權勢之巔。" }
 ];
