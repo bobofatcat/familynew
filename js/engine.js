@@ -1032,6 +1032,8 @@ const GameEngine = (() => {
         if (!Array.isArray(n.deeds)) n.deeds = [];
         if (!Array.isArray(n.friendNpcIds)) n.friendNpcIds = [];
         if (!Array.isArray(n.rivalNpcIds)) n.rivalNpcIds = [];
+        if (n.careerLevel === undefined) n.careerLevel = 0;
+        if (n.careerTitle === undefined) n.careerTitle = null;
       });
       // Self-heal dangling external NPC spouse/fiance/friend/rival/crisis references and normalize deeds on load
       const aliveIdSet = new Set(s.npcs.filter(x => x.alive).map(x => x.id));
@@ -2637,14 +2639,16 @@ const GameEngine = (() => {
     const t = String(text || "");
     if (/血海深仇|害死/.test(t)) return { tag: "血仇", tone: "crimson", respondKind: null };
     if (/辭世|殉職|長逝|緣盡|緣斷|追憶/.test(t)) return { tag: "訃聞", tone: "crimson", respondKind: "comfort" };
-    if (/遭擄|被擄|凌辱|姦污|構陷|冤獄|迫婚|逼婚|被迫聯姻|染疾|重病|緋聞|爭產|貶謫|貶為|黨爭受挫/.test(t)) return { tag: "劫難", tone: "crimson", respondKind: "comfort" };
+    if (/遭擄|被擄|凌辱|姦污|構陷|冤獄|迫婚|逼婚|被迫聯姻|染疾|重病|緋聞|爭產|貶謫|貶為|黨爭受挫|覆舟|虧損|失竊|遇險/.test(t)) return { tag: "劫難", tone: "crimson", respondKind: "comfort" };
+    if (/金榜|登科|中舉|進士|武舉|會試|殿試/.test(t)) return { tag: "科第", tone: "gold", respondKind: "congratulate" };
     if (/營救|救出|洗雪|平反|解圍|脫險|解除逼婚|解除被迫聯姻|相救|妙手回春|收徒|傳藝|雪中送炭|擂台奪魁|施粥賑民|招安|棄暗投明|捐資修葺|祈福/.test(t)) return { tag: "義舉", tone: "jade", respondKind: "congratulate" };
     if (/交鋒|結怨|齟齬|筆戰|爭鋒|反目|割席|反制宿敵|參劾|識破|鴆酒|下毒/.test(t)) return { tag: "恩怨", tone: "crimson", respondKind: "comfort" };
     if (/拔擢|升任|入仕|官|考課/.test(t)) return { tag: "仕途", tone: "gold", respondKind: "congratulate" };
-    if (/流寇|武勳|戰功|護商|校場|沙場|邊關|演武|血守|孤城/.test(t)) return { tag: "武勳", tone: "crimson", respondKind: "congratulate" };
-    if (/麟兒|加冠|成年|子嗣|姻親|中饋|長輩|和離|團圓|骨肉|收養|遺孤/.test(t)) return { tag: "家門", tone: "gold", respondKind: /和離|長輩/.test(t) ? null : "congratulate" };
-    if (/大婚|婚約|連理|扶正|六禮|納側|贖身|定情|白首|畫舫|情愫/.test(t)) return { tag: "情緣", tone: "plum", respondKind: "congratulate" };
-    if (/漕運|貨殖|商路|商譽|平糶|當鋪|典當|競拍|珍玩|商會聯手|統籌/.test(t)) return { tag: "商賈", tone: "gold", respondKind: "congratulate" };
+    if (/流寇|武勳|戰功|護商|校場|沙場|邊關|演武|血守|孤城|擊退/.test(t)) return { tag: "武勳", tone: "crimson", respondKind: "congratulate" };
+    if (/麟兒|加冠|成年|子嗣|姻親|中饋|長輩|和離|團圓|骨肉|收養|遺孤|開宗|立族/.test(t)) return { tag: "家門", tone: "gold", respondKind: /和離|長輩/.test(t) ? null : "congratulate" };
+    if (/大婚|婚約|連理|扶正|六禮|納側|贖身|定情|白首|畫舫|情愫|信物|花前月下|愛慕/.test(t)) return { tag: "情緣", tone: "plum", respondKind: "congratulate" };
+    if (/大掌櫃|巨賈|聖手|宗師|名宿|頭面|改行|轉業|開張|商號|漕運|貨殖|商路|商譽|平糶|當鋪|典當|競拍|珍玩|商會聯手|統籌/.test(t)) return { tag: "商途", tone: "gold", respondKind: "congratulate" };
+    if (/奇遇|遺產|雲遊|悟道|奇緣|橫財|古方/.test(t)) return { tag: "奇遇", tone: "cyan", respondKind: "congratulate" };
     if (/京報|著述|曲會|詩酒|文壇|堪輿|義診|施藥|聯姻|說書|名著|尋獲|傳世佳作|揮毫/.test(t)) return { tag: "雅名", tone: "jade", respondKind: "congratulate" };
     if (/金蘭|結義|知交|冰釋|玉帛|世交|門客|互保密約/.test(t)) return { tag: "交遊", tone: "cyan", respondKind: "congratulate" };
     if (/賭局|暗巷|劫奪|山野|江湖/.test(t)) return { tag: "江湖", tone: "plum", respondKind: null };
@@ -10124,32 +10128,42 @@ const GameEngine = (() => {
     }
   }
 
-  // Monthly autonomous NPC engagement, marriage, and marital childbirth progression
-  // Ordered Existing-Married Pregnancy -> Existing-Engaged Wedding -> New Engagement so no couple jumps 2 milestones in one month
+  // Monthly autonomous NPC courtship, engagement, marriage, and marital childbirth progression
+  // Ordered Existing-Married/Lover Pregnancy -> Existing-Engaged Wedding -> New Engagement -> Courtship Spark
   function runAutonomousNpcLifeMonth(forceStep = false) {
     if (!state || state.gameOver) return { engaged: null, married: null, conceived: null };
     const aliveNpcs = state.npcs.filter(n => n.alive);
-    const result = { engaged: null, married: null, conceived: null };
+    const shuffledAlive = [...aliveNpcs].sort(() => Math.random() - 0.5);
+    const result = { engaged: null, married: null, conceived: null, courted: null };
     const dStr = `第${state.date.year}年${state.date.month}月${state.date.day}日`;
 
-    // 1. Allow already-married NPC couples to conceive legitimate children together
+    // 1. Allow already-married NPC couples (and consenting lover/side-consort clanTies) to conceive up to 2 children per month
     const activeNpcKids = (state.npcChildren || []).filter(nc => nc.alive && !nc.graduated).length;
-    if (activeNpcKids < 65) {
+    if (activeNpcKids < 75) {
       const marriedChecked = new Set();
-      const pregProb = clamp(0.14 * Math.max(0.5, (state.settings?.pregnancyRate || 0.25) / 0.25), 0.06, 0.28);
-      for (const a of aliveNpcs) {
-        if (!a.spouseNpcId || marriedChecked.has(a.id)) continue;
-        const b = aliveNpcs.find(x => x.id === a.spouseNpcId && x.spouseNpcId === a.id);
-        if (!b) { a.spouseNpcId = null; continue; }
+      const pregProb = clamp(0.16 * Math.max(0.5, (state.settings?.pregnancyRate || 0.25) / 0.25), 0.08, 0.30);
+      let pregDone = 0;
+      const maxPreg = forceStep ? 1 : 2;
+      for (const a of shuffledAlive) {
+        if (pregDone >= maxPreg) break;
+        const isMarital = !!a.spouseNpcId;
+        const isLoverTie = !isMarital && a.clanTie && ["side_consort", "lover"].includes(a.clanTie.type) && a.clanTie.targetNpcId;
+        if (!isMarital && !isLoverTie) continue;
+        if (marriedChecked.has(a.id)) continue;
+        const partnerId = isMarital ? a.spouseNpcId : a.clanTie.targetNpcId;
+        const b = aliveNpcs.find(x => x.id === partnerId && (!isMarital || x.spouseNpcId === a.id));
+        if (!b) { if (isMarital) a.spouseNpcId = null; continue; }
         marriedChecked.add(a.id);
         marriedChecked.add(b.id);
-        // Temporarily skip conception while either spouse is abducted or jailed without wiping their marriage
+        // Temporarily skip conception while either partner is abducted, jailed, or committed to player
         if (a.abductedByNpcId || (a.imprisonedMonths || 0) > 0 || b.abductedByNpcId || (b.imprisonedMonths || 0) > 0) continue;
+        if (!isMarital && (isPlayerRomCommitted(a) || isPlayerRomCommitted(b))) continue;
         const aTop = a.role === "攻" || (a.role === "互攻" && b.role !== "攻");
         const topN = aTop ? a : b;
         const botN = aTop ? b : a;
         if (botN.pregnancy || (botN.age || 20) > 48 || (botN.childrenIds?.length || 0) >= 4) continue;
-        if (forceStep || Math.random() < pregProb) {
+        const effProb = isMarital ? pregProb : (pregProb * 0.60);
+        if (forceStep || Math.random() < effProb) {
           botN.pregnancy = {
             fatherId: topN.id,
             fatherName: topN.name,
@@ -10157,19 +10171,24 @@ const GameEngine = (() => {
             days: 1,
             fetalHealth: 86,
             isPlayerChild: false,
-            isNpcMaritalChild: true
+            isNpcMaritalChild: isMarital
           };
           const closeFriendCouple = isGoodFriendForBanquet(topN) || isGoodFriendForBanquet(botN);
-          addLog(closeFriendCouple ? "player" : "world", `【他族喜脈 · 婚後有喜】已婚伴侶「${topN.name}」與「${botN.name}」喜傳佳音，醫官診出「${botN.name}」已懷珠胎，十月後將迎添丁之喜！`, [topN.name, botN.name]);
-          result.conceived = { topId: topN.id, carrierId: botN.id };
-          break;
+          const tagTitle = isMarital ? "【他族喜脈 · 婚後有喜】" : "【深宅喜脈 · 情深結胎】";
+          const pairDesc = isMarital ? "已婚伴侶" : (a.clanTie?.label === "側室" ? "名門側室良緣" : "相戀情侶");
+          addLog(closeFriendCouple ? "player" : "world", `${tagTitle}${pairDesc}「${topN.name}」與「${botN.name}」喜傳佳音，醫官診出「${botN.name}」已懷珠胎，十月後將迎添丁之喜！`, [topN.name, botN.name]);
+          if (!result.conceived) result.conceived = { topId: topN.id, carrierId: botN.id };
+          pregDone++;
         }
       }
     }
 
-    // 2. Advance existing NPC engagements into formal weddings (after >= 2 months engaged)
+    // 2. Advance existing NPC engagements into formal weddings (up to 2 per month after >= 2 months engaged)
     const engagedChecked = new Set();
-    for (const a of aliveNpcs) {
+    let wedDone = 0;
+    const maxWed = forceStep ? 1 : 2;
+    for (const a of shuffledAlive) {
+      if (wedDone >= maxWed) break;
       if (!a.fianceNpcId || engagedChecked.has(a.id)) continue;
       const b = aliveNpcs.find(x => x.id === a.fianceNpcId && x.fianceNpcId === a.id);
       if (!b) { a.fianceNpcId = null; continue; }
@@ -10178,7 +10197,7 @@ const GameEngine = (() => {
       // Temporarily defer wedding ceremony while either fiance is abducted or jailed without wiping their engagement
       if (a.abductedByNpcId || (a.imprisonedMonths || 0) > 0 || b.abductedByNpcId || (b.imprisonedMonths || 0) > 0) continue;
       const monthsEngaged = (state.date.year - (a.engagedYear || state.date.year)) * 12 + (state.date.month - (a.engagedMonth || state.date.month));
-      if (forceStep || (monthsEngaged >= 2 && (monthsEngaged >= 5 || Math.random() < 0.55))) {
+      if (forceStep || (monthsEngaged >= 2 && (monthsEngaged >= 4 || Math.random() < 0.62))) {
         a.fianceNpcId = null;
         b.fianceNpcId = null;
         a.spouseNpcId = b.id;
@@ -10212,80 +10231,159 @@ const GameEngine = (() => {
         addNpcDeed(b, `與「${a.name}」吉日大婚，紅燭合巹結為伴侶`);
         addLog(closeFriendCouple ? "player" : "world", `【九州佳話 · 喜結連理】「${a.name}」與「${b.name}」於本月吉日成禮、紅燭合巹，正式結為夫夫百年好合！`, [a.name, b.name]);
         if (closeFriendCouple) queueNpcBanquetInvite("wedding", a, b);
-        result.married = [a.id, b.id];
-        break;
+        if (!result.married) result.married = [a.id, b.id];
+        wedDone++;
       }
     }
 
-    // 3. Autonomous new engagements between compatible single NPCs (preserving >= 42% of non-bandit singles for player choice)
-    const nonBanditAdults = aliveNpcs.filter(n => !isBanditNpc(n) && (n.age || 18) >= 18 && (n.age || 18) <= 45 && !n.isSpouse && !n.isSideConsort && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩");
-    const nonBanditSingles = nonBanditAdults.filter(n => !n.spouseNpcId && !n.fianceNpcId);
-    const keepSingleRatioOk = nonBanditAdults.length < 6 || (nonBanditSingles.length / Math.max(1, nonBanditAdults.length)) >= 0.42;
-    if (keepSingleRatioOk && (forceStep || Math.random() < 0.30)) {
-      const holdsAnyCaptiveLife = n => !!(n && (state.player?.abductedByNpcId === n.id || aliveNpcs.some(x => x.abductedByNpcId === n.id) || (state.children || []).some(c => c.alive && c.abductedByNpcId === n.id)));
+    // 3. Autonomous new engagements between compatible single NPCs (up to 2 per month while preserving >= 38% non-bandit singles for player)
+    const holdsAnyCaptiveLife = n => !!(n && (state.player?.abductedByNpcId === n.id || aliveNpcs.some(x => x.abductedByNpcId === n.id) || (state.children || []).some(c => c.alive && c.abductedByNpcId === n.id)));
+    const maxEngTries = forceStep ? 1 : 2;
+    for (let engAttempt = 0; engAttempt < maxEngTries; engAttempt++) {
+      const nonBanditAdults = aliveNpcs.filter(n => !isBanditNpc(n) && (n.age || 18) >= 18 && (n.age || 18) <= 45 && !n.isSpouse && !n.isSideConsort && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩");
+      const nonBanditSingles = nonBanditAdults.filter(n => !n.spouseNpcId && !n.fianceNpcId);
+      const keepSingleRatioOk = nonBanditAdults.length < 6 || (nonBanditSingles.length / Math.max(1, nonBanditAdults.length)) >= 0.38;
+      const engChance = engAttempt === 0 ? 0.65 : 0.38;
+      if (!keepSingleRatioOk || (!forceStep && Math.random() >= engChance)) continue;
       const eligible = aliveNpcs.filter(n =>
         (n.age || 18) >= 18 && (n.age || 18) <= 45
         && !n.spouseNpcId && !n.fianceNpcId && !n.pregnancy
         && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !holdsAnyCaptiveLife(n)
         && !isPlayerRomCommitted(n)
       );
-      if (eligible.length >= 2) {
-        // Favor at least one met/good friend 55% of the time so the player experiences lively world bonds and banquet invitations
-        const friendEligible = eligible.filter(isGoodFriendForBanquet);
-        const seedA = (friendEligible.length && (forceStep || Math.random() < 0.55)) ? pick(friendEligible) : pick(eligible);
-        const isHighStratum = n => ["occ_noble", "occ_official", "occ_general"].includes(n.occId);
-        const compatPool = eligible.filter(x => {
-          if (x.id === seedA.id) return false;
-          if (isBanditNpc(x) !== isBanditNpc(seedA)) return false;
-          // Prevent parent-child or biological sibling pairings among graduated multi-generation NPCs
-          if (isBiologicalKinPair(seedA, x)) return false;
-          // Bitter rivals never spontaneously engage each other
-          if ((seedA.rivalNpcIds || []).includes(x.id) || (x.rivalNpcIds || []).includes(seedA.id)) return false;
-          if (Math.abs((x.age || 22) - (seedA.age || 22)) > 12) return false;
-          const rolesOk = (seedA.role === "攻" && x.role !== "攻") || (seedA.role === "受" && x.role !== "受") || (seedA.role === "互攻");
-          return rolesOk;
+      if (eligible.length < 2) break;
+      // Favor at least one met/good friend or NPC with existing friends so courtships blossom into engagements
+      const friendEligible = eligible.filter(isGoodFriendForBanquet);
+      const withPeerFriends = eligible.filter(n => Array.isArray(n.friendNpcIds) && n.friendNpcIds.some(fid => eligible.some(y => y.id === fid)));
+      const seedA = (friendEligible.length && (forceStep || Math.random() < 0.45))
+        ? pick(friendEligible)
+        : ((withPeerFriends.length && Math.random() < 0.50) ? pick(withPeerFriends) : pick(eligible));
+      const isHighStratum = n => ["occ_noble", "occ_official", "occ_general"].includes(n.occId);
+      const compatPool = eligible.filter(x => {
+        if (x.id === seedA.id) return false;
+        if (isBanditNpc(x) !== isBanditNpc(seedA)) return false;
+        // Prevent parent-child or biological sibling pairings among graduated multi-generation NPCs
+        if (isBiologicalKinPair(seedA, x)) return false;
+        // Bitter rivals never spontaneously engage each other
+        if ((seedA.rivalNpcIds || []).includes(x.id) || (x.rivalNpcIds || []).includes(seedA.id)) return false;
+        if (Math.abs((x.age || 22) - (seedA.age || 22)) > 14) return false;
+        const rolesOk = (seedA.role === "攻" && x.role !== "攻") || (seedA.role === "受" && x.role !== "受") || (seedA.role === "互攻");
+        return rolesOk;
+      });
+      // Prioritize existing friend/courtship bond or lover clanTie, then same circle or fellow no-surname wanderers
+      const tieMatch = compatPool.filter(x => (seedA.clanTie?.targetNpcId === x.id) || (x.clanTie?.targetNpcId === seedA.id));
+      const friendMatch = compatPool.filter(x => (seedA.friendNpcIds || []).includes(x.id));
+      const sameCircle = compatPool.filter(x => isHighStratum(x) === isHighStratum(seedA) || x.clanId === seedA.clanId || x.prefId === seedA.prefId);
+      const partnerB = tieMatch.length ? pick(tieMatch)
+        : (friendMatch.length ? pick(friendMatch)
+        : (sameCircle.length ? pick(sameCircle)
+        : (compatPool.length ? pick(compatPool) : null)));
+      if (partnerB) {
+        seedA.fianceNpcId = partnerB.id;
+        partnerB.fianceNpcId = seedA.id;
+        seedA.engagedYear = state.date.year;
+        seedA.engagedMonth = state.date.month;
+        partnerB.engagedYear = state.date.year;
+        partnerB.engagedMonth = state.date.month;
+        // Remove partner ID from friend/rival lists immediately so they do not appear duplicated in interpersonal info
+        if (Array.isArray(seedA.friendNpcIds)) seedA.friendNpcIds = seedA.friendNpcIds.filter(x => x !== partnerB.id);
+        if (Array.isArray(partnerB.friendNpcIds)) partnerB.friendNpcIds = partnerB.friendNpcIds.filter(x => x !== seedA.id);
+        if (Array.isArray(seedA.rivalNpcIds)) seedA.rivalNpcIds = seedA.rivalNpcIds.filter(x => x !== partnerB.id);
+        if (Array.isArray(partnerB.rivalNpcIds)) partnerB.rivalNpcIds = partnerB.rivalNpcIds.filter(x => x !== seedA.id);
+        [seedA, partnerB].forEach(u => {
+          u.desire = 0;
+          u.betrothalRites = [];
+          u.sideBetrothalRites = [];
+          if (u.bondIntent !== "friendship") {
+            u.bondIntent = "friendship";
+            u.autoFriendByMarriage = true;
+          }
+          if (state.currentAction && state.currentAction.type === "bond" && state.currentAction.targetNpcId === u.id) {
+            state.currentAction.bondMode = "friendship";
+          }
+          clearNpcFromGazetteAndPending(u.id);
         });
-        const friendMatch = compatPool.filter(x => (seedA.friendNpcIds || []).includes(x.id));
-        const sameCircle = compatPool.filter(x => isHighStratum(x) === isHighStratum(seedA) || x.clanId === seedA.clanId || x.prefId === seedA.prefId);
-        const partnerB = friendMatch.length ? pick(friendMatch) : (sameCircle.length ? pick(sameCircle) : (compatPool.length ? pick(compatPool) : null));
-        if (partnerB) {
-          seedA.fianceNpcId = partnerB.id;
-          partnerB.fianceNpcId = seedA.id;
-          seedA.engagedYear = state.date.year;
-          seedA.engagedMonth = state.date.month;
-          partnerB.engagedYear = state.date.year;
-          partnerB.engagedMonth = state.date.month;
-          // Remove partner ID from friend/rival lists immediately so they do not appear duplicated in interpersonal info
-          if (Array.isArray(seedA.friendNpcIds)) seedA.friendNpcIds = seedA.friendNpcIds.filter(x => x !== partnerB.id);
-          if (Array.isArray(partnerB.friendNpcIds)) partnerB.friendNpcIds = partnerB.friendNpcIds.filter(x => x !== seedA.id);
-          if (Array.isArray(seedA.rivalNpcIds)) seedA.rivalNpcIds = seedA.rivalNpcIds.filter(x => x !== partnerB.id);
-          if (Array.isArray(partnerB.rivalNpcIds)) partnerB.rivalNpcIds = partnerB.rivalNpcIds.filter(x => x !== seedA.id);
-          [seedA, partnerB].forEach(u => {
-            u.desire = 0;
-            u.betrothalRites = [];
-            u.sideBetrothalRites = [];
-            if (u.bondIntent !== "friendship") {
-              u.bondIntent = "friendship";
-              u.autoFriendByMarriage = true;
-            }
-            if (state.currentAction && state.currentAction.type === "bond" && state.currentAction.targetNpcId === u.id) {
-              state.currentAction.bondMode = "friendship";
-            }
-            clearNpcFromGazetteAndPending(u.id);
-          });
-          const closeFriendCouple = isGoodFriendForBanquet(seedA) || isGoodFriendForBanquet(partnerB);
-          addNpcDeed(seedA, `與「${partnerB.name}」互換庚帖訂立白首婚約`);
-          addNpcDeed(partnerB, `與「${seedA.name}」互換庚帖訂立白首婚約`);
-          addLog(closeFriendCouple ? "player" : "world", `【九州良緣 · 訂婚之喜】「${seedA.name}」與「${partnerB.name}」兩心相印，於本月互換庚帖訂下白首婚約！`, [seedA.name, partnerB.name]);
-          if (closeFriendCouple) queueNpcBanquetInvite("engage", seedA, partnerB);
-          result.engaged = [seedA.id, partnerB.id];
+        const closeFriendCouple = isGoodFriendForBanquet(seedA) || isGoodFriendForBanquet(partnerB);
+        addNpcDeed(seedA, `與「${partnerB.name}」互換庚帖訂立白首婚約`);
+        addNpcDeed(partnerB, `與「${seedA.name}」互換庚帖訂立白首婚約`);
+        addLog(closeFriendCouple ? "player" : "world", `【九州良緣 · 訂婚之喜】「${seedA.name}」與「${partnerB.name}」兩心相印，於本月互換庚帖訂下白首婚約！`, [seedA.name, partnerB.name]);
+        if (closeFriendCouple) queueNpcBanquetInvite("engage", seedA, partnerB);
+        if (!result.engaged) result.engaged = [seedA.id, partnerB.id];
+      }
+    }
+
+    // 4. Autonomous courtship spark between two unattached single NPCs (seeds organic friendships -> engagements)
+    if (!forceStep && Math.random() < 0.65) {
+      const singles = aliveNpcs.filter(n =>
+        !isBanditNpc(n) && (n.age || 18) >= 18 && (n.age || 18) <= 44
+        && !n.spouseNpcId && !n.fianceNpcId && !n.abductedByNpcId && !(n.imprisonedMonths > 0)
+        && !isPlayerRomCommitted(n)
+      );
+      if (singles.length >= 2) {
+        const cA = pick(singles);
+        const cPool = singles.filter(x =>
+          x.id !== cA.id
+          && !isBiologicalKinPair(cA, x)
+          && !(cA.friendNpcIds || []).includes(x.id)
+          && !(cA.rivalNpcIds || []).includes(x.id) && !(x.rivalNpcIds || []).includes(cA.id)
+          && Math.abs((x.age || 22) - (cA.age || 22)) <= 12
+          && ((cA.role === "攻" && x.role !== "攻") || (cA.role === "受" && x.role !== "受") || (cA.role === "互攻"))
+        );
+        const cSamePref = cPool.filter(x => x.prefId === cA.prefId || (isNoSurnameClan(cA.clanId) && isNoSurnameClan(x.clanId)));
+        const cB = cSamePref.length ? pick(cSamePref) : (cPool.length ? pick(cPool) : null);
+        if (cB) {
+          linkNpcFriends(cA, cB);
+          cA.stats.cha = clamp((cA.stats.cha || 50) + 1, 1, 100);
+          cB.stats.cha = clamp((cB.stats.cha || 50) + 1, 1, 100);
+          const prefName = PREFECTURES.find(pr => pr.id === cA.prefId)?.name || "江南";
+          const sparkDesc = pick([
+            `於${prefName}燈會重逢並私贈信物，花前月下心生愛慕`,
+            `於${prefName}畫舫聽曲投契無間，臨別相約長相往來`,
+            `於${prefName}書肆偶遇共賞古卷，彼此傾心互訴衷腸`
+          ]);
+          addNpcDeed(cA, `與「${cB.name}」${sparkDesc}`, { tag: "情緣", tone: "plum", respondKind: "congratulate" });
+          addNpcDeed(cB, `與「${cA.name}」${sparkDesc}`, { tag: "情緣", tone: "plum", respondKind: "congratulate" });
+          addLog((isGoodFriendForBanquet(cA) || isGoodFriendForBanquet(cB)) ? "player" : "world", `【九州情愫 · 兩心暗許】「${cA.name}」與「${cB.name}」${sparkDesc}，好事漸近。`, [cA.name, cB.name]);
+          result.courted = [cA.id, cB.id];
         }
       }
     }
     return result;
   }
 
-  // Monthly autonomous NPC career feats, friendships, rivalries, reconciliations, relocations, personal deeds & natural mortality
+  // Occupation-specific autonomous career ladder titles (levels 1..4) and primary skill keys
+  const NPC_CAREER_LADDERS = {
+    occ_official: { stat: "lit", titles: ["新科幹吏", "清流名官", "朝堂柱石", "一代名臣"] },
+    occ_general: { stat: "mar", titles: ["軍中銳將", "邊塞虎將", "鎮國名將", "威震九州"] },
+    occ_noble: { stat: "cha", titles: ["清貴名士", "世家雅望", "蘭亭領袖", "門閥巨擘"] },
+    occ_healer: { stat: "lit", titles: ["名館郎中", "杏林聖手", "濟世國手", "醫道泰斗"] },
+    occ_courtesan: { stat: "art", titles: ["松竹清魁", "名動秦淮", "梨園絕艷", "絕代風華"] },
+    occ_graincloth: { stat: "com", titles: ["字號掌櫃", "江南巨賈", "漕運名商", "九州商擘"] },
+    occ_pawnbroker: { stat: "com", titles: ["名號朝奉", "鑑寶宗師", "典當巨賈", "富甲一方"] },
+    occ_broker: { stat: "sch", titles: ["牙行頭面", "四海通人", "萬金牙魁", "商道樞紐"] },
+    occ_peddler: { stat: "com", titles: ["坊市行商", "行腳富商", "四方貨魁", "南北行賈"] },
+    occ_storyteller: { stat: "art", titles: ["茶肆名嘴", "評書大家", "稗官宗師", "文壇名宿"] },
+    occ_matchmaker: { stat: "cha", titles: ["官媒名手", "月老紅娘", "金牌大媒", "世家尊媒"] },
+    occ_beggar: { stat: "sch", titles: ["義氣幫頭", "九流義士", "百曉通靈", "江湖俠丐"] },
+    occ_diviner: { stat: "sch", titles: ["靈驗卦師", "堪輿名家", "易理宗師", "欽天奇人"] },
+    occ_gambler: { stat: "luc", titles: ["坊間雀聖", "千術奇才", "賭壇巨梟", "萬金賭尊"] },
+    occ_thug: { stat: "mar", titles: ["暗巷頭目", "江湖豪傑", "義幫舵主", "黑白通吃"] },
+    occ_bandit: { stat: "mar", titles: ["山寨銳將", "綠林悍帥", "黑風豪梟", "嘯傲山林"] }
+  };
+
+  function advanceNpcCareerMilestone(npc, forcedTitle = null) {
+    if (!npc) return null;
+    const cfg = NPC_CAREER_LADDERS[npc.occId] || { stat: "lit", titles: ["新秀名士", "各方聞人", "一時名流", "九州巨擘"] };
+    const nextLv = clamp((npc.careerLevel || 0) + 1, 1, 4);
+    npc.careerLevel = nextLv;
+    npc.careerTitle = forcedTitle || cfg.titles[Math.min(cfg.titles.length - 1, nextLv - 1)];
+    if (npc.stats && cfg.stat) {
+      npc.stats[cfg.stat] = clamp((npc.stats[cfg.stat] || 50) + 2, 1, 100);
+    }
+    return { level: nextLv, title: npc.careerTitle, stat: cfg.stat };
+  }
+
+  // Monthly autonomous NPC career feats, random encounters, friendships, rivalries, reconciliations, relocations & natural mortality
   function runAutonomousNpcDeedsMonth(forceKind = null) {
     if (!state || state.gameOver) return { deeds: [], deceasedId: null };
     const aliveNpcs = state.npcs.filter(n => n.alive);
@@ -10294,10 +10392,24 @@ const GameEngine = (() => {
     const holdsAnyCaptive = n => !!(n && (state.player?.abductedByNpcId === n.id || aliveNpcs.some(x => x.abductedByNpcId === n.id) || (state.children || []).some(c => c.alive && c.abductedByNpcId === n.id)));
     const out = { deeds: [], deceasedId: null, lastViolationStory: null };
 
-    const kinds = forceKind ? [forceKind] : [
-      pick(["promotion", "martial_feat", "trade_venture", "scholarship_art", "craft_charity", "npc_bond", "npc_sworn_oath", "npc_rescue", "npc_mentor_apprentice", "npc_inheritance_feud", "npc_duel_tournament", "npc_disaster_relief", "npc_secret_tryst", "npc_secret_alliance", "npc_book_publication", "npc_treasure_discovery", "npc_heirloom_auction", "npc_border_heroism", "npc_family_reunion", "npc_guild_monopoly", "npc_temple_vow", "npc_masterpiece_paint", "npc_clan_adoption"]),
-      pick(["npc_bond", "npc_rivalry", "reconcile_oath", "relocate", "craft_charity", "underworld_feat", "scholarship_art", "npc_forced_marriage", "npc_framed", "npc_abducted", "npc_violated", "npc_rescue", "npc_illness_recovery", "npc_scandal_rumor", "npc_court_impeach", "npc_vendetta_avenge", "npc_betrayal_rift", "npc_banish_exile", "npc_bandit_amnesty", "npc_courtesan_redemption", "npc_poison_escape"])
-    ];
+    // Three dedicated monthly autonomous lanes (Career + Random Encounters + Social/World Drama) for a vibrant living world
+    const careerLane = ["promotion", "npc_civil_exam", "npc_martial_exam", "npc_business_boom", "npc_career_switch", "martial_feat", "trade_venture", "scholarship_art", "craft_charity", "npc_guild_monopoly", "npc_book_publication", "npc_masterpiece_paint"];
+    const randomEventLane = ["npc_windfall_inheritance", "npc_pilgrimage_enlightenment", "npc_road_rescue", "npc_business_setback", "relocate", "underworld_feat", "npc_treasure_discovery", "npc_heirloom_auction", "npc_disaster_relief", "npc_duel_tournament", "npc_illness_recovery", "npc_scandal_rumor", "npc_poison_escape", "npc_border_heroism", "npc_temple_vow"];
+    const socialDramaLane = ["npc_bond", "npc_sworn_oath", "npc_secret_tryst", "npc_rivalry", "reconcile_oath", "npc_mentor_apprentice", "npc_secret_alliance", "npc_rescue", "npc_family_reunion", "npc_clan_adoption", "npc_inheritance_feud", "npc_court_impeach", "npc_vendetta_avenge", "npc_betrayal_rift", "npc_forced_marriage", "npc_framed", "npc_abducted", "npc_violated", "npc_banish_exile", "npc_bandit_amnesty", "npc_courtesan_redemption"];
+
+    let kinds;
+    if (forceKind) {
+      kinds = [forceKind];
+    } else {
+      const kCareer1 = pick(careerLane);
+      const kRand = pick(randomEventLane);
+      const kSocial = pick(socialDramaLane);
+      kinds = [kCareer1, kRand, kSocial];
+      if (Math.random() < 0.55) {
+        const kCareer2 = pick(careerLane.filter(x => x !== kCareer1));
+        if (kCareer2) kinds.push(kCareer2);
+      }
+    }
     for (const kind of kinds) {
       if (kind === "promotion") {
         const pool = aliveNpcs.filter(n => isFreeNpc(n) && !isBanditNpc(n) && !n.isPriorGenElder && (n.age || 25) <= 65 && ["occ_official", "occ_noble", "occ_general"].includes(n.occId) && (n.rank || 0) < 10);
@@ -10307,6 +10419,7 @@ const GameEngine = (() => {
         actor.stats.lit = clamp((actor.stats.lit || 50) + 1, 1, 100);
         actor.stats.sch = clamp((actor.stats.sch || 50) + 1, 1, 100);
         const titleStr = OFFICIAL_RANKS[actor.rank]?.title || "要員";
+        if (actor.rank >= 4 && (actor.careerLevel || 0) < 4) advanceNpcCareerMilestone(actor);
         addNpcDeed(actor, `考課優等獲朝廷拔擢，升任「${titleStr}」`);
         if (isGoodFriendForBanquet(actor)) {
           actor.affinity = clamp((actor.affinity || 0) + 3, -100, 100);
@@ -11232,6 +11345,177 @@ const GameEngine = (() => {
         addNpcDeed(actor, `感念亂世飄零，破例收養同宗忠烈遺孤${adoptedNameText}撫育成人、續傳家脈`, { tag: "家門", tone: "gold", respondKind: "congratulate" });
         addLog(isGoodFriendForBanquet(actor) ? "player" : "world", `【收養遺孤 · 義傳家脈】「${actor.name}」於亂世收養同宗忠烈遺孤${adoptedNameText}悉心撫育，鄉里與世家交口稱譽！`, [actor.name]);
         out.deeds.push({ kind, npcIds: [actor.id] });
+      } else if (kind === "npc_civil_exam") {
+        // Unranked literate NPC passes the Imperial Civil Exam and enters officialdom
+        const pool = aliveNpcs.filter(n =>
+          isFreeNpc(n) && !isBanditNpc(n) && !n.isPriorGenElder && !n.isSpouse && !n.isSideConsort
+          && (n.age || 20) >= 18 && (n.age || 20) <= 45 && (n.rank || 0) === 0
+          && ["occ_noble", "occ_storyteller", "occ_diviner", "occ_healer", "occ_broker", "occ_graincloth"].includes(n.occId)
+          && (n.stats?.lit || 0) >= 52
+          && aliveNpcs.filter(x => x.occId === n.occId).length > 2
+        );
+        const actor = pool.length ? pick(pool) : null;
+        if (!actor) continue;
+        const examGrade = (actor.stats?.lit || 50) >= 75 ? "新科進士" : "金榜舉人";
+        actor.occId = "occ_official";
+        actor.rank = examGrade === "新科進士" ? randInt(2, 3) : 1;
+        actor.stats.lit = clamp((actor.stats.lit || 50) + 2, 1, 100);
+        actor.stats.sch = clamp((actor.stats.sch || 50) + 1, 1, 100);
+        advanceNpcCareerMilestone(actor, examGrade);
+        const titleStr = OFFICIAL_RANKS[actor.rank]?.title || "七品縣令";
+        const cl = state.clans.find(c => c.id === actor.clanId && c.id !== "clan_bandit");
+        if (cl) cl.power = clamp((cl.power || 40) + 2, 15, 100);
+        addNpcDeed(actor, `赴京應試金榜題名獲點「${examGrade}」，授任「${titleStr}」開展仕途`, { tag: "科第", tone: "gold", respondKind: "congratulate" });
+        if (isGoodFriendForBanquet(actor)) {
+          actor.affinity = clamp((actor.affinity || 0) + 3, -100, 100);
+          state.resources.silver += 35;
+          addLog("player", `【摯友登科 · 金榜報喜】舊識「${actor.name}」應試金榜題名獲點「${examGrade}」、授任「${titleStr}」，特遣報喜小廝奉上喜茶與賀儀 35 兩！`, [actor.name]);
+        } else {
+          addLog("world", `【九州科第 · 金榜題名】「${actor.name}」寒窗苦讀終成「${examGrade}」，獲朝廷實授「${titleStr}」，士林傳為美談！`, [actor.name]);
+        }
+        out.deeds.push({ kind, npcIds: [actor.id] });
+      } else if (kind === "npc_martial_exam") {
+        // Unranked martial NPC passes the Imperial Martial Exam and earns a military commission
+        const pool = aliveNpcs.filter(n =>
+          isFreeNpc(n) && !isBanditNpc(n) && !n.isPriorGenElder && !n.isSpouse && !n.isSideConsort
+          && (n.age || 20) >= 18 && (n.age || 20) <= 42 && (n.rank || 0) === 0
+          && ["occ_noble", "occ_thug", "occ_peddler", "occ_beggar", "occ_gambler"].includes(n.occId)
+          && (n.stats?.mar || 0) >= 54
+          && aliveNpcs.filter(x => x.occId === n.occId).length > 2
+        );
+        const actor = pool.length ? pick(pool) : null;
+        if (!actor) continue;
+        const examGrade = (actor.stats?.mar || 50) >= 75 ? "武科進士" : "武舉新銳";
+        actor.occId = "occ_general";
+        actor.rank = examGrade === "武科進士" ? randInt(2, 3) : 1;
+        actor.stats.mar = clamp((actor.stats.mar || 50) + 2, 1, 100);
+        advanceNpcCareerMilestone(actor, examGrade);
+        const titleStr = OFFICIAL_RANKS[actor.rank]?.title || "軍中校尉";
+        const cl = state.clans.find(c => c.id === actor.clanId && c.id !== "clan_bandit");
+        if (cl) cl.power = clamp((cl.power || 40) + 2, 15, 100);
+        addNpcDeed(actor, `赴演武場應試勇奪「${examGrade}」，入營受封「${titleStr}」執掌兵符`, { tag: "科第", tone: "crimson", respondKind: "congratulate" });
+        addLog(isGoodFriendForBanquet(actor) ? "player" : "world", `【武舉登科 · 披甲從戎】「${actor.name}」力壓群雄高中「${examGrade}」，受封「${titleStr}」建功立業！`, [actor.name]);
+        out.deeds.push({ kind, npcIds: [actor.id] });
+      } else if (kind === "npc_business_boom") {
+        // Any working non-bandit NPC achieves an autonomous career milestone and earns an elevated careerTitle
+        const pool = aliveNpcs.filter(n =>
+          isFreeNpc(n) && !isBanditNpc(n) && !n.isPriorGenElder && (n.age || 20) <= 65 && (n.careerLevel || 0) < 4
+        );
+        const actor = pool.length ? pick(pool) : null;
+        if (!actor) continue;
+        const ms = advanceNpcCareerMilestone(actor);
+        const prefName = PREFECTURES.find(pr => pr.id === actor.prefId)?.name || "九州";
+        const cl = state.clans.find(c => c.id === actor.clanId && c.id !== "clan_bandit");
+        if (cl) cl.power = clamp((cl.power || 40) + 2, 15, 100);
+        const featByOcc = {
+          occ_graincloth: `於${prefName}連開三處米布總號並打通南北漕運，獲商界尊為「${ms.title}」`,
+          occ_pawnbroker: `於${prefName}掌理珍玩典當屢鑑重寶，聲譽日隆獲稱「${ms.title}」`,
+          occ_broker: `於${prefName}牙行撮合數宗萬金田宅大契，獲譽「${ms.title}」`,
+          occ_peddler: `憑過人商眼將小本買賣做成跨郡大商號，終成一方「${ms.title}」`,
+          occ_healer: `於${prefName}創出奇效古方救治無數疑難危症，四方尊為「${ms.title}」`,
+          occ_courtesan: `以絕世琴曲舞韻傾倒${prefName}王孫雅士，獲捧為「${ms.title}」`,
+          occ_storyteller: `將九州秘辛編成奇書說唱四方，洛陽紙貴獲尊「${ms.title}」`,
+          occ_matchmaker: `連成十餘樁九州望族良緣，官媒總署贈匾「${ms.title}」`,
+          occ_diviner: `觀星相宅屢中軍國大事，各方世家競相禮敬為「${ms.title}」`,
+          occ_official: `主政${prefName}興修水利政績斐然，朝野公推為「${ms.title}」`,
+          occ_general: `整飭邊軍戰力大增、宵小聞風喪膽，軍中尊為「${ms.title}」`,
+          occ_noble: `主持${prefName}清流詩社與義莊善政，獲士林譽為「${ms.title}」`
+        };
+        const descText = featByOcc[actor.occId] || `於${prefName}深耕本業大展鴻圖，終獲各方尊為「${ms.title}」`;
+        addNpcDeed(actor, descText, { tag: "商途", tone: "jade", respondKind: "congratulate" });
+        if (isGoodFriendForBanquet(actor)) {
+          actor.affinity = clamp((actor.affinity || 0) + 2, -100, 100);
+          state.resources.silver += 30;
+          addLog("player", `【摯友事業大成】「${actor.name}」${descText}，特遣人送來賀禮 30 兩共享喜悅！`, [actor.name]);
+        } else {
+          addLog("world", `【事業有成 · 九州聞人】「${actor.name}」${descText}。`, [actor.name]);
+        }
+        out.deeds.push({ kind, npcIds: [actor.id] });
+      } else if (kind === "npc_career_switch") {
+        // Ambitious grassroots NPC transforms career upward while keeping >= 2 living NPCs per occupation
+        const pool = aliveNpcs.filter(n =>
+          isFreeNpc(n) && !isBanditNpc(n) && !n.isPriorGenElder && !n.isRetainer && (n.age || 20) >= 18 && (n.age || 20) <= 44
+          && ["occ_peddler", "occ_beggar", "occ_gambler", "occ_thug"].includes(n.occId)
+          && aliveNpcs.filter(x => x.occId === n.occId).length > 2
+        );
+        const actor = pool.length ? pick(pool) : null;
+        if (!actor) continue;
+        const oldOccName = (OCCUPATION_CATALOG[actor.occId]?.name || "舊業").split("／")[0];
+        const nextOcc = pick(["occ_broker", "occ_graincloth", "occ_pawnbroker", "occ_healer", "occ_storyteller"]);
+        const newOccName = (OCCUPATION_CATALOG[nextOcc]?.name || "新業").split("／")[0];
+        actor.occId = nextOcc;
+        const ms = advanceNpcCareerMilestone(actor);
+        const prefName = PREFECTURES.find(pr => pr.id === actor.prefId)?.name || "州府";
+        addNpcDeed(actor, `奮發圖強棄「${oldOccName}」轉業改行，於${prefName}自立門戶成為「${newOccName}」（${ms.title}）`, { tag: "商途", tone: "jade", respondKind: "congratulate" });
+        addLog(isGoodFriendForBanquet(actor) ? "player" : "world", `【力爭上游 · 轉業立身】「${actor.name}」擺脫昔日「${oldOccName}」生計，於${prefName}開張新業成為「${newOccName}」，令人刮目相看！`, [actor.name]);
+        out.deeds.push({ kind, npcIds: [actor.id] });
+      } else if (kind === "npc_windfall_inheritance") {
+        // Random fortune event: unexpected windfall / distant inheritance / lucky venture
+        const pool = aliveNpcs.filter(n => isFreeNpc(n) && !isBanditNpc(n) && !n.isPriorGenElder);
+        const actor = pool.length ? pick(pool) : null;
+        if (!actor) continue;
+        actor.stats.com = clamp((actor.stats.com || 45) + 2, 1, 100);
+        actor.stats.luc = clamp((actor.stats.luc || 45) + 1, 1, 100);
+        if ((actor.careerLevel || 0) < 2) advanceNpcCareerMilestone(actor);
+        const cl = state.clans.find(c => c.id === actor.clanId && c.id !== "clan_bandit");
+        if (cl) cl.power = clamp((cl.power || 40) + 2, 15, 100);
+        const prefName = PREFECTURES.find(pr => pr.id === actor.prefId)?.name || "江南";
+        const stories = [
+          `於${prefName}意外繼承遠房故舊一處茶山遺產，身家頓豐`,
+          `於${prefName}古市淘得失傳名硯並高價易銀，喜獲橫財奇遇`,
+          `於${prefName}押中南海奇貨船隊大賺千金，從此家業興旺`
+        ];
+        const stText = pick(stories);
+        addNpcDeed(actor, stText, { tag: "奇遇", tone: "cyan", respondKind: "congratulate" });
+        addLog(isGoodFriendForBanquet(actor) ? "player" : "world", `【紅塵奇遇 · 天降橫財】「${actor.name}」${stText}！`, [actor.name]);
+        out.deeds.push({ kind, npcIds: [actor.id] });
+      } else if (kind === "npc_pilgrimage_enlightenment") {
+        // Random growth event: mountain retreat / academy enlightenment
+        const pool = aliveNpcs.filter(n => isFreeNpc(n) && !isBanditNpc(n));
+        const actor = pool.length ? pick(pool) : null;
+        if (!actor) continue;
+        actor.stats.lit = clamp((actor.stats.lit || 50) + 1, 1, 100);
+        actor.stats.art = clamp((actor.stats.art || 50) + 1, 1, 100);
+        actor.stats.sch = clamp((actor.stats.sch || 50) + 1, 1, 100);
+        if ((actor.bodyInjury || 0) > 0) actor.bodyInjury = Math.max(0, actor.bodyInjury - 15);
+        const place = pick(["終南山古觀", "白鹿洞書院", "江南寒山古剎", "東海蓬萊仙嶼"]);
+        addNpcDeed(actor, `雲遊「${place}」與高人論道三日，豁然悟道、才學氣度俱進`, { tag: "奇遇", tone: "cyan", respondKind: "congratulate" });
+        addLog(isGoodFriendForBanquet(actor) ? "player" : "world", `【雲遊悟道】「${actor.name}」遠赴「${place}」訪道潛修，歸來後神采煥發、才氣更勝往昔。`, [actor.name]);
+        out.deeds.push({ kind, npcIds: [actor.id] });
+      } else if (kind === "npc_road_rescue") {
+        // Random travel encounter: ambushed by robbers, either fights free or is rescued by another NPC (forming instant friendship!)
+        const pool = aliveNpcs.filter(n => isFreeNpc(n) && !isBanditNpc(n) && !n.isPriorGenElder);
+        if (pool.length < 2) continue;
+        const traveler = pick(pool);
+        const prefName = PREFECTURES.find(pr => pr.id === traveler.prefId)?.name || "官道";
+        const rescuerCands = pool.filter(x => x.id !== traveler.id && !(traveler.rivalNpcIds || []).includes(x.id) && !(x.rivalNpcIds || []).includes(traveler.id) && (x.stats?.mar || 0) >= 52);
+        if (rescuerCands.length && Math.random() < 0.72) {
+          const rescuer = pick(rescuerCands);
+          rescuer.stats.mar = clamp((rescuer.stats.mar || 50) + 1, 1, 100);
+          traveler.stats.luc = clamp((traveler.stats.luc || 50) + 1, 1, 100);
+          if (rescuer.id !== traveler.spouseNpcId && rescuer.id !== traveler.fianceNpcId) linkNpcFriends(traveler, rescuer);
+          addNpcDeed(traveler, `途經${prefName}山道遭流寇截道遇險，幸得「${rescuer.name}」挺身相救化險為夷`, { tag: "義舉", tone: "jade", respondKind: "comfort" });
+          addNpcDeed(rescuer, `於${prefName}路見不平擊退流寇，挺身相救遇險的「${traveler.name}」結下深厚交情`, { tag: "義舉", tone: "jade", respondKind: "congratulate" });
+          addLog((isGoodFriendForBanquet(traveler) || isGoodFriendForBanquet(rescuer)) ? "player" : "world", `【俠義奇緣 · 官道相救】「${traveler.name}」行經${prefName}突遇流寇截道，幸賴「${rescuer.name}」仗劍馳援擊退惡徒，二人遂結生死之交！`, [traveler.name, rescuer.name]);
+          out.deeds.push({ kind, npcIds: [traveler.id, rescuer.id] });
+        } else {
+          traveler.stats.mar = clamp((traveler.stats.mar || 50) + 2, 1, 100);
+          addNpcDeed(traveler, `於${prefName}暮夜遇險遭流寇截道，孤身沉著擊退群匪全身而退`, { tag: "武勳", tone: "crimson", respondKind: "congratulate" });
+          addLog(isGoodFriendForBanquet(traveler) ? "player" : "world", `【孤身脫險】「${traveler.name}」途經${prefName}遭流寇伏擊，臨危不亂隻身殺出重圍，武名漸噪！`, [traveler.name]);
+          out.deeds.push({ kind, npcIds: [traveler.id] });
+        }
+      } else if (kind === "npc_business_setback") {
+        // Random setback event: storm-wrecked cargo or market loss (gives player a meaningful chance to comfort friends)
+        const pool = aliveNpcs.filter(n => isFreeNpc(n) && !isBanditNpc(n) && !n.isPriorGenElder && ["occ_graincloth", "occ_pawnbroker", "occ_broker", "occ_peddler", "occ_noble", "occ_official"].includes(n.occId));
+        const actor = pool.length ? pick(pool) : null;
+        if (!actor) continue;
+        actor.stats.sch = clamp((actor.stats.sch || 50) + 1, 1, 100);
+        const cl = state.clans.find(c => c.id === actor.clanId && c.id !== "clan_bandit");
+        if (cl) cl.power = clamp((cl.power || 40) - 2, 15, 100);
+        const prefName = PREFECTURES.find(pr => pr.id === actor.prefId)?.name || "江畔";
+        addNpcDeed(actor, `名下商船於${prefName}突遇秋風驟雨覆舟虧損，痛定思痛整頓家業`, { tag: "劫難", tone: "crimson", respondKind: "comfort" });
+        addLog(isGoodFriendForBanquet(actor) ? "player" : "world", `【商海波折】「${actor.name}」名下貨船於${prefName}遇風覆舟虧損頗重，正四處籌措善後。`, [actor.name]);
+        out.deeds.push({ kind, npcIds: [actor.id] });
       }
     }
 
@@ -11296,6 +11580,17 @@ const GameEngine = (() => {
       runChildInLawInterestMonth(false);
       runChildPureLoveEventMonth(false);
       runClanInternalAffairMonth(false);
+      // Quiet monthly background skill cultivation pulse so NPCs genuinely grow in their careers over time
+      const freeLearners = aliveNpcs.filter(n => !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.age || 20) <= 68);
+      const pulseCount = Math.min(freeLearners.length, randInt(4, 6));
+      for (let i = 0; i < pulseCount; i++) {
+        const u = pick(freeLearners);
+        const cfg = NPC_CAREER_LADDERS[u.occId];
+        const sk = cfg ? cfg.stat : "lit";
+        if (u && u.stats && (u.stats[sk] || 50) < 98) {
+          u.stats[sk] = clamp((u.stats[sk] || 50) + 1, 1, 100);
+        }
+      }
     }
 
     const literaryPool = aliveNpcs.filter(n => !isBanditNpc(n) && n.occId !== "occ_thug" && !n.wasAmnestiedBandit && !n.abductedByNpcId && !(n.imprisonedMonths > 0));

@@ -9,6 +9,20 @@ const NarrativeEngine = (() => {
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
+  // Track last-used index per narrative bucket so consecutive encounters avoid repeating identical prose
+  const _recentVariantHistory = new Map();
+  function pickFreshVariant(bucketKey, arr) {
+    if (!Array.isArray(arr) || !arr.length) return "";
+    if (arr.length === 1) return arr[0];
+    const prev = _recentVariantHistory.get(bucketKey);
+    let idx = Math.floor(Math.random() * arr.length);
+    if (idx === prev) {
+      idx = (idx + 1 + Math.floor(Math.random() * (arr.length - 1))) % arr.length;
+    }
+    _recentVariantHistory.set(bucketKey, idx);
+    return arr[idx];
+  }
+
   // Check whether the current Clan Head is bound by a lifelong Pure-Love vow (modeId or inherited isPureLove)
   function isPureHead(st) {
     return !!(st && (st.modeId === "pure_love" || (st.player && st.player.isPureLove)));
@@ -515,7 +529,7 @@ const NarrativeEngine = (() => {
     return map[capThemeObj.id] || "";
   }
 
-  // Haitang romantic 2P intimate encounter narrative (~1,500 chars)
+  // Haitang romantic 2P intimate encounter narrative (~1,500 chars) with multi-variant freshness per occasion
   // Supports Top/Bottom/Switch perspectives, Yuanyang & Chuzi first nights, 125 positions, play themes, lewdness, pregnancy & lactation
   function buildIntimacyStory({ state, npc, playerActsAs, sceneKey, relic, usedAphrodisiac, usedFertility, usedContraceptive, pregChance, conceived, receiverIsPlayer, receiverPregnant, receiverOverAge, firstTimeInfo, enemyTension, roleOverride, lustSurge, festivalName = null, isFriendDrunk = false, playThemeId = "theme_classic", brothelModeId = null, positionObj = null, extraPartnerName = null }) {
     const p = state.player;
@@ -534,49 +548,115 @@ const NarrativeEngine = (() => {
     const sceneMap = {
       chamber: {
         title: anyFirstNight ? "紅燭初夜 · 元陽處子初合" : "紅燭暖閣 · 帳底溫存",
-        open: `暖閣裡龍鳳紅燭搖曳生輝，銅鶴香爐吐出嫋嫋沉水冷煙，層層緋色鮫綃紗帳自雕花拔步床垂落，將亂世霜雪盡數隔絕在外。${envDesc}燭淚凝作溫潤珊瑚，靜謐內室裡唯餘衣帶微響與彼此重疊的心跳，空氣被橘紅燭影烘得又軟又燙。`,
-        stageMove: `重重紅帳隨榻身晃動泛起緋色漣漪，${topName}單膝跪入${bottomName}腿間，掌心托起修長打顫的大腿架上勁瘦腰側，俯身密不透風覆壓下來，汗珠順著鎖骨凹陷滑入錦褥，將流蘇撞得叮咚微響。`
+        opens: [
+          `暖閣裡龍鳳紅燭搖曳生輝，銅鶴香爐吐出嫋嫋沉水冷煙，層層緋色鮫綃紗帳自雕花拔步床垂落，將亂世霜雪盡數隔絕在外。${envDesc}燭淚凝作溫潤珊瑚，靜謐內室裡唯餘衣帶微響與彼此重疊的心跳，空氣被橘紅燭影烘得又軟又燙。`,
+          `深院暖閣掩上雕花木扉，幾盞宮紗蓮燈透過重重緋帳灑落細碎流光，銀炭火盆散出融融暖意，與枕畔合歡香囊的清甜交融。${envDesc}錦褥鋪陳如雲，兩人並坐床沿時衣袂輕擦，光影在眉睫間搖晃出令人心尖發顫的旖旎氛圍。`,
+          `更漏細響於幽靜內室，拔步床四角懸掛的赤玉流蘇隨微風輕蕩，博山爐內龍涎暗香漸濃，把一室清寂燻成化不開的溫柔夜色。${envDesc}紅燭映亮彼此近在咫尺的俊美輪廓，未及多言，眼底流轉的眷戀早已比燭火更灼人。`
+        ],
+        stageMoves: [
+          `重重紅帳隨榻身晃動泛起緋色漣漪，${topName}單膝跪入${bottomName}腿間，掌心托起修長打顫的大腿架上勁瘦腰側，俯身密不透風覆壓下來，汗珠順著鎖骨凹陷滑入錦褥，將流蘇撞得叮咚微響。`,
+          `${topName}俯身扣住${bottomName}汗濕膝彎將雙腿大幅折向胸口，藉著居高臨下的深吻壓住每一次細碎輕顫，沉腰一下深過一下地撞入溫熱腹心，床帳金鉤在韻律裡搖出細碎清鳴。`,
+          `${topName}一把攬起綿軟無力的${bottomName}跨坐於自己勁腰之上，雙掌托住滑膩圓臀托抬著緩慢下沉再狠狠仰腰頂入，重力與炙熱交纏逼得懷中人十指緊扣肩頸、眼尾染紅。`
+        ]
       },
       spring: {
         title: anyFirstNight ? "霧鎖湯池 · 碧水破身初夜" : "霧鎖湯池 · 水月纏綿",
-        open: `後院白玉湯池蒸騰著雪霧氤氳，溫熱泉水漫過肩頸，幾瓣紅梅浮沉於淡淡藥香之間。${envDesc}紗燈映出朦朧暈黃，水珠沿著白皙緊實的鎖骨滾落，衣衫早已散在池畔玉階，冷夜與熱泉交界處激起陣陣令人心悸的戰慄。`,
-        stageMove: `${topName}大掌穩穩托住滑膩渾圓的臀瓣，將${bottomName}輕抵在溫涼白玉池壁上，每一下破水深頂皆蕩開清脆水浪拍打小腹，${bottomName}雙腿緊勾勁腰，腳尖在水面晃出碎銀水光。`
+        opens: [
+          `後院白玉湯池蒸騰著雪霧氤氳，溫熱泉水漫過肩頸，幾瓣紅梅浮沉於淡淡藥香之間。${envDesc}紗燈映出朦朧暈黃，水珠沿著白皙緊實的鎖骨滾落，衣衫早已散在池畔玉階，冷夜與熱泉交界處激起陣陣令人心悸的戰慄。`,
+          `月影斜照碧玉暖池，細密水霧將池畔修竹與紗燈揉作一幅水墨春景，溫潤溫泉裹著草藥清芬浸透肌骨。${envDesc}兩道修長身影並肩倚在漢白玉池沿，水波輕晃間赤裸肩臂若即若離地相觸，燙得比泉眼更教人失神。`,
+          `湯閣四壁垂著半透明素紗，溫泉水脈自白玉龍口潺潺注入，濺起細碎銀花與撲面暖霧。${envDesc}外袍與中衣早已疊落溫石之上，浸在碧水裡的身軀泛著玉脂潤澤，霧氣朦朧裡每一道落在肩頸的目光皆滾燙纏綿。`
+        ],
+        stageMoves: [
+          `${topName}大掌穩穩托住滑膩渾圓的臀瓣，將${bottomName}輕抵在溫涼白玉池壁上，每一下破水深頂皆蕩開清脆水浪拍打小腹，${bottomName}雙腿緊勾勁腰，腳尖在水面晃出碎銀水光。`,
+          `${topName}坐上浸於水下的玉階，將${bottomName}抱坐懷中背靠自己起伏胸膛，雙掌箍緊軟腰上下提按深埋，溫熱泉水隨抽送拍打兩人相貼腿根，水霧漫過緋紅耳尖更添失控酥麻。`,
+          `${topName}自背後攬住扶著池沿微喘的${bottomName}，掌心順著汗濕脊溝滑落緊扣胯骨，貼著微涼玉石連番沉腰重撞，每一記深頂都激起漫池波瀾，水聲與低吟在霧氣間交融迴盪。`
+        ]
       },
       drunk: {
         title: festivalName
           ? (anyFirstNight ? `${festivalName}醉夜初合 · 酒暖破元陽` : `${festivalName}醉夜亂情 · 帳底沉淪`)
           : (anyFirstNight ? "醉酒初夜 · 亂情破元陽" : "醉酒微醺 · 情難自禁"),
-        open: `幾壺陳年花雕與${festivalName ? `${festivalName}佳釀` : "桃花新釀"}下肚，暖閣裡酒香醺然，兩人眼尾皆染上抹不去的瀲灩桃花醉色。${envDesc}傾倒的玉壺滾出幾滴琥珀瓊漿，白日裡端著的世家禮數被烈酒焚盡，目光甫一相撞便燃起燎原春火。`,
-        stageMove: `酒勁徹底燒斷最後克制，${topName}眸色暗沉如墨，單掌將${bottomName}纖細雙腕壓過頭頂按入錦枕，另一手緊扣一握便軟的細腰大開大合地深撞，帶著酒香的吻一路在雪白鎖骨綻出緋紅梅痕。`
+        opens: [
+          `幾壺陳年花雕與${festivalName ? `${festivalName}佳釀` : "桃花新釀"}下肚，暖閣裡酒香醺然，兩人眼尾皆染上抹不去的瀲灩桃花醉色。${envDesc}傾倒的玉壺滾出幾滴琥珀瓊漿，白日裡端著的世家禮數被烈酒焚盡，目光甫一相撞便燃起燎原春火。`,
+          `紅泥小爐上溫著最後半盞${festivalName ? `${festivalName}陳釀` : "竹葉青酒"}，白瓷酒盞傾倒在織金桌布上暈開醇甜暗香。${envDesc}七分醉意燻得耳廓滾燙，平日克己復禮的兩人半扶半擁跌進暖帳，唇畔酒氣才一交融便徹底亂了方寸。`,
+          `夜宴殘燭搖曳，${festivalName ? `${festivalName}佳節` : "良宵"}的醇厚梨花白早已在血脈裡化作滾燙暗湧，兩具相依的身軀連呼吸都帶著清冽酒香。${envDesc}衣領微鬆間露出微紅鎖骨，微醺眼神交纏一瞬，積壓心底的思慕便借著酒膽決堤而出。`
+        ],
+        stageMoves: [
+          `酒勁徹底燒斷最後克制，${topName}眸色暗沉如墨，單掌將${bottomName}纖細雙腕壓過頭頂按入錦枕，另一手緊扣一握便軟的細腰大開大合地深撞，帶著酒香的吻一路在雪白鎖骨綻出緋紅梅痕。`,
+          `醉火直竄四肢百骸，${topName}將${bottomName}壓翻成跪伏錦褥的姿態，一手穿過散落青絲輕抬起微紅下頷迫他回眸對視，腰胯貼緊滾燙臀浪狂野深頂，酒香伴著急促低喘潑灑一帳。`,
+          `醇酒催發了平素藏得最深的執念，${topName}托高${bottomName}發軟雙腿牢牢掛上自己肩頭，將溫香玉軀半懸空般壓在錦枕裡疾驟深鑿，每一下失控重撞都逼得眼尾泛起瀲灩水霧。`
+        ]
       },
       aphrodisiac: {
         title: anyFirstNight ? "春風醉香 · 蝕骨初夜" : "春風醉香 · 蝕骨銷魂",
-        open: `暖玉香爐裡的合歡醉春散化作甜膩迷離的綺羅異香，悄然滲入四肢百骸。血脈裡燃起壓不熄的暗火，連最輕微的衣袖擦碰皆令人眼尾含霧、喉間焦渴。${envDesc}此刻門第矜持全數融作滾燙春潮，唯有緊擁彼此方能止住骨縫裡鑽出的空虛。`,
-        stageMove: `秘香在血脈裡轟然綻放，${topName}幾乎失控般折開${bottomName}修長雙腿壓向胸口，臂上青筋微浮地鎖死滾燙玉軀，狂風驟雨般沉腰猛頂，每一下都重碾過最脆弱敏感軟肉，逼得指尖酥麻蜷起。`
+        opens: [
+          `暖玉香爐裡的合歡醉春散化作甜膩迷離的綺羅異香，悄然滲入四肢百骸。血脈裡燃起壓不熄的暗火，連最輕微的衣袖擦碰皆令人眼尾含霧、喉間焦渴。${envDesc}此刻門第矜持全數融作滾燙春潮，唯有緊擁彼此方能止住骨縫裡鑽出的空虛。`,
+          `一縷帶著薔薇與龍涎甜韻的秘香在帳中無聲散開，宛如細密溫熱的蛛絲纏遍全身經脈，呼出的每一口氣息都滾燙灼人。${envDesc}兩人指尖相觸便如觸星火，眼底映出彼此泛著潮紅的清艷眉眼，理智在漫室芬芳裡寸寸融化。`,
+          `銅爐輕煙嫋嫋，名貴催情秘香將幽靜暖閣烘得如春深花海般甜暖迷人，四肢泛起令人心慌的酥軟與焦灼。${envDesc}素日清冷克制全在藥韻下化為烏有，衣襟早被薄汗浸潤微敞，只盼此刻密不透風地將彼此揉進血肉深處。`
+        ],
+        stageMoves: [
+          `秘香在血脈裡轟然綻放，${topName}幾乎失控般折開${bottomName}修長雙腿壓向胸口，臂上青筋微浮地鎖死滾燙玉軀，狂風驟雨般沉腰猛頂，每一下都重碾過最脆弱敏感軟肉，逼得指尖酥麻蜷起。`,
+          `合歡藥韻將感官放大百倍，${topName}扣緊${bottomName}汗濕細腰迫他俯趴錦枕，俯身覆壓整片震顫雪背，貼著微燙耳廓低喘著連環深撞，每一記迅疾衝擊皆引得內壁瘋狂絞縮泌汁。`,
+          `藥火燒得眸底泛起深濃暗紅，${topName}抱起渾身滾燙微顫的${bottomName}緊抵在雕花床柱之間，雙掌箍緊白皙腿根托著他急驟上下吞吐，失重與滿腹填實交疊逼得神魂幾近飛散。`
+        ]
       },
       wedding: {
         title: anyFirstNight ? "花燭洞房 · 落紅初夜定終身" : "花燭洞房 · 永結同心",
-        open: `喜堂喧囂漸遠，洞房裡一對龍鳳喜燭輕輕爆開明艷燈花。大紅鴛鴦雲錦鋪滿喜床，合巹杯中猶留醇甜桂花餘韻，並蒂香囊隨夜風輕搖。${envDesc}卸去繁複喜冠，眼前人是自此攜手共度風霜、同守百年門庭的結髮道侶。`,
-        stageMove: `紅燭光影在喜被間流轉，${topName}拉過大紅雲錦半遮交疊身影，將${bottomName}嚴實圈進滾燙懷抱。每一下起落都深沉珍重，額頭相抵交換綿長深吻，讓彼此姓名在濕熱唇齒間反覆低喚。`
+        opens: [
+          `喜堂喧囂漸遠，洞房裡一對龍鳳喜燭輕輕爆開明艷燈花。大紅鴛鴦雲錦鋪滿喜床，合巹杯中猶留醇甜桂花餘韻，並蒂香囊隨夜風輕搖。${envDesc}卸去繁複喜冠，眼前人是自此攜手共度風霜、同守百年門庭的結髮道侶。`,
+          `朱紅百子喜帳垂落流金穗子，案頭青銅喜爐燃著百年好合香，合巹酒的甜潤猶在唇齒間徘徊不散。${envDesc}替彼此摘下金冠玉簪，如瀑青絲傾瀉在赤紅嫁袍之上，滿室紅燭將相視而笑的眉眼映得比星河更溫柔。`,
+          `門外賀客散盡，喜閣裡唯餘龍鳳長燭靜靜燃燒，將貼滿金囍的雕花軒窗照得溫暖如春。${envDesc}紅錦被上撒著桂圓蓮子，兩人十指緊扣並肩落座榻沿，從今往後山河歲月、白首霜雪皆有彼此並肩相托。`
+        ],
+        stageMoves: [
+          `紅燭光影在喜被間流轉，${topName}拉過大紅雲錦半遮交疊身影，將${bottomName}嚴實圈進滾燙懷抱。每一下起落都深沉珍重，額頭相抵交換綿長深吻，讓彼此姓名在濕熱唇齒間反覆低喚。`,
+          `大紅鴛鴦錦被隨律動起伏如浪，${topName}與${bottomName}十指緊扣按在龍鳳喜枕之上，每一記深埋皆貼緊心口聽著彼此如雷鼓動，滾燙吻痕落滿泛紅眉尾，彷彿要將百年盟誓刻進靈魂。`,
+          `${topName}細心托起${bottomName}白皙雙腿環過腰際，喜燭流光映著交融無間的修長輪廓，深沉而綿密的緩頂細磨惹得懷中道侶滿眼霧氣、一遍遍喚著彼此字號，直把洞房花燭燒作一生難忘春宵。`
+        ]
       },
       study_desk: {
         title: anyFirstNight ? "書齋初夜 · 墨香破身" : "書齋暗香 · 硯台壓腰",
-        open: `斜陽透過茜紗花窗落滿書齋，端硯新磨的松煙墨散發微涼清苦氣息，案頭猶攤著未批完的詩箋與帳冊。${envDesc}門栓輕輕一落，衣袂翻飛壓響案角，平日藏在端雅衣冠下的隱秘眷戀在滿室墨香裡再難按捺。`,
-        stageMove: `${topName}拂開書卷，雙手托起${bottomName}纖腰抱上微涼黃花梨書案，站在案前分開修長玉腿居高臨下沉腰深頂，每一次重重沒入都震得青瓷筆洗與玉鎮紙輕輕碰響，滿室斯文盡化靡麗春色。`
+        opens: [
+          `斜陽透過茜紗花窗落滿書齋，端硯新磨的松煙墨散發微涼清苦氣息，案頭猶攤著未批完的詩箋與帳冊。${envDesc}門栓輕輕一落，衣袂翻飛壓響案角，平日藏在端雅衣冠下的隱秘眷戀在滿室墨香裡再難按捺。`,
+          `雕花多寶格陳列著古籍善本，燭燈在青瓷筆架畔投下修長暗影，墨錠與宣紙清芬彌漫於幽靜書閣。${envDesc}窗外偶有竹葉沙沙掠過，屋內對坐論策的兩人卻早擱下狼毫，隔著書案相觸的指尖滾燙得幾乎灼傷衣袖。`,
+          `深宵書齋未熄孤燈，案上猶留剛題就的墨跡與半盞涼茶，四壁翰墨書香原是最端肅之地。${envDesc}隨著木扉悄然反鎖，素日斯文克制的眼神驀地暗湧春潮，緊貼過來的滾燙胸膛把滿室清雅全數攪亂。`
+        ],
+        stageMoves: [
+          `${topName}拂開書卷，雙手托起${bottomName}纖腰抱上微涼黃花梨書案，站在案前分開修長玉腿居高臨下沉腰深頂，每一次重重沒入都震得青瓷筆洗與玉鎮紙輕輕碰響，滿室斯文盡化靡麗春色。`,
+          `${topName}將${bottomName}輕按在鋪滿宣紙的書案邊緣，自背後貼緊微涼雪背、俯身含住泛紅耳垂連番深撞，案角狼毫滾落硯台濺出幾滴烏墨，與白皙腕間的微紅指印織就極致禁忌畫卷。`,
+          `${topName}坐入寬大紫檀官帽椅，將衣衫半褪的${bottomName}抱坐懷中面對面相擁沉入，每一下自下而上的重頂皆撞得椅背吱呀輕響，書卷香與滾燙喘息在咫尺呼吸間徹底交融。`
+        ]
       },
       pavilion_rain: {
         title: anyFirstNight ? "聽雨初夜 · 軒窗落紅" : "聽雨軒窗 · 倚欄纏綿",
-        open: `夜雨忽至，細密雨珠噼啪叩打芭蕉與雕花軒窗，帶著草木清氣的微涼晚風穿過竹簾，吹得案畔孤燈明滅搖曳。${envDesc}窗外煙雨迷濛，窗內兩人倚欄相貼的衣襟卻早被滾燙體溫烘得散亂，雨聲成了遮掩細碎低喘最溫柔的帷幕。`,
-        stageMove: `${topName}自背後將${bottomName}輕壓向微涼雕花窗櫺，微濕夜霧拂過汗濕雪背激起細密戰慄，體內深處卻被灼熱硬挺反覆填滿研磨，冰火交織逼得他咬緊下唇將破碎泣吟藏進窗外雨聲。`
+        opens: [
+          `夜雨忽至，細密雨珠噼啪叩打芭蕉與雕花軒窗，帶著草木清氣的微涼晚風穿過竹簾，吹得案畔孤燈明滅搖曳。${envDesc}窗外煙雨迷濛，窗內兩人倚欄相貼的衣襟卻早被滾燙體溫烘得散亂，雨聲成了遮掩細碎低喘最溫柔的帷幕。`,
+          `臨水軒閣外雨幕垂絲，青瓦飛簷淌下串串水簾，微涼濕霧漫入半開菱花窗櫺，惹得炭盆火光愈發暖紅。${envDesc}兩人避雨獨處一隅，錦簾垂落隔開世外風聲，相靠取暖的肩背越貼越緊，心跳漸漸壓過了窗外雨滴。`,
+          `暮雨染青遠山，聽雨軒內竹簾輕捲，池面荷葉承滿晶瑩水珠叮咚傾瀉，空氣裡浮著濕潤苔蘚與沉水暖香。${envDesc}案上溫酒才飲兩盞，眉眼含情的兩人已倚上美人靠緊緊相擁，把滿庭煙雨全化作帳底纏綿的絕佳掩護。`
+        ],
+        stageMoves: [
+          `${topName}自背後將${bottomName}輕壓向微涼雕花窗櫺，微濕夜霧拂過汗濕雪背激起細密戰慄，體內深處卻被灼熱硬挺反覆填滿研磨，冰火交織逼得他咬緊下唇將破碎泣吟藏進窗外雨聲。`,
+          `${topName}攬著${bottomName}半躺於臨窗雕花美人靠上，雨風撩動薄紗拂過赤裸小腿，他托高懷中人一條修長玉腿貼緊溫熱胸膛疾緩深頂，每一次撞擊都與簷外淅瀝雨點合拍共鳴。`,
+          `${topName}將${bottomName}緊緊圈進寬大錦氅擁靠在半闔木窗側，任微涼雨氣吹拂微紅臉頰，衣袍掩映之下卻大開大合地深埋碾磨，近在咫尺的煙雨與帳內沸騰春潮形成驚心動魄的對比。`
+        ]
       },
       brothel: {
         title: anyFirstNight ? "松竹館梳攏 · 紅帳初破春宵" : "松竹館留宿 · 琵琶帳暖銷魂",
-        open: `松竹館臨水後樓華燈初上，朱漆雕欄外飄著江南琵琶軟調，珠簾一闔便隔絕前堂喧囂。精舍內燃著龍涎薔薇暖香，緋紅綾帳灑滿玫瑰花瓣與溫熱酒氣。${envDesc}衣帶才鬆半分，旖旎脂香與急促吐息已纏滿一室。`,
-        stageMove: `緋紅羅帳應聲垂落，${topName}擁著${bottomName}深陷繡滿纏枝蓮紋的鬆軟錦榻，樓外悠揚笛音徹底蓋不住帳底濕熱吮吻與急促碰撞，每一下深磨都惹得懷中人低喚顫喘，紗影隨韻律翻湧。`
+        opens: [
+          `松竹館臨水後樓華燈初上，朱漆雕欄外飄著江南琵琶軟調，珠簾一闔便隔絕前堂喧囂。精舍內燃著龍涎薔薇暖香，緋紅綾帳灑滿玫瑰花瓣與溫熱酒氣。${envDesc}衣帶才鬆半分，旖旎脂香與急促吐息已纏滿一室。`,
+          `秦淮畫舫燈火倒映波心，松竹館深處雅閣垂著十里紅綾，琉璃宮燈映亮滿榻薔薇錦緞與冰裂紋酒壺。${envDesc}樓下絲竹管弦婉轉悠揚，珠簾之內卻早是一片溫軟春色，兩人隔著暗香並肩入座，目光一觸便燃起焚心甜火。`,
+          `幽雅水閣掩上雕金木門，沉香與玫瑰花露的甜軟氣息浮動在層層緋色羅帳間，遠處琵琶清音若有似無。${envDesc}松竹精舍本是紅塵銷金溫柔鄉，可此刻眼裡唯有彼此真情流露，衣襟微敞間已教滿室春光黯然失色。`
+        ],
+        stageMoves: [
+          `緋紅羅帳應聲垂落，${topName}擁著${bottomName}深陷繡滿纏枝蓮紋的鬆軟錦榻，樓外悠揚笛音徹底蓋不住帳底濕熱吮吻與急促碰撞，每一下深磨都惹得懷中人低喚顫喘，紗影隨韻律翻湧。`,
+          `錦榻遍灑嫣紅花瓣，${topName}扣住${bottomName}白皙雙膝壓向絨褥，俯身輕啄泛起胭脂色的耳垂並沉腰反覆深撞，細碎珠簾隨榻身微晃發出清脆碰鳴，與帳內綿密浪吟織成極致春宵曲。`,
+          `${topName}攬著${bottomName}靠向床畔雕花暖鏡，修長手臂自背後環過細腰邊親吻雪頸邊狠狠挺入，鏡中映出兩人衣衫盡褪、眼尾緋紅的絕色交歡之景，羞恥與銷魂直叫懷中人哭喘顫抖。`
+        ]
       }
     };
 
     const sc = sceneMap[sceneKey] || sceneMap.chamber;
+    const chosenOpen = pickFreshVariant(`2p_open_${sceneKey}`, sc.opens);
+    const chosenStageMove = pickFreshVariant(`2p_move_${sceneKey}`, sc.stageMoves);
     const paragraphs = [];
 
     // Paragraph 1: Haitang atmosphere + condensed emotional longing
@@ -584,24 +664,53 @@ const NarrativeEngine = (() => {
     const lustBit = lustSurge ? `多日積蓄的春心早已飽脹欲燃，僅被指尖無意擦過腕骨便覺小腹泛潮發顫。` : "";
     let mindBit = "";
     if (enemyTension) {
-      mindBit = `血海舊怨猶懸心頭，${p.name}明知眼前人危險如鋒，可當${npc.name}灼熱指腹拂過異瞳眼尾，愛恨撕扯竟化作近乎報復的滾燙沉淪，唇齒相碰間先亂了彼此呼吸。`;
+      mindBit = pickFreshVariant("2p_mind_enemy", [
+        `血海舊怨猶懸心頭，${p.name}明知眼前人危險如鋒，可當${npc.name}灼熱指腹拂過異瞳眼尾，愛恨撕扯竟化作近乎報復的滾燙沉淪，唇齒相碰間先亂了彼此呼吸。`,
+        `明知與${npc.name}隔著難消夙怨，理智百般警示該抽身遠離，然而四目相對時那股燒灼骨血的致命吸引卻偏要將兩人拖入深淵，恨意與迷戀在貼近的體溫裡徹底糾纏。`,
+        `刀鋒般的防備在呼吸交錯的一刻寸寸崩裂，${p.name}凝視著${npc.name}暗湧瘋狂的眉眼，心底既惱這份荒唐沉迷，卻仍在對方扣緊腰際時主動迎上滾燙唇畔。`
+      ]);
     } else if (isFriendDrunk) {
-      mindBit = `素日君子之交原守清白分寸，可今夜${festivalName || "佳節"}美酒醉人，望著${npc.name}泛起水光的眉眼與貼耳低喚，那股藏在長久知交底下的隱秘悸動終於在夜色裡決堤。`;
+      mindBit = pickFreshVariant("2p_mind_friend", [
+        `素日君子之交原守清白分寸，可今夜${festivalName || "佳節"}美酒醉人，望著${npc.name}泛起水光的眉眼與貼耳低喚，那股藏在長久知交底下的隱秘悸動終於在夜色裡決堤。`,
+        `往昔把酒論道從未敢越雷池半步，今宵借著${festivalName || "良辰"}醇酒微醺，${npc.name}指尖輕擦過掌心便燙得心跳失序，多年暗藏的傾慕終在這一刻卸下君子克制。`,
+        `原以為此生只作並肩摯友，誰料酒意氤氳裡望見${npc.name}眼尾嫣紅、柔聲喚名，埋在心湖深處的愛火竟一發不可收拾，兩人幾乎同時傾身拉近了最後半寸距離。`
+      ]);
     } else if (npc.isSwornBrother) {
-      mindBit = `${tokenBit}昔日焚香歃酒的八拜金蘭此刻燒作滾燙愛火，${npc.name}抵額低語：${pick(voice.tender)}漫長並肩早讓情意刻進骨血，兩顆心再無半分遮掩。`;
+      mindBit = pickFreshVariant("2p_mind_sworn", [
+        `${tokenBit}昔日焚香歃酒的八拜金蘭此刻燒作滾燙愛火，${npc.name}抵額低語：${pick(voice.tender)}漫長並肩早讓情意刻進骨血，兩顆心再無半分遮掩。`,
+        `${tokenBit}從同生死共患難的義兄弟走到今宵帳底相依，${npc.name}輕撫過眼尾溫聲低喚：${pick(voice.tender)}金蘭舊誓之外，更添了一分至死不渝的滾燙深情。`,
+        `${tokenBit}紅燭映亮曾經執手盟誓的雙掌，如今十指交扣竟燙得讓人心顫，${npc.name}貼近耳際呢喃：${pick(voice.tender)}這場由肝膽相照釀成的愛戀早已無藥可解。`
+      ]);
     } else if (isSoulmate || npc.affinity >= 85) {
-      mindBit = `${tokenBit}走過亂世霜雪與孤夜寒燈，唯有眼前人看穿自己所有脆弱。${npc.isSpouse ? "既是結髮正室，" : (npc.isSideConsort ? "既是心愛側君，" : "")}${npc.name}貼耳柔聲低喃：${pick(voice.tender)}一句溫言便燙得眼尾泛濕，只願將彼此揉進骨血。`;
+      const spPrefix = npc.isSpouse ? "既是結髮正室，" : (npc.isSideConsort ? "既是心愛側君，" : "");
+      mindBit = pickFreshVariant("2p_mind_soul", [
+        `${tokenBit}走過亂世霜雪與孤夜寒燈，唯有眼前人看穿自己所有脆弱。${spPrefix}${npc.name}貼耳柔聲低喃：${pick(voice.tender)}一句溫言便燙得眼尾泛濕，只願將彼此揉進骨血。`,
+        `${tokenBit}歷經世道險惡方知知己難求，此刻${spPrefix}${npc.name}溫熱掌心輕覆臉頰、眉眼盛滿珍重：${pick(voice.tender)}滿懷愛意化作春水漫過心尖，教人甘願沉溺一生。`,
+        `${tokenBit}紅塵百轉千迴，唯有懷中這方懷抱最能安放靈魂。${spPrefix}${npc.name}額頭相抵低聲傾訴：${pick(voice.tender)}滾燙吐息纏繞鼻尖，思念早在相擁瞬間化成洶湧春潮。`
+      ]);
     } else {
-      mindBit = `${tokenBit}門第試探與亂世孤寂在四目相交的一瞬悄然消融，${p.name}在對方滾燙掌心覆上腰際時卸下心防——既逢良宵，何妨醉這一場真實滾燙的紅塵春夢。`;
+      mindBit = pickFreshVariant("2p_mind_gen", [
+        `${tokenBit}門第試探與亂世孤寂在四目相交的一瞬悄然消融，${p.name}在對方滾燙掌心覆上腰際時卸下心防——既逢良宵，何妨醉這一場真實滾燙的紅塵春夢。`,
+        `${tokenBit}白日裡世家周旋的倦意盡數退去，當${npc.name}修長手指輕撥開額前碎髮，心口那抹壓抑多時的溫熱悸動終於破繭而出，只願此刻放縱沉醉一回。`,
+        `${tokenBit}燈下相望的一息彷彿拉得極長，${npc.name}眼底毫不遮掩的傾慕燙得耳尖生熱，${p.name}微抿薄唇卻未退讓，任憑這場暗生已久的情愫在夜色裡肆意蔓延。`
+      ]);
     }
-    paragraphs.push(`${sc.open}${mindBit}${lustBit}`);
+    paragraphs.push(`${chosenOpen}${mindBit}${lustBit}`);
 
     // Paragraph 2: Disrobing, velvety kisses, relic/oil & finger opening (with Chuzi care)
     const situNote = (receiverPregnant ? `念及${bottomName}腹中正孕育新脈，${topName}特意墊高蜀錦軟枕輕吻眼尾哄道：「莫怕，我定輕些，絕不傷著你與孩兒。」` : "")
       + (roleOverride ? `今夜為愛破例反轉本位，${bottomName}耳尖透紅，終在綿密熱吻裡軟了手指任由對方覆壓上來。` : "");
     const kissBit = isRoughMode
-      ? `玉帶落地、羅衫褪盡，兩具赤裸玉軀緊密相貼。${topName}扣住後腦重重覆上微顫薄唇，滾燙靈舌強勢撬開齒關吮吸勾纏，吻得唇角牽出晶瑩銀絲，再沿凸起喉結、鎖骨與挺立紅櫻一路啃咬出深紅梅印。`
-      : `玉帶輕解、中衣滑落肩頭，羊脂般的雪膚在紅燭下泛著溫潤微光。${topName}先珍重啄吻微濕眼睫，隨即溫柔含住柔軟唇瓣深吮交纏，唇舌沿白皙頸線一路游走至鎖骨與紅櫻輕咬揉撚，激得${bottomName}纖腰微弓、薄汗滲滿鬢角。`;
+      ? pickFreshVariant("2p_kiss_rough", [
+          `玉帶落地、羅衫褪盡，兩具赤裸玉軀緊密相貼。${topName}扣住後腦重重覆上微顫薄唇，滾燙靈舌強勢撬開齒關吮吸勾纏，吻得唇角牽出晶瑩銀絲，再沿凸起喉結、鎖骨與挺立紅櫻一路啃咬出深紅梅印。`,
+          `衣襟被急切拉開滑落腰際，肌膚相貼處驟然蒸騰出滾燙熱浪。${topName}捏住下頷近乎掠奪般封唇深吻，濕熱舌尖追逐挑逗得人呼吸凌亂，隨後順著泛紅耳根與鎖骨一路吮咬揉撚，直把胸前茱萸吻得艷紅微腫。`,
+          `素錦中衣零落散在榻畔，${topName}眸光灼烈如焰，將${bottomName}重重壓入軟枕之間狂熱啃吻，唇舌纏綿吞下每一聲輕喘，微涼掌心沿起伏腰線遊走捏揉，在白皙胸膛與鎖骨凹陷烙下一連串刺目緋痕。`
+        ])
+      : pickFreshVariant("2p_kiss_gentle", [
+          `玉帶輕解、中衣滑落肩頭，羊脂般的雪膚在紅燭下泛著溫潤微光。${topName}先珍重啄吻微濕眼睫，隨即溫柔含住柔軟唇瓣深吮交纏，唇舌沿白皙頸線一路游走至鎖骨與紅櫻輕咬揉撚，激得${bottomName}纖腰微弓、薄汗滲滿鬢角。`,
+          `修長指尖慢條斯理挑開盤扣，絲滑錦袍褪落露出清瘦緊實的肩背。${topName}俯身由眉心吻至鼻尖，再輾轉含吮那抹微涼薄唇，細密溫熱的吻一路流連至跳動喉結與敏感乳尖輕舔微咬，惹得懷中人低吟輕顫、指尖發軟。`,
+          `羅衫半解間香霧繚繞，${topName}掌心貼著雪白腰窩緩緩摩挲喚醒暖意，薄唇帶著沉香清氣細細描摹微紅唇線與耳垂，隨後順著精緻鎖骨向下吮出朵朵淡紅櫻印，酥麻癢意令${bottomName}呼吸愈發急促凌亂。`
+        ]);
     let relicBit = "";
     if (relic) {
       const rMap = {
@@ -620,30 +729,74 @@ const NarrativeEngine = (() => {
       };
       relicBit = rMap[relic.id] || `紅塵秘器「${relic.name}」沿著鎖骨、腰窩與腿根細細撩撥，冰溫交替激得玉軀輕顫。`;
     } else {
-      relicBit = `${topName}指腹蘸滿溫熱沉香玉露油，揉熱緊實雪臀後輕緩覆上那道幽暗羞怯的嫣紅入口。`;
+      relicBit = pickFreshVariant("2p_oil_base", [
+        `${topName}指腹蘸滿溫熱沉香玉露油，揉熱緊實雪臀後輕緩覆上那道幽暗羞怯的嫣紅入口。`,
+        `${topName}掌心搓暖玉蘭潤肌脂，順著光滑腿根揉開緊繃軟肉，緩緩抵上那處粉嫩微縮的秘口。`,
+        `${topName}自枕畔取來溫潤桂花香膏抹勻修長指節，細心推揉著微顫股縫，溫熱膏脂漸漸融開羞澀褶皺。`
+      ]);
     }
     const openBit = ft.bottomLosesChuzi
-      ? `${bottomName}猶守清白處子之身，窄口乍遇微涼指尖登時繃緊發抖、眼尾透粉。${topName}心疼極了，一邊柔吻唇角低聲哄慰，一邊極盡耐心地自一指緩緩撐開至兩指、三指細揉，直待緊澀秘徑軟化泛潮、微微吞吐指節。`
-      : `沾滿暖油的修長手指從容滑入，自一指添作三指在濕暖甬道間溫柔撐開打轉，指腹刻意曲起輕刮腹內那塊微凸紅心，激得${bottomName}腳背繃直漏出一聲甜軟低哼，清亮愛液頓時將指節濡得又滑又燙。`;
+      ? pickFreshVariant("2p_open_chuzi", [
+          `${bottomName}猶守清白處子之身，窄口乍遇微涼指尖登時繃緊發抖、眼尾透粉。${topName}心疼極了，一邊柔吻唇角低聲哄慰，一邊極盡耐心地自一指緩緩撐開至兩指、三指細揉，直待緊澀秘徑軟化泛潮、微微吞吐指節。`,
+          `未曾承歡的處子秘口怯生生緊閉著，才觸到指腹便惹得${bottomName}併腿輕顫、指尖揪緊錦單。${topName}貼額柔聲安撫，蘸膏一指慢探、待內壁逐漸舒展再添至三指輕緩打轉，直揉得幽處泛出晶瑩水澤才肯停手。`,
+          `初涉雲雨的${bottomName}被指尖按開緊窄褶皺時耳根紅透、呼吸急亂。${topName}憐惜地吻去他鬢邊薄汗，耐心以溫熱指節由淺入深逐步擴張至三指，指腹輕撫過腹內軟點，逼出幾聲又羞又軟的細碎嗚咽。`
+        ])
+      : pickFreshVariant("2p_open_exp", [
+          `沾滿暖油的修長手指從容滑入，自一指添作三指在濕暖甬道間溫柔撐開打轉，指腹刻意曲起輕刮腹內那塊微凸紅心，激得${bottomName}腳背繃直漏出一聲甜軟低哼，清亮愛液頓時將指節濡得又滑又燙。`,
+          `三根浸潤香膏的修長手指嫻熟擠入柔軟秘境反覆抽送撐開，精準按壓著腹內最脆弱敏感的軟肉凸起，激得${bottomName}眼尾浸出水霧、小腹輕顫收縮，幽口早已被湧出的清澤泡得濕滑軟爛。`,
+          `溫熱指節順著漸趨濕潤的嫩壁一路探深，或慢揉或輕摳那點教人腰軟的紅心，黏膩水聲在寂靜帳底清晰可聞，弄得${bottomName}雙腿無力大張、喘息發抖地主動往對方掌心蹭去。`
+        ]);
     paragraphs.push(`${situNote}${kissBit}${relicBit}${openBit}`);
 
     // Paragraph 3: Core Penetration — Vivid Top Inserting + Bottom Being Inserted Sensations
     const entryBit = ft.bottomLosesChuzi
-      ? `待未經人事的窄口終於濕軟微張，${topName}抽回水光淋漓的手指，扶著滾燙昂揚吻去額際薄汗後沉腰破關。那抹細微撕裂般的酸脹刺痛惹得${bottomName}仰起雪頸低呼、清淚墜落眼尾，素白錦帕間悄然綻開幾點淡粉落紅。`
-      : `見幽口濕潤翕動，${topName}抽回沾滿清液的手指，扶著滾燙男根在柔軟褶皺間輕輕磨蹭兩下，隨即伴著兩人同時響起的低啞長喘，沉腰破開緊緻壁壘毫無保留地深埋到底。`;
+      ? pickFreshVariant("2p_entry_chuzi", [
+          `待未經人事的窄口終於濕軟微張，${topName}抽回水光淋漓的手指，扶著滾燙昂揚吻去額際薄汗後沉腰破關。那抹細微撕裂般的酸脹刺痛惹得${bottomName}仰起雪頸低呼、清淚墜落眼尾，素白錦帕間悄然綻開幾點淡粉落紅。`,
+          `見青澀處子幽口終泛水光，${topName}緩緩抽出三指，將灼熱如鐵的男根抵住柔嫩褶皺吻著唇瓣一寸寸穩健沒入。初破關隘時的尖銳脹痛令${bottomName}緊攥愛侶衣袖輕哭出聲，微張穴口悄然滲出數絲嬌艷淡粉落紅。`,
+          `指尖試探確認窄徑已軟化濕潤，${topName}托高微顫玉腿，俯身額頭相抵柔聲低哄，隨即沉腰緩緩破開最後一層清白阻隔。細碎刺痛伴著滿腹撐脹逼出眼底晶瑩淚花，素白床單旋即點染開動人初夜落紅。`
+        ])
+      : pickFreshVariant("2p_entry_exp", [
+          `見幽口濕潤翕動，${topName}抽回沾滿清液的手指，扶著滾燙男根在柔軟褶皺間輕輕磨蹭兩下，隨即伴著兩人同時響起的低啞長喘，沉腰破開緊緻壁壘毫無保留地深埋到底。`,
+          `指節退出時帶出一絲銀亮水光，${topName}雙掌托起修長腿根，將青筋隱現的滾燙硬挺抵住微張秘口緩緩壓入，柔嫩壁壘層層讓開又迅速回抱，直教兩人齊聲逸出壓抑已久的低沉長吟。`,
+          `趁著深處正溫軟發潮，${topName}撤出濕滑手指、扶著早已脹痛難耐的昂揚貼住嫣紅穴口，一個深沉而堅定的沉腰便衝破緊緻嫩肉長驅直入，將彼此最後半寸縫隙嚴絲合縫地徹底填滿。`
+        ]);
     const topFeelBit = ft.topLosesYuanyang
-      ? `守持元陽多年的${topName}初入愛侶溫熱深處，灼人柔肉如絲絨般密密包裹絞緊並隨輕顫主動吸附搏動，銷魂電流直衝脊髓，逼得他額角青筋微跳、定在深處數息方敢動身。`
-      : `對緩緩深埋的${topName}而言，幽徑緊緻溫熱得驚人，層層柔滑內壁箍緊炙熱硬挺並急切吸附絞纏，連對方細微抽氣都透過溫熱脈動清晰傳來，酸爽直竄腰眼，惹得他滾出低沉饜足的啞哼。`;
+      ? pickFreshVariant("2p_topfeel_yy", [
+          `守持元陽多年的${topName}初入愛侶溫熱深處，灼人柔肉如絲絨般密密包裹絞緊並隨輕顫主動吸附搏動，銷魂電流直衝脊髓，逼得他額角青筋微跳、定在深處數息方敢動身。`,
+          `平生頭一遭破開摯愛秘境的${topName}渾身如墜暖玉春泉，炙熱緊窒的層層軟肉死死咬住硬挺不斷蠕動吞吸，滅頂酸爽沿尾椎直竄天靈，教他呼吸驟沉、緊掐細腰定在最深處險些失控。`,
+          `初嘗雲雨之歡的${topName}從未料到愛侶體內竟如此銷魂滾燙，濕軟內壁宛如活物般一圈圈箍緊脈動、緊密裹纏每一寸炙熱，極致快感撞得他眼尾泛紅，只能俯身深吻壓下湧至喉間的啞哼。`
+        ])
+      : pickFreshVariant("2p_topfeel_exp", [
+          `對緩緩深埋的${topName}而言，幽徑緊緻溫熱得驚人，層層柔滑內壁箍緊炙熱硬挺並急切吸附絞纏，連對方細微抽氣都透過溫熱脈動清晰傳來，酸爽直竄腰眼，惹得他滾出低沉饜足的啞哼。`,
+          `深埋到底的${topName}清晰感受著那道滾燙密徑如何如濕暖絲絨般層層包裹吞咬，每一記細微收縮都緊緊磨過最敏感的頂端，銷魂酥麻沿脊骨炸開，逼得他眸色愈暗、喉間逸出饜足低喘。`,
+          `被濕熱柔肉自四面八方密不透風箍緊吸附的剎那，${topName}只覺下腹血脈徹底沸騰，溫潤嫩壁隨著懷中人顫抖一陣陣急促收縮纏繞，令人上癮的緊窒觸感直爽得他十指深陷入對方微紅腰肉。`
+        ]);
     const botFeelBit = ft.bottomLosesChuzi
-      ? `初承雨露的${bottomName}渾身過電般戰慄，起初緊澀脹痛很快融作沉實酸軟，待滾燙頂端精準擦過腹內那點柔嫩紅心，滅頂電流驟然炸向指尖，十指無助地死死攀緊愛侶肩頭。`
-      : `身下承歡的${bottomName}更清晰體會著灼熱碩大的存在如何將入口撐至極致，充盈沉墜的脹意直抵小腹最深，每當頂端擦過敏感凸起便激得頭皮發麻、雙腿發軟，潔白腳趾在錦被間緊緊蜷起。`;
+      ? pickFreshVariant("2p_botfeel_cz", [
+          `初承雨露的${bottomName}渾身過電般戰慄，起初緊澀脹痛很快融作沉實酸軟，待滾燙頂端精準擦過腹內那點柔嫩紅心，滅頂電流驟然炸向指尖，十指無助地死死攀緊愛侶肩頭。`,
+          `初次被心愛之人徹底貫穿佔有的${bottomName}呼吸微滯，陌生的粗熱充盈感將小腹撐得滿滿當當，酸澀痛意轉眼被深入骨髓的酥麻潮熱覆蓋，每遭頂端輕抵紅心便渾身軟顫、眼睫浸濕。`,
+          `對初破處子之身的${bottomName}而言，那道灼熱碩大的存在彷彿直接烙進了腹腔深處，緊繃酸脹慢慢化成令骨縫發軟的沉墜快慰，頂端一擦過敏感軟點便惹得膝彎發虛、腳背失控繃直。`
+        ])
+      : pickFreshVariant("2p_botfeel_exp", [
+          `身下承歡的${bottomName}更清晰體會著灼熱碩大的存在如何將入口撐至極致，充盈沉墜的脹意直抵小腹最深，每當頂端擦過敏感凸起便激得頭皮發麻、雙腿發軟，潔白腳趾在錦被間緊緊蜷起。`,
+          `被滾燙硬挺毫無保留填滿的${bottomName}腰眼驟然一軟，幽口撐開到極限的微酸與腹內被徹底佔據的沉實感交織翻湧，粗大頂端精準碾上體內紅心時，白熾快感直衝腦際令他幾乎失聲。`,
+          `${bottomName}仰起雪白脖頸輕喘，清晰感知著愛侶炙熱粗實的輪廓撐開層層褶皺直抵最深處，每一次細微脈動都緊貼著體內最脆弱的柔嫩軟點反覆研磨，爽得眼底泛起朦朧水霧、雙腿越盤越緊。`
+        ]);
     paragraphs.push(`${entryBit}${topFeelBit}${botFeelBit}`);
 
     // Paragraph 4: Dialogue, Moans, Scene Choreography + Optional Position/Theme/Physiology/Lewdness Overlays
     const npcDialog = topIsPlayer ? pick(voice.bottomSpeak) : pick(voice.topSpeak);
     const playerReply = topIsPlayer
-      ? `「別咬著唇忍……叫給我聽。${npc.name}，裡頭咬得這般緊，教我怎捨得慢……」`
-      : `「唔……${npc.name}……別只磨那處……太脹了……慢些……啊嗯……」`;
+      ? pickFreshVariant("2p_reply_ptop", [
+          `「別咬著唇忍……叫給我聽。${npc.name}，裡頭咬得這般緊，教我怎捨得慢……」`,
+          `「眼尾都紅透了還強撐什麼……${npc.name}，抱緊我的脖子，今夜哪兒都別想躲……」`,
+          `「乖，再放鬆些……${npc.name}，每回一碰你這裡便濕熱成這樣，真教人魂都丟了……」`
+        ])
+      : pickFreshVariant("2p_reply_pbot", [
+          `「唔……${npc.name}……別只磨那處……太脹了……慢些……啊嗯……」`,
+          `「啊……${npc.name}……頂到最裡頭了……腰、腰要斷了……輕點……唔嗯……」`,
+          `「唔啊……${npc.name}別咬鎖骨了……下頭太燙太滿……受不住……啊……」`
+        ]);
     const topObjRef = topIsPlayer ? p : npc;
     const botObjRef = topIsPlayer ? npc : p;
     const themeProse = buildPlayThemeProse(playThemeId, brothelModeId, topName, bottomName, topObjRef, botObjRef, extraPartnerName);
@@ -651,32 +804,70 @@ const NarrativeEngine = (() => {
     const lewdProse = buildLewdReactionProse(topObjRef, botObjRef, topName, bottomName, false);
     const physProse = buildPhysiologyProse(topName, bottomName, botObjRef, false, topObjRef);
     const moveBit = receiverPregnant
-      ? `掛心腹中骨血，${topName}輕將人轉為側臥依偎，一掌穩托孕腹，改以綿長溫柔的緩抽細碾反覆磨過軟點。`
-      : sc.stageMove;
+      ? pickFreshVariant("2p_move_preg", [
+          `掛心腹中骨血，${topName}輕將人轉為側臥依偎，一掌穩托孕腹，改以綿長溫柔的緩抽細碾反覆磨過軟點。`,
+          `顧念懷中孕脈珍貴，${topName}細心托起愛侶一條長腿並擁於側畔，改作極盡輕緩而深沉的細磨慢頂，溫存卻勾魂。`
+        ])
+      : chosenStageMove;
+    const leadStroke = pickFreshVariant("2p_stroke_lead", [
+      `緊密相連間，${topName}緩抽重頂帶出微翻嫩壁與黏膩水聲。`,
+      `待兩人呼吸漸合，${topName}抽出大半復又深沉沒入，帶起一片羞恥黏滑的「噗嗤」水音。`,
+      `腰胯漸起節奏，${topName}每一下進出皆擦過滾燙褶皺，將清亮春汁搗成滿腿濕亮水光。`
+    ]);
     paragraphs.push(
-      `緊密相連間，${topName}緩抽重頂帶出微翻嫩壁與黏膩水聲。${npc.name}眼尾水光晃動，細語破碎：${npcDialog}${p.name}心口一燙低回：${playerReply}${moveBit}${posProse}${themeProse}${physProse}${lewdProse}`
+      `${leadStroke}${npc.name}眼尾水光晃動，細語破碎：${npcDialog}${p.name}心口一燙低回：${playerReply}${moveBit}${posProse}${themeProse}${physProse}${lewdProse}`
     );
 
     // Paragraph 5: Escalation, Sweat, Explicit Vocalizations & Climax Buildup
     const intenseMoan = isRoughMode
-      ? `「啊嗯……太快了……受不了了……唔啊……頂得太深……慢些……啊啊——」`
-      : `「嗯啊……那裡……別總頂那裡……好脹……唔嗯……再深一點……啊……」`;
-    paragraphs.push(
-      `律動愈發緊密，帳內唯餘喘息、肌膚拍擊與壓不住的嬌軟浪吟。${intenseMoan}甜啞叫床伴哭腔灑落枕畔，${bottomName}眼底迷離，汗濕指尖在${topName}背脊劃出淡紅抓痕，薄汗滾落鎖骨與相連腿心。情潮陡攀絕頂——柔嫩內壁化作滾燙絲絨急促痙攣緊絞，${topName}粗喘難抑；懷中${bottomName}眼前白光閃爍、前端溢滿清液，雪頸無力後仰。`
-    );
+      ? pickFreshVariant("2p_moan_rough", [
+          `「啊嗯……太快了……受不了了……唔啊……頂得太深……慢些……啊啊——」`,
+          `「唔啊……別撞那裡……要壞掉了……好脹好燙……慢、慢些……嗯啊啊——」`,
+          `「啊……太重了……腰軟得撐不住……唔嗯……不要只磨那點……啊啊——」`
+        ])
+      : pickFreshVariant("2p_moan_gentle", [
+          `「嗯啊……那裡……別總頂那裡……好脹……唔嗯……再深一點……啊……」`,
+          `「唔……好燙……裡頭都要化了……抱緊我……啊嗯……再快些……嗯啊……」`,
+          `「啊嗯……別停……磨到心尖上了……眼淚要出來了……唔啊……好喜歡……」`
+        ]);
+    const buildupPara = pickFreshVariant("2p_buildup", [
+      `律動愈發緊密，帳內唯餘喘息、肌膚拍擊與壓不住的嬌軟浪吟。${intenseMoan}甜啞叫床伴哭腔灑落枕畔，${bottomName}眼底迷離，汗濕指尖在${topName}背脊劃出淡紅抓痕，薄汗滾落鎖骨與相連腿心。情潮陡攀絕頂——柔嫩內壁化作滾燙絲絨急促痙攣緊絞，${topName}粗喘難抑；懷中${bottomName}眼前白光閃爍、前端溢滿清液，雪頸無力後仰。`,
+      `滿室紅燭彷彿都隨這場狂潮搖曳不止，清脆肉體撞擊混著泥濘水聲叩響夜色。${intenseMoan}帶著微顫泣音的叫床徹底點燃慾火，${bottomName}雙頰泛起瀲灩潮紅，修長雙腿失控死死盤住愛侶勁腰，晶瑩汗珠沿胸膛滾進交合深處。極樂懸崖就在眼前——幽徑滾燙收縮成一圈圈緊箍絞吸，逼得${topName}額角青筋直跳，身下人更是呼吸斷續、前端艷紅溢露。`,
+      `沉香早被濃郁麝氣與熱汗蒸騰蓋過，疾驟而精準的深處碾磨直教人神魂飄搖。${intenseMoan}柔膩高亢的呻吟碎在枕邊，${bottomName}十指無助抓皺猩紅蜀錦，細膩腰腹隨著每一記重頂泛起戰慄雪浪。臨界絕頂驟然逼近——腹內嫩肉瘋狂抽搐吞咬不放，${topName}眼尾赤紅喘息如雷；懷裡${bottomName}雙眸泛起朦朧水光，整具玉軀繃成隨時將斷的月牙。`
+    ]);
+    paragraphs.push(buildupPara);
 
     // Paragraph 6: Mutual Climax & Deep Internal Ejaculation
     const climaxYuanyang = ft.topLosesYuanyang
-      ? `致命絞吸令${topName}積蘊半生的純粹元陽如熔金決堤迸發，他低哼著鎖緊愛侶頂入最深，將滾燙初泄元陽一波波全數澆灌進痙攣腹腔。`
-      : `緊密絞吸沖垮了${topName}最後自持，他沙啞低哼著扣緊細腰深埋到底，滾燙濃精隨猛烈脈動一股股傾瀉進溫熱深處，燙得${bottomName}發出幾近昏厥的銷魂吟哦。`;
+      ? pickFreshVariant("2p_climax_yy", [
+          `致命絞吸令${topName}積蘊半生的純粹元陽如熔金決堤迸發，他低哼著鎖緊愛侶頂入最深，將滾燙初泄元陽一波波全數澆灌進痙攣腹腔。`,
+          `那股抽魂奪魄的瘋狂絞緊徹底引爆${topName}守持多年的清純元陽，他沙啞低喘著死扣細腰狠埋到底，把生平頭一遭滾沸濃精盡數灌入溫熱深處。`
+        ])
+      : pickFreshVariant("2p_climax_exp", [
+          `緊密絞吸沖垮了${topName}最後自持，他沙啞低哼著扣緊細腰深埋到底，滾燙濃精隨猛烈脈動一股股傾瀉進溫熱深處，燙得${bottomName}發出幾近昏厥的銷魂吟哦。`,
+          `滾燙內壁連番痙攣吸吮終教${topName}再難忍耐，他仰頭滾出一聲壓抑暗啞的低吼，鐵臂鎖緊懷中玉軀頂至盡頭，將積蓄已久的灼熱白濁一波接一波全數射入最深腹心。`,
+          `致命快意衝上天靈，${topName}伏身咬住愛侶汗濕肩頭沉腰抵死最深，伴著劇烈抖動將濃稠滾燙的愛液毫無保留地傾瀉灌滿整條幽徑，燙得懷中人小腹一陣陣軟顫失神。`
+        ]);
+    const climaxLead = pickFreshVariant("2p_climax_lead", [
+      `「啊——！不行了……要去了……好燙……嗯啊啊——！」${bottomName}玉軀劇烈弓起、腳趾緊繃，在一聲甜膩泣吟裡率先登頂！前端抖動噴出數股清白熱液濺滿彼此胸腹，體內深處隨高潮瘋狂絞咬。`,
+      `「唔啊啊——！太深了……受不了了……要、要出來了……啊——！」${bottomName}仰起雪白脖頸漏出長長一聲帶哭腔的絕頂浪吟，雙腿發軟抽搐著攀上雲端，前端顫抖噴灑出股股熾白愛液染亮小腹，幽穴緊跟著一陣陣猛烈吸吮。`,
+      `「嗯啊——！別再磨那裡……去了……好燙好滿……啊啊——！」${bottomName}眼底漫開耀眼白光，十指緊緊扣住愛侶汗濕肩背渾身弓顫登頂，前端連連吐出清白濃稠濁液濺落彼此鎖骨與腹肌，內壁痙攣絞得密不透風。`
+    ]);
     paragraphs.push(
-      `「啊——！不行了……要去了……好燙……嗯啊啊——！」${bottomName}玉軀劇烈弓起、腳趾緊繃，在一聲甜膩泣吟裡率先登頂！前端抖動噴出數股清白熱液濺滿彼此胸腹，體內深處隨高潮瘋狂絞咬。${climaxYuanyang}兩具汗濕軀體在餘韻裡緊擁輕顫，唇瓣久久相依。`
+      `${climaxLead}${climaxYuanyang}兩具汗濕軀體在餘韻裡緊擁輕顫，唇瓣久久相依。`
     );
 
     // Paragraph 7: Semen Outflow Visuals + Haitang Romantic Aftercare & Conception Epilogue
     const redVisual = ft.bottomLosesChuzi
-      ? `伴著輕軟「啵」響，紅腫難合的幽口湧出混著淡粉落紅的乳白濃精，沿白皙大腿內側蜿蜒滑落錦被。`
-      : `伴著清晰水聲，紅腫微張的穴口兜不住過滿熱液，乳白濃精一縷縷滑落泛紅腿根，與胸腹白濁梅印織就香艷春景。`;
+      ? pickFreshVariant("2p_out_cz", [
+          `伴著輕軟「啵」響，紅腫難合的幽口湧出混著淡粉落紅的乳白濃精，沿白皙大腿內側蜿蜒滑落錦被。`,
+          `隨著一聲濕軟輕響，被初破疼愛得紅腫微張的處子穴口兜不住滿腹白濁，乳白濃精裹著數絲艷麗淡粉落紅緩緩淌落白皙腿根。`
+        ])
+      : pickFreshVariant("2p_out_exp", [
+          `伴著清晰水聲，紅腫微張的穴口兜不住過滿熱液，乳白濃精一縷縷滑落泛紅腿根，與胸腹白濁梅印織就香艷春景。`,
+          `伴著濕滑微響，充血柔嫩的幽口微張輕顫、再盛不住灌得過滿的炙熱濃精，乳白濁液沿雪白腿縫緩緩淌下，沾亮凌亂錦褥與斑駁吻痕。`,
+          `退離瞬間帶出一聲曖昧「啵」響，濃稠乳白精液自紅腫難合的穴口一縷縷湧落腿心，與散佈鎖骨胸腹的熾白愛液、暗紅梅印交織得香艷無邊。`
+        ]);
     const pctText = Math.round(pregChance * 100);
     const firstNightTag = anyFirstNight
       ? `【初夜締結 · ${ft.topLosesYuanyang && ft.bottomLosesChuzi ? "元陽處子雙交" : (ft.bottomLosesChuzi ? `${bottomName}初破處子` : `${topName}初泄元陽`)}】`
@@ -695,9 +886,12 @@ const NarrativeEngine = (() => {
     } else {
       epiEnd = `兩人貼著微燙臉頰枕畔私語，在沉香餘韻裡相擁入夢。（被內射方${bottomName}，受孕判定 ${pctText}%，暫未受孕。）`;
     }
-    paragraphs.push(
-      `許久之後喘息才漸漸平復，${topName}俯身溫柔吻去${bottomName}額際汗濕碎髮與眼尾殘淚，戀戀不捨地緩緩退開身軀。${redVisual}${firstNightTag}${lustTag}事後他赤足取來溫水軟帕，極盡輕柔地替昏昏欲睡的愛侶拭淨腿間滑落的殘精與滿身香汗，再將人嚴實裹進鬆暖雲錦被中細哄。${epiEnd}`
-    );
+    const aftercareBit = pickFreshVariant("2p_aftercare", [
+      `許久之後喘息才漸漸平復，${topName}俯身溫柔吻去${bottomName}額際汗濕碎髮與眼尾殘淚，戀戀不捨地緩緩退開身軀。${redVisual}${firstNightTag}${lustTag}事後他赤足取來溫水軟帕，極盡輕柔地替昏昏欲睡的愛侶拭淨腿間滑落的殘精與滿身香汗，再將人嚴實裹進鬆暖雲錦被中細哄。`,
+      `狂亂心跳在紅燭餘光裡慢慢歸於安寧，${topName}細細親吻過愛侶泛紅眼尾與汗濕肩頭，方才緩緩撤出溫熱深處。${redVisual}${firstNightTag}${lustTag}隨後他披衣下榻端來溫水與素淨絲帕，小心翼翼清理過柔嫩腿心與滿身春痕，又換上乾燥軟褥將人緊擁入懷。`,
+      `漫室沉香與麝息久久不散，${topName}低頭吻乾${bottomName}微紅頰畔的淚水，戀戀不捨地自仍輕輕收縮的秘境裡退身。${redVisual}${firstNightTag}${lustTag}他親手絞熱溫水錦帕替軟癱床間的心上人拭去遍體白濁與薄汗，拉過繡錦暖被將兩具溫熱身軀嚴實相擁。`
+    ]);
+    paragraphs.push(`${aftercareBit}${epiEnd}`);
 
     return {
       title: `${receiverPregnant && !anyFirstNight ? "孕期溫存 · 輕憐蜜愛" : sc.title} · ${p.name} × ${npc.name}`,
@@ -706,7 +900,7 @@ const NarrativeEngine = (() => {
     };
   }
 
-  // Haitang romantic multi-partner (3P / 4P) intimacy narrative (~2,000 chars)
+  // Haitang romantic multi-partner (3P / 4P) intimacy narrative (~2,000 chars) with multi-variant freshness per formation
   // Supports all 4 formations: all_bottom, all_top, versatile, share_consort
   function buildNpIntimacyStory({
     state, partners, formation, topNpcs, bottomNpcs, sceneKey, relic,
@@ -747,91 +941,147 @@ const NarrativeEngine = (() => {
       chamber: {
         title: allSpouses ? `紅帳共歡 · ${groupLabel}` : `錦帳承歡 · ${groupLabel}`,
         cg: CG_BANNERS.np_chamber,
-        open: `紫檀拔步大床垂落重重緋色鮫綃紗帳，銅鶴香爐細吐溫軟沉香，紅燭流光將寬榻映得旖旎如夢。${envDesc}今宵${p.name}與${partnerJoin}共${totalCount}道修長俊逸的身影同入一帳，衣香與微燙體息在寂靜裡漸漸升溫，低眉對視間春火暗燃。`
+        opens: [
+          `紫檀拔步大床垂落重重緋色鮫綃紗帳，銅鶴香爐細吐溫軟沉香，紅燭流光將寬榻映得旖旎如夢。${envDesc}今宵${p.name}與${partnerJoin}共${totalCount}道修長俊逸的身影同入一帳，衣香與微燙體息在寂靜裡漸漸升溫，低眉對視間春火暗燃。`,
+          `深院暖閣門扉輕掩，四盞宮紗蓮燈透過緋帳染暖大紅雲錦，案畔銀炭將寒意驅散殆盡。${envDesc}${p.name}與${partnerJoin}共${totalCount}人並肩落座雕花寬榻，衣袖交錯間茶香與體溫悄悄升騰，幾雙暗湧春潮的眸光在燭影裡難分難捨。`,
+          `重重紅綾帳幔隨夜風泛起柔和波紋，博山爐內龍涎合歡煙氣緩緩漫開，將偌大寢殿烘成一隅銷魂方寸。${envDesc}${p.name}置身於${partnerJoin}之間，${totalCount}道起伏心跳在靜夜中愈貼愈近，笑語漸歇而呼吸漸沉。`
+        ]
       },
       spring: {
         title: `湯池共浴 · ${groupLabel}`,
         cg: CG_BANNERS.spring,
-        open: `白玉暖閣大湯池蒸騰雪白水霧，紅梅花瓣在溫熱泉波間輕浮。${envDesc}宮燈透過霧氣映出朦朧金暈，${p.name}被${partnerJoin}簇擁在碧水中央，水珠順著緊實鎖骨與窄腰滾落，冷夜熱泉交織出無限纏綿。`
+        opens: [
+          `白玉暖閣大湯池蒸騰雪白水霧，紅梅花瓣在溫熱泉波間輕浮。${envDesc}宮燈透過霧氣映出朦朧金暈，${p.name}被${partnerJoin}簇擁在碧水中央，水珠順著緊實鎖骨與窄腰滾落，冷夜熱泉交織出無限纏綿。`,
+          `漢白玉暖泉氤氳著草木藥香，水霧將四周素紗垂簾浸得濕軟迷離。${envDesc}${p.name}與${partnerJoin}卸去外袍同浴一池，水波晃動間赤裸肩臂與長腿屢屢相擦，燙得連微涼夜風都吹不散滿池翻湧的春火。`
+        ]
       },
       drunk: {
         title: `醉夜同衾 · ${groupLabel}`,
         cg: CG_BANNERS.np_chamber,
-        open: `幾壇陳釀會稽花雕把滿閣燻得酒香四溢，${p.name}與${partnerJoin}眼尾皆染上抹不去的桃花醉色。${envDesc}平日裡的清貴克制早被烈酒燒盡，幾人半擁半扶跌進鋪著猩紅蜀錦的寬大軟榻，滾燙酒氣交纏難分。`
+        opens: [
+          `幾壇陳釀會稽花雕把滿閣燻得酒香四溢，${p.name}與${partnerJoin}眼尾皆染上抹不去的桃花醉色。${envDesc}平日裡的清貴克制早被烈酒燒盡，幾人半擁半扶跌進鋪著猩紅蜀錦的寬大軟榻，滾燙酒氣交纏難分。`,
+          `夜宴殘酒猶溫，白玉杯盞在紫檀案上斜傾出一片琥珀流光，醇厚梨花釀令滿室醺暖。${envDesc}${p.name}與${partnerJoin}借著七分酒意笑擁入帳，彼此呼吸裡盡是清甜酒香，眼底藏不住的傾慕頓時化作燎原烈焰。`
+        ]
       },
       study_desk: {
         title: `書齋秘歡 · ${groupLabel}`,
         cg: CG_BANNERS.study,
-        open: `書齋四壁書卷生香，松墨微涼與暖燭暗影浮動案畔。${envDesc}夜漏深沉、木閂悄落，${p.name}與${partnerJoin}擠在黃花梨書案與羅漢榻之間，幾雙灼熱眸光在微敞衣襟間流連，斯文墨香反化作最勾魂的禁忌催情。`
+        opens: [
+          `書齋四壁書卷生香，松墨微涼與暖燭暗影浮動案畔。${envDesc}夜漏深沉、木閂悄落，${p.name}與${partnerJoin}擠在黃花梨書案與羅漢榻之間，幾雙灼熱眸光在微敞衣襟間流連，斯文墨香反化作最勾魂的禁忌催情。`,
+          `藏書軒內孤燈搖曳，端硯裡新磨松煙散著淡淡清苦，幾幅詩箋猶鋪在寬大書案之上。${envDesc}隨著門扉落鎖，${p.name}與${partnerJoin}將端肅禮數拋諸腦後，在滿室翰墨書香裡貼耳低笑、衣衫漸鬆。`
+        ]
       },
       pavilion_rain: {
         title: `聽雨共枕 · ${groupLabel}`,
         cg: CG_BANNERS.secret_pavilion,
-        open: `簷外細雨叩打芭蕉青瓦，臨水軒閣內織金錦簾重垂、炭盆烘暖如春。${envDesc}${p.name}與${partnerJoin}相擁偎在一處避寒，雨聲溫柔遮掩了衣帶滑落與細碎低喘，很快便將涼夜燒作春潮翻湧的溫柔鄉。`
+        opens: [
+          `簷外細雨叩打芭蕉青瓦，臨水軒閣內織金錦簾重垂、炭盆烘暖如春。${envDesc}${p.name}與${partnerJoin}相擁偎在一處避寒，雨聲溫柔遮掩了衣帶滑落與細碎低喘，很快便將涼夜燒作春潮翻湧的溫柔鄉。`,
+          `夜雨連綿成簾，水閣竹窗外煙波浩渺，窗內卻暖燭高燃、酒香浮動。${envDesc}${p.name}被${partnerJoin}圍擁於寬大雕花美人靠間，窗外雨珠越急，帳內緊貼的肌膚便越燙，將整個寒夜烘得溫柔靡麗。`
+        ]
       },
       wedding: {
         title: `錦帳合歡 · ${groupLabel}`,
         cg: CG_BANNERS.wedding_banquet,
-        open: `龍鳳喜燭高燃、大紅百子錦被鋪滿寬榻，滿室蘇合香與合巹酒甜潤動人。${envDesc}${p.name}與${partnerJoin}同為一家至親良緣，今宵不必分院獨守，十指相扣於流金燭影下，願將滿門同心的濃情盡數交付。`
+        opens: [
+          `龍鳳喜燭高燃、大紅百子錦被鋪滿寬榻，滿室蘇合香與合巹酒甜潤動人。${envDesc}${p.name}與${partnerJoin}同為一家至親良緣，今宵不必分院獨守，十指相扣於流金燭影下，願將滿門同心的濃情盡數交付。`,
+          `大紅鴛鴦喜帳垂滿流金穗子，案頭合巹金杯映出幾道相視含笑的俊逸身影。${envDesc}今宵佳期難得，${p.name}與${partnerJoin}卸去繁縟禮冠並坐喜床，同心相守的深情在紅燭溫光裡悄然升溫成最炙熱的依戀。`
+        ]
       },
       aphrodisiac: {
         title: `醉春迷香 · ${groupLabel}`,
         cg: CG_BANNERS.np_chamber,
-        open: `博山爐裡合歡醉春散嫋嫋生煙，甜暖異香鑽入肺腑，把四肢百骸燒得又軟又燙。${envDesc}${p.name}與${partnerJoin}雙頰皆泛起極艷春紅、眸底水光瀲灩，秘香催動下卸盡心防，只願將彼此徹底揉進骨血。`
+        opens: [
+          `博山爐裡合歡醉春散嫋嫋生煙，甜暖異香鑽入肺腑，把四肢百骸燒得又軟又燙。${envDesc}${p.name}與${partnerJoin}雙頰皆泛起極艷春紅、眸底水光瀲灩，秘香催動下卸盡心防，只願將彼此徹底揉進骨血。`,
+          `一縷甜膩迷離的綺羅春煙繞帳不散，血脈裡彷彿點燃了無數細碎星火，連輕輕吐氣都帶著灼人熱浪。${envDesc}${p.name}與${partnerJoin}眼尾盡染桃花潮紅，再按捺不住藥韻催發的空虛渴求，轉瞬擁作滾燙一團。`
+        ]
       }
     };
     const sc = sceneCfg[sceneKey] || sceneCfg.chamber;
+    const chosenOpen = pickFreshVariant(`np_open_${sceneKey}`, sc.opens);
     const paragraphs = [];
 
     // Paragraph 1: Haitang multi-partner setting + layered emotional monologue (~260 chars)
     const formationMind = isShareConsort
-      ? `${p.name}輕撫懷中${scTitle}「${scLead.name}」發燙的臉頰，眼底既有縱容又燃暗火——看著心愛之人於自己首肯與低哄下，被同樣信賴深愛的「${otLead.name}${otSecond ? `、${otSecond.name}` : ""}」灼熱鎖定、耳尖紅透卻乖順點頭的嬌艷神態，佔有與隱秘戰慄頓時沸騰；懷裡${scLead.name}既覺羞恥指顫，又在夫主不離身的溫吻裡湧起安心與潮熱。`
+      ? pickFreshVariant("np_mind_share", [
+          `${p.name}輕撫懷中${scTitle}「${scLead.name}」發燙的臉頰，眼底既有縱容又燃暗火——看著心愛之人於自己首肯與低哄下，被同樣信賴深愛的「${otLead.name}${otSecond ? `、${otSecond.name}` : ""}」灼熱鎖定、耳尖紅透卻乖順點頭的嬌艷神態，佔有與隱秘戰慄頓時沸騰；懷裡${scLead.name}既覺羞恥指顫，又在夫主不離身的溫吻裡湧起安心與潮熱。`,
+          `${p.name}擁緊耳根滴血的${scTitle}「${scLead.name}」低聲哄慰，胸口翻湧著說不出的炙熱與自豪——親眼見證摯愛伴侶與信賴的「${otLead.name}${otSecond ? `、${otSecond.name}` : ""}」在自己臂彎裡卸下拘謹、漸漸交融，那份縱容與暗妒交織的快感直竄心尖；而${scLead.name}感受到身後夫主穩實心跳，滿腔羞赧很快化作了甘願沉淪的春水。`
+        ])
       : (formation === "all_bottom"
-        ? `${p.name}倚在錦枕間望著步步逼近的${partnerJoin}，心頭泛起令人暈眩的悸動——平日各自孤傲的男兒今宵竟為自己收起鋒芒、同入一帳，被多雙灼熱目光同時包裹的羞赧與被偏愛佔有的隱秘雀躍交織，小腹深處悄然泛起酸軟熱意；${pA.name}與${pB.name}${pC ? `、${pC.name}` : ""}眼神暗較勁卻默契十足，誓要將懷中異瞳奇葩寵得離不開半分。`
+        ? pickFreshVariant("np_mind_allbot", [
+            `${p.name}倚在錦枕間望著步步逼近的${partnerJoin}，心頭泛起令人暈眩的悸動——平日各自孤傲的男兒今宵竟為自己收起鋒芒、同入一帳，被多雙灼熱目光同時包裹的羞赧與被偏愛佔有的隱秘雀躍交織，小腹深處悄然泛起酸軟熱意；${pA.name}與${pB.name}${pC ? `、${pC.name}` : ""}眼神暗較勁卻默契十足，誓要將懷中異瞳奇葩寵得離不開半分。`,
+            `被${partnerJoin}左右環擁於猩紅錦枕中央，${p.name}長睫微顫、連耳尖都燙得發紅——這些在九州呼風喚雨的俊彥此刻眼裡唯餘自己一人，既怕招架不住幾重滾燙情潮，又為這份無可取代的偏寵而骨縫發軟；${pA.name}與${pB.name}${pC ? `、${pC.name}` : ""}交換一記默契眼神，皆決意今夜輪番將心上人伺候得魂飛天外。`
+          ])
         : (formation === "all_top"
-          ? `${p.name}垂眸望著錦褥間並肩依偎、眼波流轉的${partnerJoin}，胸臆間湧上溫柔憐惜與熾烈佔有——幾位絕色男兒願在彼此眼前卸下傲骨展露柔軟，他暗誓今夜定要雨露均霑、照顧每個人呼吸；懷中幾人既為同場袒露情慾而耳根透紅，又暗藏幾分可愛爭寵，只盼討得家主滿腔歡心。`
-          : `${p.name}置身於${partnerJoin}之間，前後左右盡是熟悉滾燙的體溫與急促呼吸——既眷戀身後${topLead.name}牢牢擁緊填滿的戰慄安全感，又抗拒不了懷前${botLead.name}眼尾含春的溫軟索吻，僅存的清淺羞意在唇齒相觸的剎那盡化漫天星火。`));
-    paragraphs.push(`${sc.open}${formationMind}`);
+          ? pickFreshVariant("np_mind_alltop", [
+              `${p.name}垂眸望著錦褥間並肩依偎、眼波流轉的${partnerJoin}，胸臆間湧上溫柔憐惜與熾烈佔有——幾位絕色男兒願在彼此眼前卸下傲骨展露柔軟，將一身風華與真心全數交付，他暗誓今夜定要雨露均霑、細心照顧每個人呼吸與顫慄；懷中幾人既為同場袒露情慾而耳根透紅，又暗藏幾分可愛爭寵，只盼討得家主滿腔歡心。`,
+              `紅燭流光之下，${partnerJoin}衣衫微鬆地依偎身畔，眸底滿是壓不住的期盼與深情依戀。${p.name}心口一熱，指腹輪流輕撫過幾張絕色俊顏與微燙耳垂——這份並肩相守、毫無芥蒂的真情在亂世裡何其難得，教他血脈奔湧只想把每個人都深深疼進骨血；懷中幾人彼此相視耳紅，卻又爭先貼近家主滾燙掌心索要第一枚熱吻。`
+            ])
+          : pickFreshVariant("np_mind_vers", [
+              `${p.name}置身於${partnerJoin}之間，前後左右盡是熟悉滾燙的體溫與急促交錯的呼吸——既眷戀身後${topLead.name}寬闊胸膛牢牢擁緊填滿帶來的戰慄安全感，又抗拒不了懷前${botLead.name}眼尾含春、雙頰飛紅的溫軟索吻，既想做掌控春潮的執燈人、又甘願化作懷中銷魂的承歡者，僅存的清淺羞意在唇齒相觸的剎那盡化漫天星火。`,
+              `紅帳方寸裡前後俱是滾燙胸膛與交織急喘，${p.name}被夾在${topLead.name}與${botLead.name}${pC ? `、${pC.name}` : ""}之間只覺魂魄輕飄、連指尖都微微發麻——既按捺不住想俯身徹底佔有懷中柔暖佳人的炙熱衝動，又難抑對身後強勢擁抱與深埋貫穿的隱秘渴慕，雙重情潮在耳畔呢喃與溫熱吐息裡同時點燃，教人徹底沉溺其中。`
+            ])));
+    paragraphs.push(`${chosenOpen}${formationMind}`);
 
-    // Paragraph 2: Disrobing, multi-hand caresses, relic & finger opening (~260 chars)
+    // Paragraph 2: Disrobing, multi-hand caresses, relic & finger opening (~265 chars)
     const thirdTouch = pC ? `一旁的${pC.name}亦貼近身側，溫熱唇掌沿腰窩與大腿內側游走愛撫，` : "";
     const relicBit = relic
       ? `案頭秘器「${relic.name}」更被取入帳中，冰溫交替沿敏感處打轉挑弄，激出陣陣甜軟輕喘。`
-      : `溫熱玉蘭潤肌脂抹上修長指節，借著漸濃春澤展開細緻開拓。`;
+      : pickFreshVariant("np_oil", [
+          `溫熱玉蘭潤肌脂抹上修長指節，借著漸濃春澤展開細緻開拓。`,
+          `清冽沉水香露油在掌心搓暖，滑膩脂香隨指尖揉進緊實股縫。`
+        ]);
     let prepDetail = "";
     if (isShareConsort) {
-      prepDetail = `${p.name}將${scLead.name}擁靠胸膛輕吻鬢角，溫柔托開微微打顫的玉腿；${otLead.name}跪俯身前先虔誠吻過大腿內側，再以沾滿香膏的手指從一指加至三指輕柔抽插撐開，指腹精準擦過腹內紅心，激得${scLead.name}在夫主懷裡軟腰嗚咽、清液微溢。`;
+      prepDetail = pickFreshVariant("np_prep_share", [
+        `${p.name}將${scLead.name}擁靠胸膛輕吻鬢角，溫柔托開微微打顫的玉腿；${otLead.name}跪俯身前先虔誠吻過大腿內側，再以沾滿香膏的手指從一指加至三指輕柔抽插撐開，指腹精準擦過腹內紅心，激得${scLead.name}在夫主懷裡軟腰嗚咽、清液微溢。`,
+        `${p.name}自背後緊抱發抖的${scLead.name}吻撫發紅耳垂並柔聲引導，${otLead.name}單膝跪入腿間，指節蘸滿暖油由一指添作三指在濕熱秘徑間打轉開拓，故意曲指輕刮敏感軟肉，弄得${scLead.name}腳尖蜷縮、在夫主掌心淌出晶瑩春汁。`
+      ]);
     } else if (formation === "all_bottom") {
-      prepDetail = `${topLead.name}分開${p.name}修長雙腿，指腹沾膏自一指添作三指溫柔撐開按揉紅心；${topSecond ? `${topSecond.name}俯身深吻唇舌並握住前端同步套弄，` : ""}${pC && topThird ? `${topThird.name}則在身側輕撚胸前紅櫻，` : ""}多處並進直弄得${p.name}小腹微縮、濕軟幽口水光瀲灩。`;
+      prepDetail = pickFreshVariant("np_prep_allbot", [
+        `${topLead.name}分開${p.name}修長雙腿，指腹沾膏自一指添作三指溫柔撐開按揉紅心；${topSecond ? `${topSecond.name}俯身深吻唇舌並握住前端同步套弄，` : ""}${pC && topThird ? `${topThird.name}則在身側輕撚胸前紅櫻，` : ""}多處並進直弄得${p.name}小腹微縮、濕軟幽口水光瀲灩。`,
+        `${topLead.name}托起${p.name}打顫膝彎，三根蘸油修指深入緊緻幽處來回勾刮敏感紅心，水聲清脆可聞；${topSecond ? `${topSecond.name}貼在耳側低哄並細細舔咬鎖骨紅櫻，` : ""}${pC && topThird ? `${topThird.name}同時輕撫平坦小腹與腿根，` : ""}直教${p.name}腰眼酥麻、渾身泛潮。`
+      ]);
     } else if (formation === "all_top") {
-      prepDetail = `${p.name}跪於${partnerJoin}之間雙手齊出，左右指節蘸滿香膏同時探進${botLead.name}與${botSecond.name}濕軟秘處細細開拓按壓${botThird ? `，再攬過雙頰潮紅的${botThird.name}一併愛撫` : ""}；幾人隔著家主滾燙胸膛十指相扣，羞赧共鳴讓花穴皆變得滑熱難耐。`;
+      prepDetail = pickFreshVariant("np_prep_alltop", [
+        `${p.name}跪於${partnerJoin}之間雙手齊出，左右指節蘸滿香膏同時探進${botLead.name}與${botSecond.name}濕軟秘處細細開拓按壓，指腹刻意曲起精準擦過腹內敏感紅心${botThird ? `，再攬過雙頰潮紅的${botThird.name}一併愛撫` : ""}；幾人隔著家主滾燙胸膛十指相扣、彼此聽著對方的細碎水聲與輕吟，羞赧共鳴讓花穴皆變得滑熱難耐。`,
+        `${p.name}含笑擁著左右佳人，兩手蘸足溫熱香露同步沒入${botLead.name}與${botSecond.name}幽濕褶皺間旋揉刮弄紅心，直弄得兩人纖腰微弓、腳背繃直${botThird ? `，又俯唇吻撫依偎在側的${botThird.name}` : ""}；彼此清脆的水聲與壓抑輕喘在耳邊響成一片，羞得幾人雙腿愈張愈開、主動蹭向家主掌心。`
+      ]);
     } else {
-      prepDetail = `${topLead.name}從背後緊擁${p.name}，修長三指沾膏在後方秘徑耐心撐開刮蹭紅心，激得${p.name}低喘跌進${botLead.name}懷中；${p.name}強忍身後酥麻，亦俯首吻著${botLead.name}耳根探指開拓${pC ? `，身側${pC.name}則交替吻撫鎖骨` : ""}，前後雙向挑逗將春潮推至沸點。`;
+      prepDetail = pickFreshVariant("np_prep_vers", [
+        `${topLead.name}從背後緊擁${p.name}，修長三指沾膏在後方秘徑耐心撐開刮蹭紅心，直逗得${p.name}腰眼發麻低喘跌進${botLead.name}懷中；${p.name}強忍身後湧上的酥麻熱浪，亦俯首吻著${botLead.name}耳根探指開拓並反覆按揉深處軟點${pC ? `，身側${pC.name}則交替吻撫鎖骨與紅櫻` : ""}，前後雙向挑逗將滿室春潮推至沸點。`,
+        `${topLead.name}貼緊${p.name}汗濕雪背用沾滿香膏的手指在後處反覆撐壓抽送，細膩刮擦逼得${p.name}吐息發燙、眼尾浸霧，急切俯身回吻${botLead.name}並探進三指細揉開其濕軟幽口${pC ? `，${pC.name}更在身側流連撫過兩人起伏腰腹` : ""}，連環挑弄令滿帳沉香與春澤幾乎沸騰。`
+      ]);
     }
-    paragraphs.push(
-      `衣帶接連墜落，玄錦外袍與素白中衣散落榻畔，幾具泛著溫潤羊脂玉光的男兒身軀在紅燭流光下赤誠相貼。${pA.name}率先俯身覆上微涼薄唇深吮勾纏，靈舌追逐間牽出晶瑩銀絲；${pB.name}已自另一側貼緊，溫濕唇瓣沿敏感耳垂、凸起喉結與精巧鎖骨細細啃咬流連，在雪膚上綻出一連串深紅梅痕，${thirdTouch}多雙帶著微涼薄繭的滾燙大掌同時在起伏胸膛、纖韌腰窩與渾圓雪臀間揉捏愛撫，前胸後背盡是令人無處遁逃的炙熱溫存，喘息聲此起彼落、指尖早染上濕滑薄汗。${relicBit}${prepDetail}`
-    );
+    const disrobeLead = pickFreshVariant("np_disrobe", [
+      `衣帶接連墜落，玄錦外袍與素白中衣散落榻畔，幾具泛著溫潤羊脂玉光的男兒身軀在紅燭流光下赤誠相貼。${pA.name}率先俯身覆上微涼薄唇深吮勾纏，靈舌追逐間牽出晶瑩銀絲；${pB.name}已自另一側貼緊，溫濕唇瓣沿敏感耳垂、凸起喉結與精巧鎖骨細細啃咬流連，在雪膚上綻出一連串深紅梅痕，${thirdTouch}多雙帶著微涼薄繭的滾燙大掌同時在起伏胸膛、纖韌腰窩與渾圓雪臀間揉捏愛撫，前胸後背盡是令人無處遁逃的炙熱溫存，喘息聲此起彼落、指尖早染上濕滑薄汗。`,
+      `玉扣輕響解開，層層羅衫錦袍褪落雕花踏腳，紅燭流光映亮幾道修長俊逸、泛著細密薄汗的赤裸輪廓。${pA.name}扣住下頷強勢渡入綿長熱吻，濕軟舌尖反覆舔吮直吻得呼吸失序；${pB.name}則順著修長頸線一路吻向鎖骨與挺立紅櫻輕咬揉撚，留下一朵朵瀲灩緋紅梅印，${thirdTouch}幾隻滾燙掌心交錯游走於胸腹、脊溝與雪白腿根，四面八方湧來的愛撫將每一寸肌膚都點燃得微顫發紅，滿帳急喘交織難分。`
+    ]);
+    paragraphs.push(`${disrobeLead}${relicBit}${prepDetail}`);
 
     // Paragraph 3: Core Multi-Partner Penetration — Concrete Top Inserting + Bottom Being Inserted Sensations (~340 chars)
     const firstBit = anyFirstNight
       ? `今夜更有珍貴初夜落紅締結，破開青澀關隘時的細銳酸脹與素白錦褥間綻開的點點淡紅，令這場群歡添了刻骨銘心的鄭重與迷狂。`
       : "";
     if (isShareConsort) {
-      paragraphs.push(
-        `得${p.name}溫柔點頭首肯，${otLead.name}深吸一口氣，雙掌托起${scLead.name}白皙修長的雙腿大開架上勁瘦腰側，扶著青筋隱現、滾燙如鐵的昂揚沉腰破開濕軟褶皺一寸寸深埋到底！${firstBit}剛一沒入，層層炙熱柔嫩的內壁便如活物般密不透風絞纏吸吮，那份夾雜著禁忌背德與無邊溫潤的銷魂觸感沿腰眼直衝天靈，逼得${otLead.name}額角滲汗滾出低啞悶哼；靠在夫主胸膛裡的${scLead.name}渾身劇震、雙臂無助反勾住${p.name}脖頸，清晰體會著陌生炙熱的粗實存在如何將秘境撐至極限，頂端重碾敏感紅心時眼尾頓時飆出清淚。${playerAlsoTops ? `待${otLead.name}刻意退開露出亮澤微張的嫣紅幽口，血脈僨張的${p.name}旋即接手挺入那條剛被暖熱撐開的濕滑深處，微醋與極致佔有快意交織翻湧，雙重熾熱頂弄惹得${scLead.name}${scSecond ? `與${scSecond.name}` : ""}雙腿軟顫、淚光瀲灩。` : `一旁${p.name}憐愛地吻去愛侶眼角細淚，親手托穩他隨撞擊搖晃的細腰${playerAlsoBottoms ? `，隨即也被${otSecond ? otSecond.name : otLead.name}壓入錦枕深埋佔有` : ""}，旖旎春景盡收眼底。`}`
-      );
+      paragraphs.push(pickFreshVariant("np_pen_share", [
+        `得${p.name}溫柔點頭首肯，${otLead.name}深吸一口氣，雙掌托起${scLead.name}白皙修長的雙腿大開架上勁瘦腰側，扶著青筋隱現、滾燙如鐵的昂揚沉腰破開濕軟褶皺一寸寸深埋到底！${firstBit}剛一沒入，層層炙熱柔嫩的內壁便如活物般密不透風絞纏吸吮，那份夾雜著禁忌背德與無邊溫潤的銷魂觸感沿腰眼直衝天靈，逼得${otLead.name}額角滲汗滾出低啞悶哼；靠在夫主胸膛裡的${scLead.name}渾身劇震、雙臂無助反勾住${p.name}脖頸，清晰體會著陌生炙熱的粗實存在如何將秘境撐至極限，頂端重碾敏感紅心時眼尾頓時飆出清淚。${playerAlsoTops ? `待${otLead.name}刻意退開露出亮澤微張的嫣紅幽口，血脈僨張的${p.name}旋即接手挺入那條剛被暖熱撐開的濕滑深處，微醋與極致佔有快意交織翻湧，雙重熾熱頂弄惹得${scLead.name}${scSecond ? `與${scSecond.name}` : ""}雙腿軟顫、淚光瀲灩。` : `一旁${p.name}憐愛地吻去愛侶眼角細淚，親手托穩他隨撞擊搖晃的細腰${playerAlsoBottoms ? `，隨即也被${otSecond ? otSecond.name : otLead.name}壓入錦枕深埋佔有` : ""}，旖旎春景盡收眼底。`}`,
+        `在${p.name}耳畔輕哄與縱容目光裡，${otLead.name}眸色暗紅如焰，雙手扣緊${scLead.name}汗濕膝彎將修長玉腿大幅分開，抵住泛潮幽口沉腰破開緊緻軟肉毫無保留地直入最深！${firstBit}炙熱絲絨般的嫩壁頓時從四面八方死死箍緊吸附，每一次抽送都帶出驚人彈性與滾燙水聲，爽得${otLead.name}指尖深陷入微紅腿肉；背靠家主溫熱懷抱的${scLead.name}咬緊下唇卻壓不住顫慄，清晰感受著另一位男子粗燙硬挺將腹腔撐滿頂實的沉墜酥麻，頂端每刮過敏感紅心便淚濕眼睫。${playerAlsoTops ? `見愛侶柔穴被暖得濕軟微張，按捺不住的${p.name}很快接過懷中人挺身埋入那處濕滑深淵，親身體會被暖熱過卻仍緊咬不放的極致快慰，直弄得${scLead.name}${scSecond ? `與${scSecond.name}` : ""}媚喘連連。` : `${p.name}則吻著愛侶泛紅耳廓並輕撫其微抖前胸${playerAlsoBottoms ? `，旋即亦被${otSecond ? otSecond.name : otLead.name}擁倒在旁深埋承歡` : ""}，滿帳春意靡麗無雙。`}`
+      ]));
     } else if (formation === "all_bottom") {
-      paragraphs.push(
-        `待幽口被開拓得濕軟滾燙、難耐地輕輕翕動，${topLead.name}率先托起${p.name}修長玉腿架上勁瘦腰側，扶著青筋隱現、滾燙如鐵的硬挺沉腰一寸寸沒入最深處！${firstBit}柔滑熾熱的層層嫩肉瞬間從四面八方密不透風箍緊吸附，每推進一分皆伴著驚人彈性與滾燙脈動，爽得${topLead.name}喉結劇動滾出暗啞低哼；而身下承歡的${p.name}更清晰體會著灼熱碩大將自己撐滿填實的沉墜酸脹，頂端精準擦過腹內敏感紅心時一道白熾電流驟然竄遍四肢。待${topLead.name}刻意緩緩抽離帶出紅潤濕澤，眼底燃火的${topSecond.name}立刻俯身接手長驅直入——鑽進剛被暖熱開拓卻仍緊緊絞吸的滑嫩秘境，微妒與征服快意令他脊骨發麻；連續承受截然不同溫度與力道的${p.name}眼尾浸淚、腳趾緊蜷，前頭還遭${topLead.name}${topThird ? `與${topThird.name}` : ""}交替吻撫胸口與紅櫻，徹底融化在滾燙春潮裡。`
-      );
+      paragraphs.push(pickFreshVariant("np_pen_allbot", [
+        `待幽口被開拓得濕軟滾燙、難耐地輕輕翕動，${topLead.name}率先托起${p.name}修長玉腿架上勁瘦腰側，扶著青筋隱現、滾燙如鐵的硬挺沉腰一寸寸沒入最深處！${firstBit}柔滑熾熱的層層嫩肉瞬間從四面八方密不透風箍緊吸附，每推進一分皆伴著驚人彈性與滾燙脈動，爽得${topLead.name}喉結劇動滾出暗啞低哼；而身下承歡的${p.name}更清晰體會著灼熱碩大將自己撐滿填實的沉墜酸脹，頂端精準擦過腹內敏感紅心時一道白熾電流驟然竄遍四肢。待${topLead.name}刻意緩緩抽離帶出紅潤濕澤，眼底燃火的${topSecond.name}立刻俯身接手長驅直入——鑽進剛被暖熱開拓卻仍緊緊絞吸的滑嫩秘境，微妒與征服快意令他脊骨發麻；連續承受截然不同溫度與力道的${p.name}眼尾浸淚、腳趾緊蜷，前頭還遭${topLead.name}${topThird ? `與${topThird.name}` : ""}交替吻撫胸口與紅櫻，徹底融化在滾燙春潮裡。`,
+        `見家主雙頰飛紅、濕軟幽口正微微張合索求，${topLead.name}率先扣住細腰將${p.name}抱上錦枕，扶著脹痛炙熱的硬挺貼著柔嫩褶皺磨蹭兩下，隨即沉腰一挺到底！${firstBit}滾燙緊緻的軟肉立刻活物般層層絞咬吸吮，酸爽沿尾椎直衝腦際，逼得${topLead.name}仰頸低喘、汗珠滑落鎖骨；${p.name}渾身如過電流般軟顫，清晰感覺到粗長灼熱的輪廓撐開每一寸壁壘直撞腹內紅心，神魂驟然飄散。待${topLead.name}稍退露出亮澤艷紅的秘口，早已眼紅的${topSecond.name}旋即俯身頂替深埋——感受著被前人暖濕開拓卻依然緊緊箍吸的銷魂幽徑，他啞聲加力狠磨敏感軟點；${p.name}連番承受不同節奏的深處填滿，上身又被${topLead.name}${topThird ? `與${topThird.name}` : ""}密密實實吻抱愛撫，十指揪緊錦單直覺整個人都快化成春水。`
+      ]));
     } else if (formation === "all_top") {
-      paragraphs.push(
-        `見懷中幾位佳人俱已雙頰飛紅、濕軟難耐，${p.name}眸光幽深灼亮，先攬過喘息最急的${botLead.name}抬起一條白皙修長的玉腿，沉腰將脹痛炙熱的硬挺穩穩破開層層褶皺埋入緊緻深處！${firstBit}柔嫩內壁隨對方細微戰慄一圈圈死死箍緊吸附，黏膩水聲與直透脊髓的酸爽惹得${p.name}低喘不止，而${botLead.name}只覺小腹被貫穿撐滿、手指無助揪緊身側${botSecond.name}的臂彎。隨後${p.name}含笑緩緩抽身，趁滾燙餘熱未散轉身壓上仰頸相迎的${botSecond.name}一寸寸深深沒入——由嬌軟緊窒轉入溫潤柔韌的雙重包覆與吸吮輪番沖刷感官，令${p.name}血脈僨張，而終盼得家主填滿的${botSecond.name}亦仰起雪頸發出銷魂長吟${botThird ? `；緊接著${p.name}再攬過眼波含春的${botThird.name}一併破關深埋，滿帳春畫艷極一時` : ""}。`
-      );
+      paragraphs.push(pickFreshVariant("np_pen_alltop", [
+        `見懷中幾位佳人俱已雙頰飛紅、濕軟難耐，${p.name}眸光幽深灼亮，先攬過喘息最急的${botLead.name}抬起一條白皙修長的玉腿，沉腰將脹痛炙熱的硬挺穩穩破開層層褶皺埋入緊緻深處！${firstBit}柔嫩內壁隨對方細微戰慄一圈圈死死箍緊吸附，黏膩水聲與直透脊髓的酸爽惹得${p.name}低喘不止，而${botLead.name}只覺小腹被貫穿撐滿、手指無助揪緊身側${botSecond.name}的臂彎。隨後${p.name}含笑緩緩抽身，趁滾燙餘熱未散轉身壓上仰頸相迎的${botSecond.name}一寸寸深深沒入——由嬌軟緊窒轉入溫潤柔韌的雙重包覆與吸吮輪番沖刷感官，令${p.name}血脈僨張，而終盼得家主填滿的${botSecond.name}亦仰起雪頸發出銷魂長吟${botThird ? `；緊接著${p.name}再攬過眼波含春的${botThird.name}一併破關深埋，滿帳春畫艷極一時` : ""}。`,
+        `紅燭照亮身畔幾雙含春祈求的眸子，${p.name}溫柔低笑，先將細腰發顫的${botLead.name}抵入錦枕、分開修長雪腿沉腰一寸寸頂進溫熱腹心！${firstBit}密不透風的絲絨內壁瞬間緊密絞纏搏動，爽得${p.name}額角沁出薄汗，身下的${botLead.name}清晰感受著家主粗熱存在把深處填得酸脹發麻，眼尾泛霧地抓緊了身旁${botSecond.name}的手掌。片刻後${p.name}帶出滿腿亮澤春液轉身覆上早等得焦渴的${botSecond.name}，毫不留情長驅直入其濕滑幽處——截然不同卻同樣銷魂的緊緻吞咬輪番包裹炙熱硬挺，令${p.name}低哼連連，而終於被填實的${botSecond.name}亦軟腰哭喘、淚光閃動${botThird ? `；旋即${p.name}又將雙頰酡紅的${botThird.name}抱坐懷中深埋雨露，幾人交疊承歡美艷無雙` : ""}。`
+      ]));
     } else {
-      paragraphs.push(
-        `情火燃至極處，眾人默契無間地擺開最令血脈僨張的相擁姿態——${botLead.name}雙膝跪伏錦枕間微塌細腰，${p.name}俯身覆上其光潔雪背，扶著自己滾燙昂揚緩緩破開濕軟幽口深埋到底；與此同時，${topLead.name}自後方貼緊${p.name}汗濕腰線，將同樣粗熱的硬挺齊根沒入他水光瀲灩的後穴！${firstBit}前後同時貫穿相連的滅頂衝擊如驚雷炸開——居中的${p.name}前方被${botLead.name}濕緊嫩壁密密絞吸，後方又遭${topLead.name}沉重深頂隔著腸壁一波波撞擊最要命的敏感紅心，每一下後方推進更推著自己腰胯不由自主撞入${botLead.name}更深處；身後${topLead.name}感受著懷中人因前後夾擊瘋狂收縮的滾燙內壁爽得額角青筋微跳，而前方${botLead.name}則承受疊加雙重力道的狂猛深埋，直覺白熾電流沖腦，三道心跳徹底合拍共振${pC ? `，身側${pC.name}亦在輪換間吻撫切入，四具汗濕玉體交融無間` : ""}。`
-      );
+      paragraphs.push(pickFreshVariant("np_pen_vers", [
+        `情火燃至極處，眾人默契無間地擺開最令血脈僨張的相擁姿態——${botLead.name}雙膝跪伏錦枕間微塌細腰，${p.name}俯身覆上其光潔雪背，扶著自己滾燙昂揚緩緩破開濕軟幽口深埋到底；與此同時，${topLead.name}自後方貼緊${p.name}汗濕腰線，將同樣粗熱的硬挺齊根沒入他水光瀲灩的後穴！${firstBit}前後同時貫穿相連的滅頂衝擊如驚雷炸開——居中的${p.name}前方被${botLead.name}濕緊嫩壁密密絞吸，後方又遭${topLead.name}沉重深頂隔著腸壁一波波撞擊最要命的敏感紅心，每一下後方推進更推著自己腰胯不由自主撞入${botLead.name}更深處；身後${topLead.name}感受著懷中人因前後夾擊瘋狂收縮的滾燙內壁爽得額角青筋微跳，而前方${botLead.name}則承受疊加雙重力道的狂猛深埋，直覺白熾電流沖腦，三道心跳徹底合拍共振${pC ? `，身側${pC.name}亦在輪換間吻撫切入，四具汗濕玉體交融無間` : ""}。`,
+        `滿室春火焚盡最後矜持，幾人緊緊相貼合為一體——${botLead.name}仰臥猩紅錦褥大張玉腿迎上，${p.name}覆身壓落、扶著炙熱男根破開濕滑褶皺毫無保留地深埋入懷中人腹心；幾乎同一瞬，身後的${topLead.name}托起${p.name}繃緊的雪臀，將滾燙如鐵的硬挺沿著早已軟化泛潮的幽口齊根貫入！${firstBit}前後雙重連通的極致衝擊令三人齊聲失神低吟——${p.name}前端被${botLead.name}溫熱緊緻的柔肉死死咬吸，後處卻被${topLead.name}每記深頂重重壓碾紅心並連帶著撞進懷裡更深；${topLead.name}因懷中人前後受激劇烈絞緊的密道爽得喘息如雷，而懷中${botLead.name}承受加倍沉重貫穿直覺眼前發白、哭喘難抑${pC ? `，一旁${pC.name}亦流連親吻交接其中，四人纏綿渾然一體` : ""}。`
+      ]));
     }
 
     // Paragraph 4: Multi-voice Dialogue, Explicit Moans + NP Formation/Theme/Physiology/Lewdness (~290 chars)
@@ -839,12 +1089,24 @@ const NarrativeEngine = (() => {
     const lineB = (isShareConsort ? (otherTops.some(x => x.id === pB.id) ? pick(vB.topSpeak) : pick(vB.bottomSpeak)) : ((formation === "all_bottom" || (formation === "versatile" && topLead.id === pB.id)) ? pick(vB.topSpeak) : pick(vB.bottomSpeak)));
     const lineC = vC ? (isShareConsort ? (otherTops.some(x => x.id === pC.id) ? pick(vC.topSpeak) : pick(vC.bottomSpeak)) : ((formation === "all_bottom" || (formation === "versatile" && topNpcs.some(x => x.id === pC.id))) ? pick(vC.topSpeak) : pick(vC.bottomSpeak))) : "";
     const moanExchange = isShareConsort
-      ? `「唔啊……家主……${otLead.name}頂得太深了……好脹好燙……啊嗯——」${scLead.name}面染胭脂、攀緊${p.name}肩頭溢出甜軟泣吟。${p.name}吻去淚珠低哄：「莫怕，乖乖受著。」${otLead.name}眼尾赤紅低語：${otherTops[0].id === pA.id ? lineA : lineB}${scLead.name}迷離輕喚：${scLead.id === pA.id ? lineA : lineB}${lineC ? `一旁${pC.name}亦啞聲附和：${lineC}` : ""}`
+      ? pickFreshVariant("np_moan_share", [
+          `「唔啊……家主……${otLead.name}頂得太深了……好脹好燙……啊嗯——」${scLead.name}面染胭脂、攀緊${p.name}肩頭溢出甜軟泣吟。${p.name}吻去淚珠低哄：「莫怕，乖乖受著。」${otLead.name}眼尾赤紅低語：${otherTops[0].id === pA.id ? lineA : lineB}${scLead.name}迷離輕喚：${scLead.id === pA.id ? lineA : lineB}${lineC ? `一旁${pC.name}亦啞聲附和：${lineC}` : ""}`,
+          `「啊嗯……別、別那樣看著我……${otLead.name}慢些……家主抱緊我……唔啊——」${scLead.name}眼睫浸淚，在夫主視線與深處碾磨雙重羞恥裡軟腰顫喘。${p.name}含笑吻住泛紅耳垂：「乖，裡頭這樣會吸人。」${otLead.name}沙啞接道：${otherTops[0].id === pA.id ? lineA : lineB}${scLead.name}破碎回道：${scLead.id === pA.id ? lineA : lineB}${lineC ? `${pC.name}輕笑低語：${lineC}` : ""}`
+        ])
       : (formation === "all_bottom"
-        ? `「唔啊……${topLead.name}慢些……${topSecond.name}別咬那裡……兩個都好燙……啊嗯——」${p.name}眼尾墜淚，軟糯叫床聲灑落枕畔。${pA.name}啞聲低笑：${lineA}${pB.name}輕咬耳垂呢喃：${lineB}${lineC ? `${pC.name}溫熱喘息接道：${lineC}` : ""}`
+        ? pickFreshVariant("np_moan_allbot", [
+            `「唔啊……${topLead.name}慢些……${topSecond.name}別咬那裡……兩個都好燙……啊嗯——」${p.name}眼尾墜淚，軟糯叫床聲灑落枕畔。${pA.name}啞聲低笑：${lineA}${pB.name}輕咬耳垂呢喃：${lineB}${lineC ? `${pC.name}溫熱喘息接道：${lineC}` : ""}`,
+            `「嗯啊……別一起欺負人……太滿了……腰、腰撐不住了……唔啊啊——」${p.name}汗濕青絲黏在緋紅頰畔，嬌啞浪吟一聲高過一聲。${pA.name}俯耳低語：${lineA}${pB.name}吻過鎖骨沙啞低哄：${lineB}${lineC ? `${pC.name}亦柔聲附和：${lineC}` : ""}`
+          ])
         : (formation === "all_top"
-          ? `「啊嗯……家主……別只顧著他……我這兒也好空……輕、輕些……啊——」${botLead.name}與${botSecond.name}浪吟此起彼落。${pA.name}攀緊汗濕肩背哭喘：${lineA}${pB.name}眼波迷離迎腰呢喃：${lineB}${lineC ? `${pC.name}眼尾泛紅輕哼：${lineC}` : ""}`
-          : `「啊嗯……前頭好緊、後頭也頂得太深了……唔啊啊……慢些……要瘋了——」${p.name}仰起雪頸漏出破碎媚喘。身後${pA.name}貼耳低語：${lineA}懷裡${pB.name}顫抖泣回：${lineB}${lineC ? `${pC.name}亦溫柔附和：${lineC}` : ""}`));
+          ? pickFreshVariant("np_moan_alltop", [
+              `「啊嗯……家主……別只顧著他……我這兒也好空……輕、輕些……啊——」${botLead.name}與${botSecond.name}浪吟此起彼落。${pA.name}攀緊汗濕肩背哭喘：${lineA}${pB.name}眼波迷離迎腰呢喃：${lineB}${lineC ? `${pC.name}眼尾泛紅輕哼：${lineC}` : ""}`,
+              `「唔……家主偏心……再深一點……啊嗯……裡頭好燙好酸……別停——」${botLead.name}與${botSecond.name}爭寵般的甜啞呻吟在帳底交錯迴盪。${pA.name}眼底浸霧低語：${lineA}${pB.name}拉住家主衣腕軟喚：${lineB}${lineC ? `${pC.name}泛紅眼角輕語：${lineC}` : ""}`
+            ])
+          : pickFreshVariant("np_moan_vers", [
+              `「啊嗯……前頭好緊、後頭也頂得太深了……唔啊啊……慢些……要瘋了——」${p.name}仰起雪頸漏出破碎媚喘。身後${pA.name}貼耳低語：${lineA}懷裡${pB.name}顫抖泣回：${lineB}${lineC ? `${pC.name}亦溫柔附和：${lineC}` : ""}`,
+              `「唔啊……別、別同時夾著磨……前頭要化了、後頭也受不住……嗯啊啊——」${p.name}淚光迷離地夾在兩股熾熱之間失聲浪吟。身畔${pA.name}啞聲低笑：${lineA}${pB.name}攀緊肩頭喘息回應：${lineB}${lineC ? `${pC.name}低吻耳側呢喃：${lineC}` : ""}`
+            ])));
     const npPrimaryBot = isShareConsort ? scLead : (formation === "all_bottom" ? p : (formation === "all_top" ? botLead : p));
     const npPrimaryTop = isShareConsort ? otLead : (formation === "all_top" ? p : topLead);
     const npFormBlock = buildNpThemeAndPositionProse(npPositionObj, npPlayThemeId, p, partners, formation, topNpcs || [], bottomNpcs || [], sharedConsorts, otherTops);
@@ -854,24 +1116,41 @@ const NarrativeEngine = (() => {
       ? `因顧念帳中有孕玉軀，眾人默契改採安穩側臥依偎，一手穩托孕腹、以深沉溫存的緩抽細碾反覆磨過敏感紅心。`
       : (isRough
         ? `${usedAphrodisiac ? "合歡迷香" : "陳釀酒勁"}燒盡克制，眾人交替易姿、大開大合地疾驟深頂，水聲與肌膚拍擊響徹紅帳。`
-        : `眾人默契漸深，修長玉軀在猩紅蜀錦間流暢易姿，沉香與薄汗蒸騰滿室。`);
+        : pickFreshVariant("np_rhythm", [
+            `眾人默契漸深，修長玉軀在猩紅蜀錦間流暢易姿，沉香與薄汗蒸騰滿室。`,
+            `隨著喘息漸趨同步，幾具汗濕玉體流轉易位、輪番深磨，紅帳金鉤叮噹震響不停。`
+          ]));
     paragraphs.push(`${moanExchange}${rhythmLead}${npFormBlock}${npPhysBlock}${npLewdBlock}`);
 
     // Paragraph 5: Coiling Multi-Partner Climax Tension (~250 chars)
-    paragraphs.push(
-      `連綿不絕的深處碾磨終於將滿帳熾熱情潮推上臨界巔峰！每一次進出皆彷彿擦過點燃的火摺子，濕熱幽穴變得滾燙無比，柔嫩內壁不再規律舒張，而是化作無數道絲絨熱環一陣陣急促痙攣絞咬，死死箍住深埋其中的炙熱男根不放。眾人額角俱已滲滿細密熱汗、太陽穴突突直跳，下腹積蓄已久的滾燙精元翻江倒海般湧動欲裂；承歡之處更早攀至極限，前端溢滿晶瑩愛液在緊貼摩擦的小腹間拖曳出一片濕亮水光，雪白脖頸無力後仰成脆弱動人的弧度，每一口呼吸皆碎成止不住的甜啞哭吟，滿室紅燭彷彿都隨這場群歡的滾燙浪潮輕輕震顫。`
-    );
+    paragraphs.push(pickFreshVariant("np_buildup", [
+      `連綿不絕的深處碾磨終於將滿帳熾熱情潮推上臨界巔峰！每一次進出皆彷彿擦過點燃的火摺子，濕熱幽穴變得滾燙無比，柔嫩內壁不再規律舒張，而是化作無數道絲絨熱環一陣陣急促痙攣絞咬，死死箍住深埋其中的炙熱男根不放。眾人額角俱已滲滿細密熱汗、太陽穴突突直跳，下腹積蓄已久的滾燙精元翻江倒海般湧動欲裂；承歡之處更早攀至極限，前端溢滿晶瑩愛液在緊貼摩擦的小腹間拖曳出一片濕亮水光，雪白脖頸無力後仰成脆弱動人的弧度，每一口呼吸皆碎成止不住的甜啞哭吟，滿室紅燭彷彿都隨這場群歡的滾燙浪潮輕輕震顫。`,
+      `此起彼伏的肌膚拍擊與泥濘水聲越演越烈，整方拔步大床彷彿化作沸騰春海！幽深花徑早已炙熱如火、隨著疾驟深頂劇烈抽搐絞吸，將深埋其中的每寸硬挺密密實實吸附住不肯放行。幾道修長俊逸的身軀汗光粼粼，粗重喘息混著甜膩帶泣音的叫床在紅帳間撞出驚心動魄的回音；承歡者眼尾通紅失焦、潔白腳背繃直發顫，前端溢出的清亮愛液擦亮彼此起伏胸腹，而強勢衝刺的攻方亦早被這股銷魂入骨的緊熱絞得理智崩塌，滅頂極樂一觸即發！`,
+      `香煙與濃郁麝息在緋色羅帳間濃得化不開，無間歇的輪番深頂與多手愛撫徹底沖垮了所有克制防線！濕軟秘處滾燙收縮成無數道緊密熱渦瘋狂吞吐，每一次重碾敏感紅心都炸開漫天白熾星火。眾人汗濕青絲糾纏於枕畔，喉間滾出的低啞喘哼與高亢破碎的甜軟泣吟交織成最靡麗的春宵樂章；小腹深處翻湧的精元脹痛欲裂，身下玉軀則繃成隨時崩斷的雪弓、十指深抓錦褥，整座暖閣都在沸騰情潮裡劇烈搖曳。`
+    ]));
 
     // Paragraph 6: Synchronized Multi-Partner Climaxes & Deep Internal Creampie (~300 chars)
     let climaxPara = "";
     if (isShareConsort) {
-      climaxPara = `「啊啊——！家主……他、他射進來了……好燙……滿了……唔啊啊——！」在${otLead.name}如疾風驟雨般的最後數十下深頂碾磨裡，${scLead.name}渾身劇烈弓成顫抖雪弧，雙腿緊勾窄腰、前端抽動噴出數股清白熱液濺滿自己平坦小腹與${p.name}相貼胸口！體內隨即展開排山倒海的瘋狂絞吸，徹底榨乾${otLead.name}最後自持——他仰頭滾出極致沙啞的低吼，死按汗濕細腰狠頂至最深最軟之處，滾燙濃稠的精液一股接一股毫無保留地全數灌進家主心愛${scTitle}腹腔深處！${otSecond ? `早已按捺不住的${otSecond.name}旋即俯身接替頂入，將第二輪灼熱白濁層層傾瀉進去！` : ""}${playerAlsoTops ? `親眼目睹這幕香艷絕倫的內射景象，${p.name}亦熱血沸騰至極點，隨即壓上深埋，伴著低沉饜足的喘息將滾燙濃精一併注入${scSecond ? `${scSecond.name}與${scLead.name}` : scLead.name}深處！` : `目睹心愛之人在自己懷抱裡被他人徹底灌滿顫抖失神，${p.name}亦在滅頂感官裡低吟釋放，滾燙濁液灑落彼此緊貼的小腹之間！`}`;
+      climaxPara = pickFreshVariant("np_climax_share", [
+        `「啊啊——！家主……他、他射進來了……好燙……滿了……唔啊啊——！」在${otLead.name}如疾風驟雨般的最後數十下深頂碾磨裡，${scLead.name}渾身劇烈弓成顫抖雪弧，雙腿緊勾窄腰、前端抽動噴出數股清白熱液濺滿自己平坦小腹與${p.name}相貼胸口！體內隨即展開排山倒海的瘋狂絞吸，徹底榨乾${otLead.name}最後自持——他仰頭滾出極致沙啞的低吼，死按汗濕細腰狠頂至最深最軟之處，滾燙濃稠的精液一股接一股毫無保留地全數灌進家主心愛${scTitle}腹腔深處！${otSecond ? `早已按捺不住的${otSecond.name}旋即俯身接替頂入，將第二輪灼熱白濁層層傾瀉進去！` : ""}${playerAlsoTops ? `親眼目睹這幕香艷絕倫的內射景象，${p.name}亦熱血沸騰至極點，隨即壓上深埋，伴著低沉饜足的喘息將滾燙濃精一併注入${scSecond ? `${scSecond.name}與${scLead.name}` : scLead.name}深處！` : `目睹心愛之人在自己懷抱裡被他人徹底灌滿顫抖失神，${p.name}亦在滅頂感官裡低吟釋放，滾燙濁液灑落彼此緊貼的小腹之間！`}`,
+        `「唔啊啊——！不要看……裡頭太滿了……家主……要去了……啊——！」${scLead.name}攀緊夫主肩頸爆出帶著極致羞恥與銷魂的絕頂高吟，修長玉軀劇烈抽搐、前端連噴數股熾白愛液染亮彼此汗濕胸腹！痙攣瘋狂絞緊的嫩壁瞬間引爆${otLead.name}積蓄已久的熔岩，他眼尾發紅低哼著扣死圓臀深埋盡頭，將滾沸濃精一波波傾瀉進最深處澆得愛侶軟暈失神！${otSecond ? `緊守一旁的${otSecond.name}隨即無縫銜接深頂，把又一輪灼熱濃濁灌滿腹心！` : ""}${playerAlsoTops ? `血脈沸騰的${p.name}立刻擁住癱軟愛侶壓上深埋，在溫熱滑膩的雙重絞吸裡低喘釋放，將自己的濃精一併澆灌進${scSecond ? `${scSecond.name}與${scLead.name}` : scLead.name}體內！` : `看著懷中摯愛被徹底填滿的絕艷模樣，${p.name}亦失控低喘泄出灼熱白濁濺滿兩人緊貼腰腹！`}`
+      ]);
     } else if (formation === "all_bottom") {
-      climaxPara = `「啊——！不行了……太深了……要、要去了……好燙……唔啊啊——！」${p.name}渾身劇烈弓起、潔白腳趾緊緊繃直，在前後左右齊齊湧來的滅頂快感中率先發出一聲拔高綿長、甜膩帶哭腔的絕頂浪吟！前端劇烈抖動著噴灑出數股熾白滾燙濁液，稀稀落落濺滿起伏不定的平坦小腹與猩紅錦被；體內深處更隨高潮瘋狂絞緊吸吮，徹底擊潰了身旁摯愛的最後防線！${topLead.name}喉間滾出低沉壓抑的長哼，死死掐緊汗濕細腰狠頂進最深處，滾燙濃精隨劇烈脈動一股接一股盡數傾瀉灌入炙熱腹腔；未待餘韻平息，早已瀕臨爆發的${topSecond.name}${topThird ? `與${topThird.name}` : ""}立刻接力深埋，伴著粗啞喘息將積蓄已久的灼熱白濁層層疊疊盡數灌滿，直把小腹深處澆得發漲發燙、逼得他渾身抽搐幾欲暈厥雲端！`;
+      climaxPara = pickFreshVariant("np_climax_allbot", [
+        `「啊——！不行了……太深了……要、要去了……好燙……唔啊啊——！」${p.name}渾身劇烈弓起、潔白腳趾緊緊繃直，在前後左右齊齊湧來的滅頂快感中率先發出一聲拔高綿長、甜膩帶哭腔的絕頂浪吟！前端劇烈抖動著噴灑出數股熾白滾燙濁液，稀稀落落濺滿起伏不定的平坦小腹與猩紅錦被；體內深處更隨高潮瘋狂絞緊吸吮，徹底擊潰了身旁摯愛的最後防線！${topLead.name}喉間滾出低沉壓抑的長哼，死死掐緊汗濕細腰狠頂進最深處，滾燙濃精隨劇烈脈動一股接一股盡數傾瀉灌入炙熱腹腔；未待餘韻平息，早已瀕臨爆發的${topSecond.name}${topThird ? `與${topThird.name}` : ""}立刻接力深埋，伴著粗啞喘息將積蓄已久的灼熱白濁層層疊疊盡數灌滿，直把小腹深處澆得發漲發燙、逼得他渾身抽搐幾欲暈厥雲端！`,
+        `「唔啊啊——！受不了了……要被頂壞了……好燙好滿……啊——！」${p.name}仰起汗濕雪頸爆出直透心脾的絕頂哭吟，雙眼浸滿水霧泛開白光，前端劇烈抽動吐出股股熾白愛液濺亮自己鎖骨與小腹！那陣近乎吞魂噬骨的瘋狂絞咬徹底炸開${topLead.name}最後防線，他咬住愛侶肩頭啞聲低吼著狠埋到底，把滾燙濃稠的愛液毫無保留全數灌進腹腔深處！尚不等那陣滾沸熱浪平歇，雙目灼紅的${topSecond.name}${topThird ? `與${topThird.name}` : ""}旋即輪番擠入濕滑泥濘的秘境最深，低喘著將灼熱濃精一波接一波澆滿整條幽徑，把懷中異瞳家主徹底推上失神抽搐的極樂巔峰！`
+      ]);
     } else if (formation === "all_top") {
-      climaxPara = `「啊嗯——！家主……好燙……不行了……要去了……嗯啊啊——！」在${p.name}精準綿密的深處重頂下，${botLead.name}與${botSecond.name}${botThird ? `、${botThird.name}` : ""}相繼到達崩潰極限，雙眸迷離泛白、接連爆出此起彼落的絕頂高吟！幾人前端齊齊劇烈抖動噴灑出熾白愛液，稀稀落落濺滿彼此緊貼起伏的胸腹與腿根，濕熱花穴更瘋狂收縮絞咬！那股近乎榨乾魂魄的致命吸吮瞬間引爆${p.name}下腹熔岩，他發出一聲低沉暗啞、滿含饜足的長吟，雙掌緊扣汗濕細腰猛力深埋，隨即分批將積蓄充盈的灼熱濃精一波波盡數傾瀉灌進${partnerJoin}痙攣不止的腹腔最深處，惹得懷中幾人同時弓腰泣顫、癱軟於滿帳春潮！`;
+      climaxPara = pickFreshVariant("np_climax_alltop", [
+        `「啊嗯——！家主……好燙……不行了……要去了……嗯啊啊——！」在${p.name}精準綿密的深處重頂下，${botLead.name}與${botSecond.name}${botThird ? `、${botThird.name}` : ""}相繼到達崩潰極限，雙眸迷離泛白、接連爆出此起彼落的絕頂高吟！幾人前端齊齊劇烈抖動噴灑出熾白愛液，稀稀落落濺滿彼此緊貼起伏的胸腹與腿根，濕熱花穴更瘋狂收縮絞咬！那股近乎榨乾魂魄的致命吸吮瞬間引爆${p.name}下腹熔岩，他發出一聲低沉暗啞、滿含饜足的長吟，雙掌緊扣汗濕細腰猛力深埋，隨即分批將積蓄充盈的灼熱濃精一波波盡數傾瀉灌進${partnerJoin}痙攣不止的腹腔最深處，惹得懷中幾人同時弓腰泣顫、癱軟於滿帳春潮！`,
+        `「唔啊啊——！家主射進來……好脹……受不住了……啊——！」連番雨露深頂終於同時擊潰了${botLead.name}與${botSecond.name}${botThird ? `、${botThird.name}` : ""}的防線，甜啞綿長的浪吟在紅帳間此起彼落炸響！幾道修長雪軀接連弓起震顫，前端抽搐噴出熾白濁液交錯染亮彼此胸膛與錦褥，緊窒秘徑隨之展開令人瘋狂的痙攣絞吸！${p.name}只覺脊骨酥麻直衝天靈，低啞長哼著雙手並用扣牢懷中細腰狠狠頂至盡頭，將滿腔滾沸濃精輪番分注進${partnerJoin}溫熱深處，直燙得幾位絕色佳人雙眼失焦、攀緊家主懷抱泣喘顫抖不止！`
+      ]);
     } else {
-      climaxPara = `「啊啊——！前頭、後頭一起……好燙……受不了了……要去了……唔啊啊——！」前後夾擊的滅頂刺激終於沖垮了所有人的理智防線！懷前${botLead.name}率先渾身弓起、在一聲甜軟哭吟裡泄出股股白濁，緊縮痙攣的濕熱嫩壁如鐵鉗般死死絞住${p.name}；與此同時，身後${topLead.name}受懷中${p.name}後穴瘋狂收縮絞吸所逼，仰頭粗喘著鐵臂鎖腰頂至最深盡頭，將滾燙濃稠的精液一股接一股全數灌進${p.name}最深腹腔！灼熱白濁狠狠澆上腸壁敏感處的剎那，${p.name}眼前炸開漫天耀眼白光，銷魂長吟著猛力挺腰，將自己同樣滾燙充盈的濃精全數射進前方${botLead.name}顫抖收縮的體內！${pC ? `一旁的${pC.name}亦在擁吻戰慄間迎來高潮釋放，白濁灑落幾人汗濕胸腹！` : ""}前後同泄、交融無間的極樂浪潮令眾人久久擁顫，心跳如雷緊貼共鳴。`;
+      climaxPara = pickFreshVariant("np_climax_vers", [
+        `「啊啊——！前頭、後頭一起……好燙……受不了了……要去了……唔啊啊——！」前後夾擊的滅頂刺激終於沖垮了所有人的理智防線！懷前${botLead.name}率先渾身弓起、在一聲甜軟哭吟裡泄出股股白濁，緊縮痙攣的濕熱嫩壁如鐵鉗般死死絞住${p.name}；與此同時，身後${topLead.name}受懷中${p.name}後穴瘋狂收縮絞吸所逼，仰頭粗喘著鐵臂鎖腰頂至最深盡頭，將滾燙濃稠的精液一股接一股全數灌進${p.name}最深腹腔！灼熱白濁狠狠澆上腸壁敏感處的剎那，${p.name}眼前炸開漫天耀眼白光，銷魂長吟著猛力挺腰，將自己同樣滾燙充盈的濃精全數射進前方${botLead.name}顫抖收縮的體內！${pC ? `一旁的${pC.name}亦在擁吻戰慄間迎來高潮釋放，白濁灑落幾人汗濕胸腹！` : ""}前後同泄、交融無間的極樂浪潮令眾人久久擁顫，心跳如雷緊貼共鳴。`,
+        `「唔啊啊——！夾得太緊了……前後都要融化了……來了……啊——！」連通一體的狂猛律動把帳中幾人同時推上崩潰懸崖！前方的${botLead.name}先一步淚眼迷離地弓腰高吟，前端噴灑出熾白熱液同時內壁瘋狂收縮吞咬住${p.name}；後處承受著雙重震盪與致命絞吸的${topLead.name}隨即失控低吼，鐵掌箍緊${p.name}汗濕胯骨頂至最深腹心，將滾燙白濁一波波盡數射滿其幽穴！灼熱濃精激得${p.name}渾身過電般劇烈抽搐，一聲拔高浪吟裡狠狠深頂入懷前${botLead.name}最軟處，把積蓄已久的熾熱濃精毫無保留澆灌進去！${pC ? `身側${pC.name}亦於緊擁深吻中同時登頂釋放，濃濁染亮幾具交疊玉體！` : ""}三四具灼熱身軀在極致共鳴裡久久輕顫相依。`
+      ]);
     }
     paragraphs.push(climaxPara);
 
@@ -879,9 +1158,11 @@ const NarrativeEngine = (() => {
     const outflowTarget = isShareConsort
       ? `${sharedConsorts.map(x => x.name).join("、")}${playerAlsoBottoms ? `與${p.name}` : ""}`
       : (formation === "all_bottom" ? p.name : (formation === "all_top" ? partnerJoin : `${p.name}與${botLead.name}`));
-    paragraphs.push(
-      `許久之後，狂風驟雨般的急促喘息才緩緩平息。眾人戀戀不捨退開緊密相連的玉體，伴著幾聲清晰濕滑的「啵」響，那道早已充血紅腫、一時難以合攏的柔嫩幽口頓時再也兜不住灌得過滿的濃稠熱液——乳白滾燙的白濁頓時一縷接一縷緩緩湧流出來${anyFirstNight ? "，其間還夾雜著幾絲動人淡粉的初夜落紅" : ""}，順著${outflowTarget}白皙微顫的腿根與大腿內側蜿蜒滑落，滴落在凌亂猩紅蜀錦上洇開大片濕亮水漬。流金燭影下，幾具修長俊美的身軀處處烙著深淺紅梅吻痕、香汗與晶瑩白濁，濃郁麝香混著沉煙瀰漫滿閣，美得驚心動魄。`
-    );
+    paragraphs.push(pickFreshVariant("np_outflow", [
+      `許久之後，狂風驟雨般的急促喘息才緩緩平息。眾人戀戀不捨退開緊密相連的玉體，伴著幾聲清晰濕滑的「啵」響，那道早已充血紅腫、一時難以合攏的柔嫩幽口頓時再也兜不住灌得過滿的濃稠熱液——乳白滾燙的白濁頓時一縷接一縷緩緩湧流出來${anyFirstNight ? "，其間還夾雜著幾絲動人淡粉的初夜落紅" : ""}，順著${outflowTarget}白皙微顫的腿根與大腿內側蜿蜒滑落，滴落在凌亂猩紅蜀錦上洇開大片濕亮水漬。流金燭影下，幾具修長俊美的身軀處處烙著深淺紅梅吻痕、香汗與晶瑩白濁，濃郁麝香混著沉煙瀰漫滿閣，美得驚心動魄。`,
+      `漫長餘韻在紅帳裡緩緩漾開，幾人互相吻乾額角薄汗後才不捨抽離深埋之處。清脆曖昧的水聲接連響起，紅腫微張、猶自輕輕抽動的幽穴根本兜不住多輪澆灌的滾燙濃精——大片乳白黏稠濁液頓時「汩汩」湧溢而出${anyFirstNight ? "，更裹著幾點嬌艷動人的淡粉落紅" : ""}，順著${outflowTarget}泛紅微顫的腿縫淌下浸濕大紅錦褥。橘紅燭光描摹著滿榻交疊的修長玉體，鎖骨紅痕、胸腹白濁與汗濕青絲織成一幅穠艷無雙的春宵圖卷。`,
+      `狂亂心跳良久才漸漸平復，眾人依依不捨鬆開緊貼交融的軀體。伴著濕軟「啵」響，被輪番疼愛得嬌紅微腫的秘口再也盛不住滿腹炙熱白濁，濃稠乳白精液一縷接一縷蜿蜒流出${anyFirstNight ? "，夾雜著數絲極艷的初夜淡紅" : ""}，沿著${outflowTarget}潔白修長的大腿內側緩緩滑落，將凌亂錦被染得水光淋漓。暖燭搖曳之下，幾具俊美身軀俱遍佈斑駁梅印、細汗與晶瑩白濁，麝息混著沉水冷香縈繞不絕，香艷得令整室春光生輝。`
+    ]));
 
     // Paragraph 8: Tender Group Aftercare & Exact Pregnancy Epilogue (~190 chars)
     const firstTag = anyFirstNight && firstTimeSummary ? `【初夜落紅 · ${firstTimeSummary}】` : "";
@@ -897,9 +1178,11 @@ const NarrativeEngine = (() => {
     } else {
       epilogueTail = `（今夜濃情蜜意雖暫未結成珠胎，唯餘滿室餘溫與更勝往昔的深情羈絆。）`;
     }
-    paragraphs.push(
-      `${firstTag}${lustTag}【帳底溫存 · 暖帕善後】餘韻漸歇，最先緩過氣來的人赤足下榻端來溫水與柔軟錦帕，幾人彼此幫著細細擦淨腿間猶自滑落的殘精與滿身香汗，換去微濕錦單，重新擠進乾燥鬆暖的雲錦大被裡頭靠頭依偎相擁。流金紅燭漸短，${p.name}被${partnerJoin}溫暖結實的臂彎左右環抱，聽著身畔此起彼落的輕軟笑語與安穩呼吸，只覺亂世風雨再大，也抵不過此刻滿室溫香軟玉、同心相守的愜意。${epilogueTail}`
-    );
+    const npAfter = pickFreshVariant("np_aftercare", [
+      `【帳底溫存 · 暖帕善後】餘韻漸歇，最先緩過氣來的人赤足下榻端來溫水與柔軟錦帕，幾人彼此幫著細細擦淨腿間猶自滑落的殘精與滿身香汗，換去微濕錦單，重新擠進乾燥鬆暖的雲錦大被裡頭靠頭依偎相擁。流金紅燭漸短，${p.name}被${partnerJoin}溫暖結實的臂彎左右環抱，聽著身畔此起彼落的輕軟笑語與安穩呼吸，只覺亂世風雨再大，也抵不過此刻滿室溫香軟玉、同心相守的愜意。`,
+      `【帳底溫存 · 並枕同眠】更深露重，暖閣內卻溫馨如春。先緩過神來的人披衣取來熱水與素淨絲巾，大家笑語輕聲地替彼此拭去腿心滑落的殘精與胸腹汗漬，重新鋪好乾淨軟褥後擠進寬大錦被緊緊依偎。${p.name}被${partnerJoin}溫熱懷抱團團圍攏，額頭與指尖不時傳來溫存輕吻，紅燭映著幾張饜足含笑的俊顏，歲月靜好莫過於此。`
+    ]);
+    paragraphs.push(`${firstTag}${lustTag}${npAfter}${epilogueTail}`);
 
     return {
       title: `${isShareConsort ? `共寵內室 · ${groupLabel}` : sc.title} · ${p.name} × ${partnerJoin}`,
@@ -908,7 +1191,7 @@ const NarrativeEngine = (() => {
     };
   }
 
-  // Haitang romantic 2P narrative for secret internal clan affairs (~1,500 chars)
+  // Haitang romantic 2P narrative for secret internal clan affairs (~1,500 chars) with multi-variant freshness
   function buildInternalAffairIntimacyStory({
     state, actorA, actorB, labelA, labelB, pairKind, topObj, bottomObj,
     topLosesYuanyang, bottomLosesChuzi, conceived, pregChance, receiverPregnant, receiverOverAge
@@ -926,66 +1209,106 @@ const NarrativeEngine = (() => {
       retainer_consort: {
         title: `深院暗情 · ${topName} × ${botName}`,
         cg: CG_BANNERS.secret_pavilion,
-        open: `三更梆子掠過${state.clanName}青磚高牆，臨池偏閣僅亮一盞紅紗角燈，窗外修竹將影跡投上緋色鮫綃。${envDesc}誰料門閂反鎖的錦榻上，${labelA}「${actorA.name}」竟與${labelB}「${actorB.name}」悄然私會，殘茶猶溫、沉香嫋嫋，壓抑多時的暗火在寂靜深院轟然燃起。`
+        opens: [
+          `三更梆子掠過${state.clanName}青磚高牆，臨池偏閣僅亮一盞紅紗角燈，窗外修竹將影跡投上緋色鮫綃。${envDesc}誰料門閂反鎖的錦榻上，${labelA}「${actorA.name}」竟與${labelB}「${actorB.name}」悄然私會，殘茶猶溫、沉香嫋嫋，壓抑多時的暗火在寂靜深院轟然燃起。`,
+          `夜露打濕後宅荷塘曲橋，西側偏院暖閣只餘半截紅燭搖曳暗影，垂落珠簾將院外更聲盡數擋住。${envDesc}本該避嫌自守的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」此刻卻緊靠床帳相擁，急促吐息早已攪亂一室沉香。`
+        ]
       },
       retainer_retainer: {
         title: `西廂私約 · ${topName} × ${botName}`,
         cg: CG_BANNERS.study,
-        open: `夜深人靜，${state.clanName}西廂門客書齋透出一線暖橘燈影。${envDesc}同在幕府效命的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」反鎖木門、擁上羅漢榻，松煙墨香與窗外偶掠的燈籠光影，將這場高牆下的幽會烘得屏息戰慄。`
+        opens: [
+          `夜深人靜，${state.clanName}西廂門客書齋透出一線暖橘燈影。${envDesc}同在幕府效命的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」反鎖木門、擁上羅漢榻，松煙墨香與窗外偶掠的燈籠光影，將這場高牆下的幽會烘得屏息戰慄。`,
+          `深宵帳房對罷冊籍，西廂院裡萬籟俱寂，唯有窗紙映出兩道貼得極近的修長側影。${envDesc}平日並肩出謀的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」早撇開公文，在微涼書案與暖帳間卸下偽裝，暗燃的眷戀一發不可收拾。`
+        ]
       },
       child_retainer: {
         title: `書齋秘戀 · ${topName} × ${botName}`,
         cg: CG_BANNERS.study,
-        open: `暮色罩住藏書閣後靜思小軒，紅燭搖曳在未收的兵策詩卷畔。${envDesc}原是切磋問學的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」早擱下筆墨，倚在暖帳邊四目相對，白日長幼主從的分寸在滾燙呼吸間寸寸瓦解。`
+        opens: [
+          `暮色罩住藏書閣後靜思小軒，紅燭搖曳在未收的兵策詩卷畔。${envDesc}原是切磋問學的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」早擱下筆墨，倚在暖帳邊四目相對，白日長幼主從的分寸在滾燙呼吸間寸寸瓦解。`,
+          `三更書閣孤燈如豆，案上攤著批註未完的經史詩卷，墨跡微濕猶散清香。${envDesc}平日端肅講學的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」屏退小廝反鎖軒門，屏風後貼耳相擁的身影早把師友禮法焚作滾燙暗火。`
+        ]
       },
       child_consort: {
         title: `月下秘帳 · ${topName} × ${botName}`,
         cg: CG_BANNERS.secret_pavilion,
-        open: `月色如霜灑落荷塘曲廊，偏院木門悄然掩合最後一線微光。${envDesc}本該恪守分寸的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」因連日詩酒投契暗生情愫，終在今夜越過深宅最隱秘的界線，每聽微風響動便抱得更緊。`
+        opens: [
+          `月色如霜灑落荷塘曲廊，偏院木門悄然掩合最後一線微光。${envDesc}本該恪守分寸的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」因連日詩酒投契暗生情愫，終在今夜越過深宅最隱秘的界線，每聽微風響動便抱得更緊。`,
+          `梨花偏院幽深寂靜，月影透過雕花格子在青磚上落下一片斑駁銀霜。${envDesc}共處一門的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」早已在往來點滴間暗結心意，今夜紅紗帳落，禁忌與癡戀在咫尺心跳中猛烈翻湧。`
+        ]
       },
       inlaw_retainer: {
         title: `偏閣幽會 · ${topName} × ${botName}`,
         cg: CG_BANNERS.secret_pavilion,
-        open: `子時剛過，梨花偏閣裡燈影昏黃、銅爐細吐沉香。${envDesc}平日往來辦差的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」早於長夜暗通款曲，簾幕重垂之下，被禮法壓抑已久的思念終成決堤春潮。`
+        opens: [
+          `子時剛過，梨花偏閣裡燈影昏黃、銅爐細吐沉香。${envDesc}平日往來辦差的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」早於長夜暗通款曲，簾幕重垂之下，被禮法壓抑已久的思念終成決堤春潮。`,
+          `深宅迴廊燈火漸稀，無人留意的東南暖閣裡卻早已熄去外燈、只留帳側一豆暖燭。${envDesc}素日以禮相待的${labelA}「${actorA.name}」與${labelB}「${actorB.name}」借著夜色悄然相赴密約，眉眼間壓了許久的暗火登時燎原。`
+        ]
       }
     };
     const vc = venueMap[pairKind] || venueMap.retainer_consort;
+    const chosenOpen = pickFreshVariant(`ia_open_${pairKind}`, vc.opens);
 
     // Paragraph 1: Atmospheric setting + condensed guilt/longing monologue
-    paragraphs.push(
-      `${vc.open}${botName}垂著微顫長睫，心底明知${state.clanName}高牆之內稍有風吹草動便會毀盡體面與前程，可深宅孤清裡積攢的柔情與此刻${topName}貼耳發燙的呼吸卻如絲線般將他牢牢捆住，指尖終究攥緊對方衣襟；俯身擁住他的${topName}亦知越矩逾禮，眸底卻翻湧著壓抑許久的癡迷與心疼，只願今宵不顧一切把懷中人揉進骨血。`
-    );
+    const mindBit = pickFreshVariant("ia_mind", [
+      `${botName}垂著微顫長睫，心底明知${state.clanName}高牆之內稍有風吹草動便會毀盡體面與前程，可深宅孤清裡積攢的柔情與此刻${topName}貼耳發燙的呼吸卻如絲線般將他牢牢捆住，平日壓在胸口的隱忍思念在昏黃燭影裡轟然翻湧，指尖終究無力抗拒地攥緊對方錦袖衣襟；俯身擁住他的${topName}亦深知此舉越矩逾禮、一旦敗露萬劫不復，眸底卻燃著壓抑多時的癡迷與心疼，只願今宵不顧一切把懷中這抹清絕溫香徹底揉進骨血。`,
+      `一牆之外便是森嚴族規與人言可畏，${botName}心口既懸著隨時會被巡夜家丁撞破的極致戰慄，又在${topName}微涼指腹輕柔拂過唇瓣時徹底軟了防線，回想起長夜漫漫裡唯有眼前人曾細心寬慰孤清，終究微不可察地點頭迎上熱吻；把人嚴實圈進懷裡的${topName}暗嘆這段孽緣無從見光，卻偏偏割捨不下懷中這份真實滾燙的體溫與心跳，甘願冒天下之大不韙也要在今夜共沉春潮。`,
+      `窗外稍有風吹竹影便令心跳漏拍，${botName}耳尖燒得滾燙卻逃不開這雙盛滿隱忍眷戀的深邃眼眸，深院高牆裡積壓多月的思慕與背德悸動在嫋嫋沉香間瘋狂滋長，連呼吸都變得又輕又燙；${topName}緊扣他微微發抖的指節貼向自己如雷心口，縱知深宅秘情如履薄冰、隨時可能招來家法斥責，今宵也只想在無人知曉的緋色暖帳裡徹底佔有眼前這位教他魂牽夢縈的人。`
+    ]);
+    paragraphs.push(`${chosenOpen}${mindBit}`);
 
     // Paragraph 2: Hushed disrobing, kisses, oil & finger opening
-    paragraphs.push(
-      `玉帶扣輕響落地，錦袍與素白中衣滑落肩頭，赤裸玉軀在昏黃紅燭下緊密相貼。${topName}扣住後腦重重覆上微涼薄唇，靈舌撬齒深吮至唇角拉出晶瑩銀絲，再沿泛紅耳垂、喉結、鎖骨與挺立紅櫻一路吻咬烙出點點梅痕。唯恐弄傷佳人，他摸出枕畔玉蘭潤肌脂蘸滿指節，輕分微微打顫的玉腿揉開羞澀入口，由一指溫柔添作三指在濕滑內壁間撐開抽送；當指腹刻意曲起擦過腹內微凸軟肉，${botName}如觸電流般弓起雪背、急忙捂唇忍住呼喊，眼尾早沁滿水光，幽道不住收縮泌出清亮愛液。`
-    );
+    const prepPara = pickFreshVariant("ia_prep", [
+      `玉帶扣輕響落地，錦袍與素白中衣滑落肩頭，赤裸玉軀在昏黃紅燭下緊密相貼。${topName}扣住後腦重重覆上微涼薄唇，靈舌撬齒深吮至唇角拉出晶瑩銀絲，再沿泛紅耳垂、喉結、鎖骨與挺立紅櫻一路吻咬烙出點點梅痕。唯恐弄傷佳人，他摸出枕畔玉蘭潤肌脂蘸滿指節，輕分微微打顫的玉腿揉開羞澀入口，由一指溫柔添作三指在濕滑內壁間撐開抽送；當指腹刻意曲起擦過腹內微凸軟肉，${botName}如觸電流般弓起雪背、急忙捂唇忍住呼喊，眼尾早沁滿水光，幽道不住收縮泌出清亮愛液。`,
+      `羅衫在急促推擁間滑落榻沿，雪白肩頸映著紅紗微光泛出細膩潤澤。${topName}怕驚動外院，俯身以滾燙深吻吞沒每一聲細喘，唇齒輾轉吮紅薄唇後一路吻至鎖骨與發挺茱萸細細啃咬，激得${botName}腰肢發軟、薄汗滲滿額際。隨即他蘸取溫熱桂花香膏抹上修長指尖，分開微顫腿根耐著性子自一指擴至三指深探按壓，指節故意刮過腹內柔嫩紅心，弄得懷中人急咬袖角壓抑嗚咽，狹窄秘徑很快湧出晶瑩春澤將手指濡得濕滑滾燙。`,
+      `兩人屏息褪去累贅外袍，赤誠相擁時彼此肌膚燙得驚人。${topName}先輕柔吻乾對方微紅眼角，隨後強勢撬開唇齒攪纏深吮，滾燙掌心順著纖韌脊溝游走揉捏渾圓雪臀，再沿喉結與胸前紅櫻流連吮出緋紅印記。他摸過床頭玉露油潤滑修長指節，溫柔破開緊閉褶皺由淺入深撐開至三指反覆抽送，精準勾弄著體內那點酸軟凸起，逼得${botName}渾身輕顫、眼底漫上迷離水霧，緊窒幽口竟主動泛潮吞吐起溫熱指腹。`
+    ]);
+    paragraphs.push(prepPara);
 
     // Paragraph 3: Penetration — Concrete Top Inserting + Bottom Being Inserted Sensations
     const firstBit = anyFirstNight
       ? `今宵更是初夜落紅——破開青澀關隘的細銳酸脹與素白錦褥間綻開的淡粉殷紅，將這段深院秘情徹底烙入骨髓。`
       : "";
-    paragraphs.push(
-      `見懷中人已軟成一灘春水，${topName}托起修長雙腿架上勁瘦腰側，扶著滾燙硬挺抵住濕滑褶皺，吻去眼角清淚後沉腰一寸寸穩健沒入到底！${firstBit}對挺入深處的${topName}而言，甫一破開緊窄門戶，絲絨般的滾燙軟肉便密不透風包裹絞緊，隨著身下人壓抑輕顫一圈圈主動吸附吞咬，背德戰慄與無邊溫潤直竄天靈，逼得他滾出低沉啞哼；而承受一切的${botName}十指死揪錦被，清晰體會著粗熱碩大將狹窄秘徑撐至極限的充實酸脹，每當滾燙頂端精準碾過體內敏感紅心，眼前便白光閃爍、理智在黏膩水聲裡徹底崩塌。`
-    );
+    const penPara = pickFreshVariant("ia_pen", [
+      `見懷中人已軟成一灘春水，${topName}托起修長雙腿架上勁瘦腰側，扶著滾燙硬挺抵住濕滑褶皺，吻去眼角清淚後沉腰一寸寸穩健沒入到底！${firstBit}對挺入深處的${topName}而言，甫一破開緊窄門戶，絲絨般的滾燙軟肉便密不透風包裹絞緊，隨著身下人壓抑輕顫一圈圈主動吸附吞咬，背德戰慄與無邊溫潤直竄天靈，逼得他滾出低沉啞哼；而承受一切的${botName}十指死揪錦被，清晰體會著粗熱碩大將狹窄秘徑撐至極限的充實酸脹，每當滾燙頂端精準碾過體內敏感紅心，眼前便白光閃爍、理智在黏膩水聲裡徹底崩塌。`,
+      `幽口早已濕軟微張、難耐翕動，${topName}撤回沾滿春液的手指，雙掌扣穩微顫臀瓣，將青筋隱現的炙熱昂揚對準嫣紅入口吻著耳尖緩緩挺身深埋！${firstBit}剛一進入，滾燙緊窒的層層嫩壁便如活物般緊緊絞纏吸吮，那份夾雜深宅偷歡刺痛感與極致溫軟的快意直衝脊髓，爽得${topName}額角滲汗、喉結滾動；身下承歡的${botName}仰起雪頸低抽涼氣，清晰感知著灼熱粗長如何撐開每寸軟肉直抵腹心，頂端一撞上敏感凸起便激得頭皮發麻、雙腿軟顫得連併攏的力氣都沒了。`,
+      `見對方眼波瀲灩幾近融化，${topName}扶著滾燙如鐵的男根在濕熱褶皺間輕磨兩下，伴著兩人壓低喉音的同時長喘，沉腰破開緊緻軟肉毫無保留地全根埋入！${firstBit}${topName}只覺那處密徑炙熱得驚人，柔滑嫩肉死死箍住硬挺並隨呼吸劇烈脈動吸附，每一分推進都伴著銷魂入骨的緊繃阻力，惹得他眼尾發紅低喘不止；而被徹底填滿的${botName}雙臂無助反勾住對方肩背，充盈沉墜的脹感混著直透尾椎的酥麻電流一齊炸開，潔白腳趾在緋色被褥間緊緊蜷成一團。`
+    ]);
+    paragraphs.push(penPara);
 
     // Paragraph 4: Hushed Dialogue, Explicit Moans & Escalation
     const rhythmBit = receiverPregnant
       ? `縱使情潮滾沸，${topName}掌心觸及微隆孕腹仍立刻收力，細心墊高錦枕改為側臥輕擁，以綿長溫柔的緩抽細碾反覆磨過敏感紅心，反把酥麻拉得極盡銷魂。`
-      : `慾火終焚盡最後克制，兩人在紅帳間變換仰躺與背後深抱，清脆拍擊混著泥濘水聲連綿迴盪，熱汗順著${topName}下頷砸落雪白胸腹，每一記重頂都撞得佳人浪吟連連。`;
+      : pickFreshVariant("ia_rhythm", [
+          `慾火終焚盡最後克制，兩人在紅帳間變換仰躺與背後深抱，清脆拍擊混著泥濘水聲連綿迴盪，熱汗順著${topName}下頷砸落雪白胸腹，每一記重頂都撞得佳人浪吟連連。`,
+          `深宅偷情的危險感將春火燒至極致，${topName}把人翻壓向雕花床柱自背後緊扣細腰急驟深撞，每一次進退皆帶起濕亮水光與壓抑喘息，汗濕背脊隨韻律起伏如雪浪。`,
+          `怕聲響傳到廊外反教感官敏感十倍，${topName}折高修長玉腿覆身密貼深頂，鼻尖相抵聽著彼此失序心跳，在無聲重碾裡把懷中人逼得眼眶通紅、渾身發顫。`
+        ]);
+    const hushedMoan = pickFreshVariant("ia_moan", [
+      `門外院落越靜，帳內低吟便越撩人心魄。「唔、唔啊……輕些……外頭似有人影……啊嗯……別頂那裡……太深了……要忍不住叫出來了……」${botName}眼尾嫣紅欲滴，一手抵著對方汗濕胸膛卻誠實地抬腰迎合，甜碎叫床全被吞進交纏濕吻裡。`,
+      `越怕驚動更夫巡夜，隱秘刺激便越燒得人神魂顛倒。「啊嗯……慢些……隔牆有耳……唔……那處太酸了……別這樣磨……要、要哭出來了……」${botName}咬著微紅指節想壓低嗓音，卻仍在重頂下漏出一串甜糯帶哭腔的浪吟。`,
+      `寂靜夜色放大了帳底每一道曖昧水聲與急促吐息。「唔啊……別、別撞那麼重……床榻在響……啊嗯……好滿好燙……受不了了……」${botName}泛著淚光的雙眸迷離望著眼前人，口裡軟聲求饒，腿心卻緊緊絞咬不肯放行。`
+    ]);
     paragraphs.push(
-      `門外院落越靜，帳內低吟便越撩人心魄。「唔、唔啊……輕些……外頭似有人影……啊嗯……別頂那裡……太深了……要忍不住叫出來了……」${botName}眼尾嫣紅欲滴，一手抵著對方汗濕胸膛卻誠實地抬腰迎合，甜碎叫床全被吞進交纏濕吻裡。${topName}緊扣滑膩細腰貼耳低哄：${pick(vTop.topSpeak)}${botName}勾緊勁腰泣喘回道：${pick(vBot.bottomSpeak)}${rhythmBit}`
+      `${hushedMoan}${topName}緊扣滑膩細腰貼耳低哄：${pick(vTop.topSpeak)}${botName}勾緊勁腰泣喘回道：${pick(vBot.bottomSpeak)}${rhythmBit}`
     );
 
     // Paragraph 5: Coiling Climax & Dual Ejaculation
-    paragraphs.push(
-      `積蓄到極限的情潮轟然決堤！濕熱腸壁變得滾燙似火、瘋狂痙攣絞咬，${botName}前端早已艷紅泌液，在相貼小腹間擦出濕亮水光。「啊嗯——！不行了……要去了……別射在裡頭……唔啊啊——好燙——！」在最後數十下又深又準的衝撞下，${botName}仰起雪頸壓低喉音爆出綿長絕頂泣吟，前端抽搐著噴出股股熾白濁液濺滿彼此胸腹！瘋狂絞緊的嫩壁瞬間榨乾${topName}克制，他鎖緊細腰狠狠埋至最深，啞聲低吼著將滾燙濃稠的精液一股接一股盡數傾瀉灌進腹腔深處，燙得懷中人雙眸失神、軟暈在滾燙懷抱裡。`
-    );
+    const climaxPara = pickFreshVariant("ia_climax", [
+      `積蓄到極限的情潮轟然決堤！濕熱腸壁變得滾燙似火、瘋狂痙攣絞咬，${botName}前端早已艷紅泌液，在相貼小腹間擦出濕亮水光。「啊嗯——！不行了……要去了……別射在裡頭……唔啊啊——好燙——！」在最後數十下又深又準的衝撞下，${botName}仰起雪頸壓低喉音爆出綿長絕頂泣吟，前端抽搐著噴出股股熾白濁液濺滿彼此胸腹！瘋狂絞緊的嫩壁瞬間榨乾${topName}克制，他鎖緊細腰狠狠埋至最深，啞聲低吼著將滾燙濃稠的精液一股接一股盡數傾瀉灌進腹腔深處，燙得懷中人雙眸失神、軟暈在滾燙懷抱裡。`,
+      `連綿不絕的深處重碾終將兩人逼至極樂懸崖！幽穴燙得如沸水般一陣陣痙攣緊吸，${botName}滿臉飛紅、呼吸徹底亂作破碎哭喘：「唔啊啊——！頂到了……太深了……要去了……啊——！」雪白腰肢猛然弓起繃直，在滅頂白光裡率先登頂，前端抖動噴灑出數股清白熱液染濕彼此胸口與錦褥！體內驟然收緊的致命吞咬徹底擊潰${topName}防線，他俯身啃住肩頭悶哼一聲、將硬挺抵死最深腹心，積蓄已久的滾沸濃精一波波毫無保留全數澆灌進去，直把懷中人燙得抽搐失聲。`,
+      `暗夜偷歡的張力在最後關頭炸成漫天星火！柔嫩內壁化作千萬道滾燙絲環瘋狂箍緊絞吸，${botName}前端溢滿晶瑩愛液、嗓音甜啞泣喚：「啊——！不行……快捂住我嘴……要出來了……好燙……唔嗯——！」${topName}覆唇接住那聲拔高浪吟，懷中人隨即渾身劇震噴出股股熾白濁液濺亮平坦小腹；緊隨而來的排山倒海絞吸瞬間榨空${topName}理智，他鐵箍般扣緊汗濕細腰狠頂盡頭，低啞喘息著將滾燙白濁全數傾瀉進痙攣腹腔，兩具灼熱玉體在暗影裡緊緊相擁顫抖。`
+    ]);
+    paragraphs.push(climaxPara);
 
     // Paragraph 6: Withdrawal Semen Outflow Visuals
-    paragraphs.push(
-      `許久後如雷心跳才漸漸平緩。${topName}溫柔吻去${botName}額際汗濕碎髮與眼尾細淚，戀戀不捨自緊咬不放的溫熱秘境裡緩緩退出。伴著清晰濕軟的「啵」聲，被疼愛得紅腫微張的柔嫩穴口頓時兜不住滿溢濃精——乳白滾燙的濁液一縷接一縷緩緩流淌而出${anyFirstNight ? "，還夾雜著幾絲鮮艷淡粉落紅" : ""}，順著白皙微顫的臀縫與修長大腿內側蜿蜒滑落，在猩紅蜀錦上暈開大片濕亮水痕。幽暗紅燭之下，兩人修長汗濕的玉體遍佈深淺紅梅吻痕、指印與晶瑩白濁，麝香混著殘煙旖旎得教人移不開目光。`
-    );
+    const outflowPara = pickFreshVariant("ia_outflow", [
+      `許久後如雷心跳才漸漸平緩。${topName}溫柔吻去${botName}額際汗濕碎髮與眼尾細淚，戀戀不捨自緊咬不放的溫熱秘境裡緩緩退出。伴著清晰濕軟的「啵」聲，被疼愛得紅腫微張的柔嫩穴口頓時兜不住滿溢濃精——乳白滾燙的濁液一縷接一縷緩緩流淌而出${anyFirstNight ? "，還夾雜著幾絲鮮艷淡粉落紅" : ""}，順著白皙微顫的臀縫與修長大腿內側蜿蜒滑落，在猩紅蜀錦上暈開大片濕亮水痕。幽暗紅燭之下，兩人修長汗濕的玉體遍佈深淺紅梅吻痕、指印與晶瑩白濁，麝香混著殘煙旖旎得教人移不開目光。`,
+      `狂潮退去後唯餘交錯輕喘在帳內起伏。${topName}細細親吻過愛侶發燙耳垂與微紅唇瓣，方才緩慢撤離那處猶自輕顫的濕熱秘穴。伴著曖昧「噗嗤」水音，充血紅腫、一時合不攏的幽口瞬間湧出過滿的炙熱濃精——乳白稠液蜿蜒淌下${anyFirstNight ? "，裹著幾點嬌艷淡粉落紅" : ""}，順著泛紅腿根滑過細膩腿肉滴落凌亂錦單。微弱燭影映照著滿身紅梅吻印、香汗與散落胸腹腿間的點點白濁，這場見不得光的深院春景偏偏香艷得驚心動魄。`,
+      `良久之後急促呼吸漸漸回落，${topName}指腹戀戀不捨摩挲著懷中人泛紅頰畔，緩緩退開緊密交疊的身軀。清脆濕軟的「啵」聲響起，紅腫微張的柔嫩穴口再兜不住灌滿腹腔的灼熱精液，一縷接一縷乳白濃稠濁液緩緩溢流而出${anyFirstNight ? "，間雜著數絲動人初夜淡紅" : ""}，沿白皙打顫的大腿內側一路滑下浸濕素錦。紅紗帳底麝香濃郁，雪膚上斑駁指痕、吻印與晶瑩白濁交錯生輝，每一寸皆留著抵死纏綿過的滾燙證據。`
+    ]);
+    paragraphs.push(outflowPara);
 
     // Paragraph 7: Hurried Tender Aftercare & Conception Epilogue
     let epilogue = "";
@@ -998,9 +1321,12 @@ const NarrativeEngine = (() => {
     } else {
       epilogue = `（今夜深處內射暫未成胎，判定 ${Math.round((pregChance || 0) * 100)}%，然兩人早已在高牆下結下難捨情絲。）`;
     }
-    paragraphs.push(
-      `【深院善後 · 悄然掩跡】更鼓近四更，兩人強撐發軟身子取溫水錦帕小心擦淨腿間猶自滲出的殘精與香汗，換去濕單整理衣袍。臨別門扉前，${topName}仍反手將${botName}按在門後深吻片刻，低約來日暗中相照，方躡足隱入夜色竹影。${epilogue}`
-    );
+    const afterBit = pickFreshVariant("ia_after", [
+      `【深院善後 · 悄然掩跡】更鼓近四更，兩人強撐發軟身子取溫水錦帕小心擦淨腿間猶自滲出的殘精與滿身香汗，細細換去沾濕的素錦床單、重整微亂衣袍與髮冠，唯恐在偏閣留下半分春色痕跡。臨別門扉前，${topName}仍難捨地反手將${botName}按在雕花門後交換一記綿長深吻，低約來日暗中相照，方躡足隱入夜色竹影。`,
+      `【深院善後 · 掩袖歸去】窗外天色將曉未曉，${topName}親手絞暖濕帕細細替軟在錦枕間的${botName}拭淨腿心殘精與遍體香汗，又萬分妥帖地替他整理好中衣盤扣與領襟遮住鎖骨梅痕，把凌亂軟褥撫平如初。兩人額頭相抵低聲私語片刻，約定尋隙再赴秘約，隨後各整儀容趁曉霧未散悄然推門離閣。`,
+      `【深院善後 · 暗藏春痕】遠處傳來五更雞鳴，兩人依依不捨起身共取溫水帕子細心擦去身畔白濁與濕痕，將滿榻凌亂錦褥與枕席一一收拾整齊，熄去暖燭掩去滿室麝香。推門前${topName}替${botName}攏緊微敞衣襟、指腹戀戀不捨輕觸其微腫薄唇，眼底情深難抑，終在清冷晨風裡悄然分途。`
+    ]);
+    paragraphs.push(`${afterBit}${epilogue}`);
 
     return {
       title: vc.title,
@@ -1162,14 +1488,19 @@ const NarrativeEngine = (() => {
     };
   }
 
-  // NPC-to-NPC vivid atmospheric romance/intimacy world chronicle vignette
+  // NPC-to-NPC vivid atmospheric Haitang romance/intimacy world chronicle vignettes
   function buildNpcIntimacyLog(topNpc, bottomNpc, conceived) {
     const scenes = [
       `暖閣紅燭搖曳，${topNpc.name}在桃花陳釀的醉意微醺間將${bottomNpc.name}抵入緋色錦帳，指尖挑開玉帶一路吻落鎖骨，兩人低喘與破碎呻吟交織至夜深，終在情難自禁的深處內射裡徹底水乳交融。`,
       `細雨敲打青瓦，${topNpc.name}於後院白玉湯池的白霧氤氳中從身後緊擁${bottomNpc.name}溫存纏綿，滾燙肌膚在水波裡緊貼起落，拍水聲與細碎叫床聲相和，直待雙雙攀上熾熱高潮方擁眠歇息。`,
-      `秋夜桂香穿窗入懷，${topNpc.name}與${bottomNpc.name}秉燭對酌敘舊後春心難抑，書案前寬衣擁吻至錦床深處，紅帳裡喘息汗濕、抵死纏綿，一番濃情內射後直鬧到三更方歇。`
+      `秋夜桂香穿窗入懷，${topNpc.name}與${bottomNpc.name}秉燭對酌敘舊後春心難抑，書案前寬衣擁吻至錦床深處，紅帳裡喘息汗濕、抵死纏綿，一番濃情內射後直鬧到三更方歇。`,
+      `秦淮畫舫泊於煙柳深處，水波搖晃間${topNpc.name}攬過微醺的${bottomNpc.name}跌進繡錦軟榻，唇舌在琵琶遠音裡纏綿交融，紅帳起落直待情潮攀頂、濃精傾瀉方才十指相扣聽水入眠。`,
+      `深冬梅雪覆簷，炭火烘暖的精舍裡${topNpc.name}將寒衣剛褪的${bottomNpc.name}牢牢圈進懷裡暖身，唇瓣一路沿耳垂吻落雪背，溫存漸化熾熱春潮，於滿室沉香間盡興承歡、水乳交融。`,
+      `暮春花陰濃密，${topNpc.name}與${bottomNpc.name}於臨水聽雨軒避雨對弈，一盞青梅酒下肚便眼尾含春，屏風之後衣帶半解、細碎甜喘藏於雨聲之間，直到雙雙登頂留滿一室旖旎餘韻。`,
+      `月明風清之夜，${topNpc.name}與${bottomNpc.name}於山間溫泉別院重逢敘闊，積蓄多日的思念化作滾燙深吻，衣袍散落玉階、水霧間低吟連綿，於熱泉激盪裡幾番深埋內射方肯罷休。`,
+      `書齋墨香猶存，${topNpc.name}借著夜色扣住並肩論策的${bottomNpc.name}細腰吻上微涼唇角，清雅案頭頓化溫柔鄉，兩人從宣紙硯畔纏綿至雕花暖榻，徹夜低喚纏綿直至五更天明。`
     ];
-    let text = pick(scenes);
+    let text = pickFreshVariant("npc_offscreen_log", scenes);
     if (conceived) {
       text += `數日後醫官過府診出喜脈，${bottomNpc.name}竟已暗結珠胎，待十月懷胎將誕下非異瞳新丁，令兩家大喜過望！`;
     }
@@ -1259,7 +1590,7 @@ const NarrativeEngine = (() => {
     };
   }
 
-  // Haitang romantic 2P narrative for drunken home-banquet NPC-to-NPC intimacy (~1,500 chars)
+  // Haitang romantic 2P narrative for drunken home-banquet NPC-to-NPC intimacy (~1,500 chars) with multi-variant freshness
   function buildDrunkBanquetNpcStory({ state, colleagueNpc, targetObj, targetType, targetLabel, topObj, bottomObj, topLosesYuanyang, bottomLosesChuzi, conceived, pregChance, receiverPregnant, receiverOverAge }) {
     const season = state.date.season;
     const envDesc = pick(SEASON_ENV[season] || SEASON_ENV["秋"]);
@@ -1274,47 +1605,106 @@ const NarrativeEngine = (() => {
 
     // Paragraph 1: Atmospheric Home Banquet Setting + Condensed Inner Conflict
     const innerMap = {
-      spouse: `身為正室的${tName}本欲奉醒酒茶即退，可當微醺的${cName}握住自己微涼腕骨、目光炙熱如火，連日操持家業積攢的孤清與隱秘悸動驟然翻湧，推拒掌心竟先軟了三分；七分醉意的${cName}早拋卻官場克制，眸底唯餘這具清貴溫潤的身軀。`,
-      side: `素來進退合宜的側君${tName}原欲避嫌退去，卻遭醉酒貴客${cName}扣住細腰低聲讚嘆，權勢暗湧與醇厚酒香在胸口反覆拉扯，指尖終究微顫攥緊對方官袍錦袖；醉眼迷離的${cName}更覺今宵千金難換，誓將懷中溫香嚐個徹底。`,
-      child: `年已及冠的世家才俊${tName}猶帶淺淺酒暈，此刻遭朝堂前輩${cName}借醉逼至錦榻邊，初醒的少年血氣與羞恥悸動瞬間竄遍全身，咬緊下唇卻移不開半步；微醺的${cName}望著眼前沾著松墨與酒香的修長少年，暗火再難遏制。`,
-      retainer: `奉命照看醉客的門客${tName}剛替${cName}卸下玉帶便冷不防被反手壓入軟榻，濃烈酒香混著炙熱目光撞散了平日克制——亂世浮沉裡，這場無人知曉的醉夜沉淪竟成了兩人卸下重擔的隱秘出口。`
+      spouse: [
+        `身為正室的${tName}本欲奉醒酒茶即退，可當微醺的${cName}握住自己微涼腕骨、目光炙熱如火，連日操持家業積攢的孤清與隱秘悸動驟然翻湧，推拒掌心竟先軟了三分；七分醉意的${cName}早拋卻官場克制，眸底唯餘這具清貴溫潤的身軀。`,
+        `素日端莊持家的正室${tName}原只替醉客遞上一盞醒酒湯，誰料${cName}借醉擁住腰際時滾燙酒氣撞亂心湖，深宅寂寞與禁忌戰慄交錯翻湧，竟在紅燭搖影裡半推半就；微醺的${cName}凝視著懷中清麗正君，積蓄已久的仰慕頓成烈焰。`
+      ],
+      side: [
+        `素來進退合宜的側君${tName}原欲避嫌退去，卻遭醉酒貴客${cName}扣住細腰低聲讚嘆，權勢暗湧與醇厚酒香在胸口反覆拉扯，指尖終究微顫攥緊對方官袍錦袖；醉眼迷離的${cName}更覺今宵千金難換，誓將懷中溫香嚐個徹底。`,
+        `平日藏鋒內院的側君${tName}被微醺的${cName}攔在猩紅竹簾後，耳畔盡是醉意朦朧的癡迷低語，那股被世家權臣炙熱注視的隱秘悸動教他耳尖泛紅、忘了抽身；七分醉膽的${cName}更不願錯放良宵，俯身便將這抹瀲灩春色牢牢擁進臂彎。`
+      ],
+      child: [
+        `年已及冠的世家才俊${tName}猶帶淺淺酒暈，此刻遭朝堂前輩${cName}借醉逼至錦榻邊，初醒的少年血氣與羞恥悸動瞬間竄遍全身，咬緊下唇卻移不開半步；微醺的${cName}望著眼前沾著松墨與酒香的修長少年，暗火再難遏制。`,
+        `剛陪席敬酒的清俊子弟${tName}本欲扶醉客歇息，卻反被${cName}扣腕帶入暖帳，少年素來仰慕對方朝堂風儀，此刻在濃烈花雕酒韻裡心慌意亂、雙頰燒透；眼尾泛醉的${cName}輕撫過這張青澀絕艷的眉眼，終究放任慾火焚盡理智。`
+      ],
+      retainer: [
+        `奉命照看醉客的門客${tName}剛替${cName}卸下玉帶便冷不防被反手壓入軟榻，濃烈酒香混著炙熱目光撞散了平日克制——亂世浮沉裡，這場無人知曉的醉夜沉淪竟成了兩人卸下重擔的隱秘出口。`,
+        `平日奔波幕府的門客${tName}原只照料微醺賓客更衣歇息，怎料${cName}醉眸一沉便攬緊纖腰俯身貼近，兩顆同樣在朝野風波裡獨行的心借著酒香驟然相撞，所有分寸都在溫熱吐息間寸寸瓦解。`
+      ]
     };
-    paragraphs.push(
-      `三更鼓遠，${state.clanName}花廳外的朱漆燈籠在微涼夜風裡輕輕搖晃，投下一片醺暖迷離的暈黃光影。席間殘酒猶溫，白玉壺裡還剩半壺醇香濃烈的會稽花雕與桂花陳釀，琥珀酒液在紅燭映照下泛出誘人流光。${envDesc}偏閣猩紅絨簾悄然垂落，門外僕役早被遠遠支開，沉香與醇酒氣息交織蒸騰，把森嚴的世家門禁與禮法烘得悄然融解。${innerMap[targetType] || innerMap.retainer}`
-    );
+    const banquetOpen = pickFreshVariant("drunk_npc_open", [
+      `三更鼓遠，${state.clanName}花廳外的朱漆燈籠在微涼夜風裡輕輕搖晃，投下一片醺暖迷離的暈黃光影。席間殘酒猶溫，白玉壺裡還剩半壺醇香濃烈的會稽花雕與桂花陳釀，琥珀酒液在紅燭映照下泛出誘人流光。${envDesc}偏閣猩紅絨簾悄然垂落，門外僕役早被遠遠支開，沉香與醇酒氣息交織蒸騰，把森嚴的世家門禁與禮法烘得悄然融解。`,
+      `夜宴已散，${state.clanName}花廳東側暖閣猶留幾盞紅紗宮燈，雕花紫檀桌上青瓷酒壺傾倒半側，流出幾道泛著琥珀微光的梨花陳釀。${envDesc}廊外竹影婆娑而人聲寂寂，偏閣厚重錦簾垂落隔開外院風聲，醇酒暖意與博山爐裡的沉香交纏發酵，將整個良夜燻得迷離滾燙。`,
+      `月斜花廳簷角，席間歡談早已歸於寂靜，唯餘偏閣裡一對龍鳳紅燭輕吐暈紅暖光，溫在銀壺裡的二十年花雕依舊散著勾魂甜香。${envDesc}雕花木門悄然掩合，無人敢近前驚擾的方寸天地裡，酒韻與體溫越釀越濃，把白日裡端肅的冠蓋儀範徹底化作繞指柔情。`
+    ]);
+    const innerPick = pickFreshVariant(`drunk_npc_inner_${targetType}`, innerMap[targetType] || innerMap.retainer);
+    paragraphs.push(`${banquetOpen}${innerPick}`);
 
     // Paragraph 2: Drunken Kisses, Disrobing & Slick Finger Opening
     const prepDesc = bottomLosesChuzi
-      ? `指尖探向從未遭人涉足的羞澀秘境，${bottomName}登時併腿發抖、耳尖紅透。${topName}蘸滿溫熱玉蘭香膏與清酒輕揉褶皺，溫柔擠入一指再添至兩指、三指細細撐開，指腹精準擦過腹內那處微凸紅心時，緊繃玉軀驟然軟化、清亮愛液悄然漫出。`
-      : `修長手指蘸著案畔玉蘭潤肌脂滑入早已微潮的秘處，兩指、三指順暢撐開按壓深處紅心，激得${bottomName}腰眼發軟、前端沁出晶瑩水光，修長玉腿在迷離醉意裡不知不覺越張越開。`;
-    paragraphs.push(
-      `「別走……今夜酒太烈，屋裡又靜，陪我再坐片刻……」${topName}啞聲將人抵入猩紅蜀錦與厚軟狐裘之間，修長手指抬起微顫下頷重重吻落。甘醇花雕在唇齒間渡開，滾燙靈舌長驅直入反覆勾纏吮吸，直吻得${bottomName}肺腑生燙、眼尾泛霧漏出細碎嗚咽。玉帶清脆落地、錦袍順肩褪至臂彎，雪白鎖骨、平坦小腹與胸前挺立紅櫻在紅燭下泛著溫潤玉光，被灼熱薄唇一路啃咬出點點緋紅梅印。${prepDesc}`
-    );
+      ? pickFreshVariant("drunk_npc_prep_cz", [
+          `指尖探向從未遭人涉足的羞澀秘境，${bottomName}登時併腿發抖、耳尖紅透。${topName}蘸滿溫熱玉蘭香膏與清酒輕揉褶皺，溫柔擠入一指再添至兩指、三指細細撐開，指腹精準擦過腹內那處微凸紅心時，緊繃玉軀驟然軟化、清亮愛液悄然漫出。`,
+          `觸及冰清未破的處子窄口時，${bottomName}驚顫著想合攏雙膝卻早失了力氣。${topName}借著醉意柔聲哄吻，指節蘸足暖油耐心自一指慢慢開拓至三指旋揉，輕輕按壓著深處柔嫩軟點，直弄得清亮春汁把幽處濡得滑潤泛光。`
+        ])
+      : pickFreshVariant("drunk_npc_prep_exp", [
+          `修長手指蘸著案畔玉蘭潤肌脂滑入早已微潮的秘處，兩指、三指順暢撐開按壓深處紅心，激得${bottomName}腰眼發軟、前端沁出晶瑩水光，修長玉腿在迷離醉意裡不知不覺越張越開。`,
+          `沾滿香膏與幾滴溫酒的三根修長指節長驅直入濕軟甬道，曲起指腹反覆勾刮那塊教人發顫的敏感凸起，清脆水聲頓時在酒香裡響起，弄得${bottomName}纖腰輕扭、滿眼春霧。`
+        ]);
+    const kissLead = pickFreshVariant("drunk_npc_kiss", [
+      `「別走……今夜酒太烈，屋裡又靜，陪我再坐片刻……」${topName}啞聲將人抵入猩紅蜀錦與厚軟狐裘之間，修長手指抬起微顫下頷重重吻落。甘醇花雕在唇齒間渡開，滾燙靈舌長驅直入反覆勾纏吮吸，直吻得${bottomName}肺腑生燙、眼尾泛霧漏出細碎嗚咽。玉帶清脆落地、錦袍順肩褪至臂彎，雪白鎖骨、平坦小腹與胸前挺立紅櫻在紅燭下泛著溫潤玉光，被灼熱薄唇一路啃咬出點點緋紅梅印。`,
+      `「這盞殘酒未免太涼，不如借你唇間暖意……」${topName}醉笑著扣緊細腰將人壓上暖榻，沾著酒香的薄唇不容抗拒地封住那張泛紅軟唇，撬開齒關反覆吮吻勾纏至拉出晶瑩銀絲。衣帶隨即鬆脫滑落，錦袍與中衣散在榻沿，白皙緊實的胸膛與凸起喉結曝露於橘紅燭光下，遭滾燙唇舌流連啃吮出一串鮮艷紅梅。`,
+      `「別怕，外頭已無人來……」${topName}眼尾燒著深濃酒紅，單臂攬住懷中人跌進鬆軟錦枕，帶著桂花陳釀甜香的濕吻如驟雨般落滿眼睫、鼻尖與唇瓣，吻得${bottomName}呼吸凌亂、雙頰醉紅欲滴。轉眼衣衫半褪香肩盡露，微涼指尖撚起胸前挺立紅櫻輕揉慢搓，薄唇更順著纖細頸側烙下斑駁吻痕。`
+    ]);
+    paragraphs.push(`${kissLead}${prepDesc}`);
 
     // Paragraph 3: Core Penetration — Vivid Top Inserting + Bottom Being Inserted Sensations
     const entryBit = bottomLosesChuzi
-      ? `待處子窄口濕軟微張，${topName}托起微顫玉腿架上勁腰，吻去眼角清淚後沉腰破開生澀關隘緩緩深埋——細銳撕痛逼出兩滴晶瑩淚珠，素白蜀錦單上悄然綻開點點淡粉落紅。`
-      : `見幽口濕潤翕動，${topName}抽出水光淋漓的手指，扶著滾燙硬挺抵住柔軟褶皺輕磨兩下，伴著兩人同時響起的一聲壓抑長吟，沉腰破開緊緻軟肉毫無保留地深埋到底。`;
+      ? pickFreshVariant("drunk_npc_entry_cz", [
+          `待處子窄口濕軟微張，${topName}托起微顫玉腿架上勁腰，吻去眼角清淚後沉腰破開生澀關隘緩緩深埋——細銳撕痛逼出兩滴晶瑩淚珠，素白蜀錦單上悄然綻開點點淡粉落紅。`,
+          `見青澀處子幽口已漸軟化泛潮，${topName}抽出濕潤手指，扶著青筋隱現的滾燙昂揚抵住入口，吻住微顫薄唇沉腰一寸寸破關到底——細微撕裂痛感令${bottomName}揪緊錦褥，腿心悄然滲出動人淡粉落紅。`
+        ])
+      : pickFreshVariant("drunk_npc_entry_exp", [
+          `見幽口濕潤翕動，${topName}抽出水光淋漓的手指，扶著滾燙硬挺抵住柔軟褶皺輕磨兩下，伴著兩人同時響起的一聲壓抑長吟，沉腰破開緊緻軟肉毫無保留地深埋到底。`,
+          `指尖撤出時拉出亮澤春液，${topName}抬高懷中人修長雙腿架上腰側，將炙熱硬挺抵住微微翕張的嫣紅入口，一個深沉而堅定的挺腰便順著濕滑嫩壁長驅直入、徹底沒入最深。`
+        ]);
     const topFeel = topLosesYuanyang
-      ? `守持元陽多年的${topName}初嘗此般銷魂秘境，近乎灼人的層層柔肉立刻密不透風包裹絞緊、隨輕顫主動吸附搏動，滅頂酥麻直衝天靈，逼得他按緊細腰定在深處數息才敢動身。`
-      : `對深埋其中的${topName}而言，那條濕熱窄道緊緻得超乎想像，柔嫩褶皺層層箍緊炙熱硬挺並急切吸附絞纏，每推進一寸皆酸爽入骨，喉間滾出暗啞饜足的低哼。`;
+      ? pickFreshVariant("drunk_npc_tfeel_yy", [
+          `守持元陽多年的${topName}初嘗此般銷魂秘境，近乎灼人的層層柔肉立刻密不透風包裹絞緊、隨輕顫主動吸附搏動，滅頂酥麻直衝天靈，逼得他按緊細腰定在深處數息才敢動身。`,
+          `初泄生平清守的${topName}被愛侶滾燙緊窒的內壁一裹，只覺電流從交合處直衝脊骨，軟肉層層咬吸脈動的絕妙觸感教他呼吸驟沉、額角沁汗，定在深處緊擁數息方敢開始動腰。`
+        ])
+      : pickFreshVariant("drunk_npc_tfeel_exp", [
+          `對深埋其中的${topName}而言，那條濕熱窄道緊緻得超乎想像，柔嫩褶皺層層箍緊炙熱硬挺並急切吸附絞纏，每推進一寸皆酸爽入骨，喉間滾出暗啞饜足的低哼。`,
+          `深陷溫柔鄉的${topName}清晰感受著絲絨般滑熱的層層軟肉將自己密密箍緊、隨著對方細碎喘息不住吸附蠕動，醇酒加倍放大了那股銷魂酸爽，惹得他眸色更暗、啞聲低喘。`
+        ]);
     const botFeel = bottomLosesChuzi
-      ? `初承男歡的${bottomName}渾身如墜暖爐，緊澀脹痛迅速融作沉甸甸的酸軟填滿，當滾燙頂端精準擦過腹內敏感凸起，滅頂電流驟然炸散四肢，十指無助地死死揪緊對方肩背錦衣。`
-      : `身下承受的${bottomName}更清晰體會著粗熱存在將入口撐至極限的充實沉墜，每當頂端擦過柔嫩紅心，頭皮發麻的電流便逼得雙腿合不攏，熱汗順著緋紅雙頰滑進頸窩。`;
+      ? pickFreshVariant("drunk_npc_bfeel_cz", [
+          `初承男歡的${bottomName}渾身如墜暖爐，緊澀脹痛迅速融作沉甸甸的酸軟填滿，當滾燙頂端精準擦過腹內敏感凸起，滅頂電流驟然炸散四肢，十指無助地死死揪緊對方肩背錦衣。`,
+          `初遭貫穿的${bottomName}雙眸泛起朦朧淚霧，生澀撐脹轉瞬在滿室酒暖裡化為蝕骨酸麻，滾燙頂端每次輕頂體內紅心皆令小腹發顫、腳背失控繃直，只能攀緊對方肩頭輕泣。`
+        ])
+      : pickFreshVariant("drunk_npc_bfeel_exp", [
+          `身下承受的${bottomName}更清晰體會著粗熱存在將入口撐至極限的充實沉墜，每當頂端擦過柔嫩紅心，頭皮發麻的電流便逼得雙腿合不攏，熱汗順著緋紅雙頰滑進頸窩。`,
+          `被灼熱碩大徹底撐開填實的${bottomName}渾身過電般微抖，滿腹沉墜脹意混著難以言喻的酥麻潮熱翻湧而上，頂端反覆擦過敏感軟點逼得理智瓦解，雪白長腿主動勾纏上對方勁腰。`
+        ]);
     paragraphs.push(`${entryBit}${topFeel}${botFeel}`);
 
     // Paragraph 4: Personality Dialogue, Explicit Moans & Escalation
     const colVoiceLine = isTopColleague ? pick(voice.topSpeak) : pick(voice.bottomSpeak);
     const targetReplyMap = {
-      spouse: `「唔啊……${cName}……外頭還有人……啊嗯……慢些……太深了……」`,
-      side: `「嗯啊……大人醉得厲害……別總頂那裡……唔嗯……輕些……啊……」`,
-      child: `「唔……前輩……太脹了……受不了了……啊嗯……別再磨那處了……」`,
-      retainer: `「啊嗯……大人……這般荒唐若叫人瞧見……唔啊……腰要軟了……啊……」`
+      spouse: [
+        `「唔啊……${cName}……外頭還有人……啊嗯……慢些……太深了……」`,
+        `「嗯啊……別、別頂那處……酒還沒醒……唔嗯……輕些……腰要軟了……」`
+      ],
+      side: [
+        `「嗯啊……大人醉得厲害……別總頂那裡……唔嗯……輕些……啊……」`,
+        `「唔啊……好燙……大人這般急切……啊嗯……別叫外院聽見……唔……」`
+      ],
+      child: [
+        `「唔……前輩……太脹了……受不了了……啊嗯……別再磨那處了……」`,
+        `「啊嗯……前輩慢些……頭好暈……裡頭太滿了……唔啊……輕點……」`
+      ],
+      retainer: [
+        `「啊嗯……大人……這般荒唐若叫人瞧見……唔啊……腰要軟了……啊……」`,
+        `「唔……大人醉瘋了……別、別撞那麼深……啊嗯……要忍不住了……」`
+      ]
     };
-    const tReply = targetReplyMap[targetType] || targetReplyMap.retainer;
+    const tReply = pickFreshVariant(`drunk_npc_reply_${targetType}`, targetReplyMap[targetType] || targetReplyMap.retainer);
     const moveBit = receiverPregnant
       ? `縱使酒意洶湧，掌心觸及微隆小腹時${topName}仍倏地清醒，細心將人轉作側臥輕擁護胎，改以深沉綿長的緩抽細碾將每一次酥麻拉得無比漫長。`
-      : `花雕酒勁徹底燒斷最後理智，${topName}單手扣壓纖腕於錦枕、緊掐細腰大開大合地猛烈深撞，清脆拍擊混著滑膩水聲在紅帳炸開，汗珠砸落雪白胸腹激起一片春潮。`;
+      : pickFreshVariant("drunk_npc_move", [
+          `花雕酒勁徹底燒斷最後理智，${topName}單手扣壓纖腕於錦枕、緊掐細腰大開大合地猛烈深撞，清脆拍擊混著滑膩水聲在紅帳炸開，汗珠砸落雪白胸腹激起一片春潮。`,
+          `烈酒催動著毫不掩飾的佔有慾，${topName}將人翻壓成半跪錦褥的姿態，一手摟住纖細肩頭迫他微仰雪頸，自後方貼緊圓臀連環狠頂，每一記衝擊皆惹來滿床錦浪與急喘。`,
+          `醉意裡更添幾分蠻橫纏綿，${topName}將${bottomName}兩條修長玉腿高架上自己雙肩，居高臨下沉腰疾驟深鑿，交合處搗出的清亮春澤拉成銀絲，滿閣酒氣全化作了沸騰慾火。`
+        ]);
     paragraphs.push(
       `${topName}開始緩抽重頂，每一下進出皆帶出泛紅微翻的柔嫩內壁與黏膩水聲。${cName}眼尾浸著酒色水光啞聲低語：${colVoiceLine}${tName}耳根紅得滴血，身體卻誠實絞緊不放，斷續溢出一串甜顫呻吟：${tReply}${moveBit}`
     );
@@ -1322,17 +1712,31 @@ const NarrativeEngine = (() => {
     // Paragraph 5: Intense Vocalizations & Dual Climax + Deep Internal Ejaculation
     const yuanyangBurst = topLosesYuanyang
       ? `那陣近乎抽空魂魄的絞吸終令${topName}守持半生的純粹元陽如熔金決堤般轟然迸發！他啞聲長哼著鐵箍般鎖緊愛侶頂至盡頭，將滾燙濃稠的初泄元陽一波波全數澆灌進痙攣深處。`
-      : `那陣直擊靈魂的瘋狂絞吸沖垮了${topName}最後自持——他沙啞低悶一哼，掐緊汗濕細腰沉身頂至最深，滾燙濃精一股接一股盡數傾瀉灌注進溫熱幽深腹腔，燙得懷中人幾欲昏厥。`;
+      : pickFreshVariant("drunk_npc_burst", [
+          `那陣直擊靈魂的瘋狂絞吸沖垮了${topName}最後自持——他沙啞低悶一哼，掐緊汗濕細腰沉身頂至最深，滾燙濃精一股接一股盡數傾瀉灌注進溫熱幽深腹腔，燙得懷中人幾欲昏厥。`,
+          `瘋狂痙攣的灼熱內壁徹底榨乾了${topName}所有理智——他眼底酒火沸騰、低吼著死扣軟腰狠頂到底，將滾沸濃稠的白濁毫無保留地一波波澆灌進最深腹心，逼得懷中人仰頸失神哭喘。`
+        ]);
+    const drunkClimaxLead = pickFreshVariant("drunk_npc_clead", [
+      `「啊——！不行了……要去了……好燙……唔啊啊——！」清脆軟糯又帶哭腔的叫床聲灑落錦帳，${bottomName}眼底迷離失焦，在${topName}肩背劃出幾道淡紅抓痕；終於在連綿碾磨裡渾身劇烈弓起、腳趾緊繃泛白，在一聲拔高甜泣中率先登頂！前端抖動噴灑出數股熾白濁液濺滿彼此胸腹，體內深處瘋狂收縮絞咬。`,
+      `「唔啊啊——！太深了……頂到了……受不了……要出來了……啊——！」帶著濃重酒韻的嬌軟浪吟迴盪偏閣，${bottomName}十指無力揪皺紅錦，在最後數十下又疾又準的深頂裡驟然弓腰繃直，伴著甜啞哭腔攀上極樂頂端！前端連連抽搐吐出股股熾白愛液濺亮小腹，幽道深處隨之瘋狂收縮絞緊。`
+    ]);
     paragraphs.push(
-      `「啊——！不行了……要去了……好燙……唔啊啊——！」清脆軟糯又帶哭腔的叫床聲灑落錦帳，${bottomName}眼底迷離失焦，在${topName}肩背劃出幾道淡紅抓痕；終於在連綿碾磨裡渾身劇烈弓起、腳趾緊繃泛白，在一聲拔高甜泣中率先登頂！前端抖動噴灑出數股熾白濁液濺滿彼此胸腹，體內深處瘋狂收縮絞咬。${yuanyangBurst}兩具染滿酒香與熱汗的玉軀在餘韻裡緊擁輕顫，久久唇瓣相依。`
+      `${drunkClimaxLead}${yuanyangBurst}兩具染滿酒香與熱汗的玉軀在餘韻裡緊擁輕顫，久久唇瓣相依。`
     );
 
     // Paragraph 6: Withdrawal Semen Outflow Visuals
     const outflowVisual = bottomLosesChuzi
       ? `伴著一聲輕軟「啵」響，充血紅腫、一時合不攏的處子穴口兜不住滿溢濃精，乳白滾燙的濁液混著數絲淡粉落紅緩緩湧出，沿白皙微顫的大腿內側蜿蜒滑落，在猩紅蜀錦上暈開大片濕痕。`
-      : `伴著清晰濕軟水聲，紅腫微張的柔嫩穴口再兜不住過滿熱液，濃稠乳白精液一縷接一縷緩緩流出，順著泛紅腿根滑落將細膩腿肉染得濕亮發光。`;
+      : pickFreshVariant("drunk_npc_out", [
+          `伴著清晰濕軟水聲，紅腫微張的柔嫩穴口再兜不住過滿熱液，濃稠乳白精液一縷接一縷緩緩流出，順著泛紅腿根滑落將細膩腿肉染得濕亮發光。`,
+          `隨著輕軟「啵」響，被疼愛得紅腫難合的幽口輕輕抽縮，過滿的炙熱濃精頓時一縷縷淌落白皙腿心，沿著汗濕腿肉蜿蜒滴落浸濕大紅錦褥。`
+        ]);
+    const tableauTail = pickFreshVariant("drunk_npc_tab", [
+      `燭影之下，雪白身軀遍佈深淺紅梅吻痕與細密薄汗，小腹、微張腿間與蜀錦皆沾滿晶瑩白濁，麝香混著花雕酒韻瀰漫滿閣，香艷得教人心頭發燙。`,
+      `昏黃燭火勾勒出滿身斑駁緋紅吻印與亮澤薄汗，胸腹及微開腿根處處染著熾白濃濁，濃郁麝息夾著醇酒甜香浮動帳間，旖旎得教人久久回神不得。`
+    ]);
     paragraphs.push(
-      `許久後狂亂喘息漸平，${topName}吻去${bottomName}額際汗濕碎髮緩緩退開。${outflowVisual}燭影之下，雪白身軀遍佈深淺紅梅吻痕與細密薄汗，小腹、微張腿間與蜀錦皆沾滿晶瑩白濁，麝香混著花雕酒韻瀰漫滿閣，香艷得教人心頭發燙。`
+      `許久後狂亂喘息漸平，${topName}吻去${bottomName}額際汗濕碎髮緩緩退開。${outflowVisual}${tableauTail}`
     );
 
     // Paragraph 7: Morning Aftercare & Conception Epilogue
@@ -1350,9 +1754,11 @@ const NarrativeEngine = (() => {
     } else {
       pregOutcomeText = `（本次被內射方為${bottomName}，受孕判定 ${pctText}%，暫未受孕。）`;
     }
-    paragraphs.push(
-      `${firstTag}【醉夜秘情 · 溫帕善後】窗外漸透微白，晨霧輕籠庭院。${topName}赤足下榻取來溫水與素帕，極盡溫柔地替昏昏欲睡的${bottomName}細細擦淨腿間猶自滲出的殘精與滿身香汗，親手替對方攏好衣襟遮去鎖骨紅梅吻痕，又俯身耳畔低語許下日後於朝堂全力照拂${state.clanName}之密約，方才趁著晨色未明悄然整冠出閣。這段藏在花廳酒香裡的醉夜春宵無人外傳，卻早已在兩人心底烙下難以抹去的滾燙印記。${pregOutcomeText}`
-    );
+    const dawnAfter = pickFreshVariant("drunk_npc_after", [
+      `【醉夜秘情 · 溫帕善後】窗外漸透微白，晨霧輕籠庭院。${topName}赤足下榻取來溫水與素帕，極盡溫柔地替昏昏欲睡的${bottomName}細細擦淨腿間猶自滲出的殘精與滿身香汗，親手替對方攏好衣襟遮去鎖骨紅梅吻痕，又俯身耳畔低語許下日後於朝堂全力照拂${state.clanName}之密約，方才趁著晨色未明悄然整冠出閣。這段藏在花廳酒香裡的醉夜春宵無人外傳，卻早已在兩人心底烙下難以抹去的滾燙印記。`,
+      `【醉夜秘情 · 曉霧掩蹤】五更漏盡，天邊泛起魚肚微光。${topName}酒醒大半，望著枕畔滿身春痕卻睡態恬靜的${bottomName}神色漸柔，親手端來溫水絲帕小心拭去腿心殘精與胸腹白濁，細緻為他理好衣衫掩去紅痕，臨別前在額際落下一記珍重輕吻並立諾必厚報${state.clanName}，隨即整肅官袍趁曉霧未散離府。這場花廳酒後荒唐卻真摯的春夢深埋暗夜，成了兩人心中最燙人的秘密。`
+    ]);
+    paragraphs.push(`${firstTag}${dawnAfter}${pregOutcomeText}`);
 
     return {
       title: `花廳醉夜秘情 · ${topName} × ${bottomName}（${targetLabel}）`,
@@ -1362,7 +1768,7 @@ const NarrativeEngine = (() => {
   }
 
   // Dark-romantic Haitang possessive-abduction narrative for non-consensual abduction / prison / forced bridal scenes
-  // Single aggressor (2P): ~1,500 chars; Multi aggressor (3P / 4P): ~2,000 chars
+  // Multi-variant freshness per venue & beat; Single aggressor (2P): ~1,500 chars; Multi aggressor (3P / 4P): ~2,000 chars
   function buildForcedViolationStory({ state, aggressorNpc, aggressorNpcs = null, biologicalFatherNpc = null, victimType = "player", victimObj, victimIsPlayer, sceneKey, contextLabel, topLosesYuanyang, bottomLosesChuzi, conceived, pregChance, receiverPregnant, receiverOverAge, captiveThemeObj = null, npPosObj = null }) {
     const rawAggs = (Array.isArray(aggressorNpcs) && aggressorNpcs.length) ? aggressorNpcs.filter(Boolean) : (aggressorNpc ? [aggressorNpc] : []);
     const agg1 = rawAggs[0] || aggressorNpc || { name: "掠奪者", rank: 0, occId: "occ_bandit" };
@@ -1380,50 +1786,59 @@ const NarrativeEngine = (() => {
       abduction_lair: {
         titleTag: isMulti ? "暗寨遭擄 · 群魅強奪" : "暗寨遭擄 · 強取豪奪",
         cg: CG_BANNERS.captive_chamber,
-        place: "黑松暗寨深處的石砌秘閣",
-        air: "冷雨松煙、幽暗沉香與烈酒微醺的氣息",
-        bed: "鋪著玄色狐裘與暗紅錦褥的寬大木榻",
-        restraint: "雪白雙腕被赤紅絲綃反縛在雕花床柱之間，細腕已磨出一圈刺目紅痕",
-        light: "牆角孤燈在冷風裡搖晃，將糾纏身影投在冰涼青石壁上，淒艷得令人窒息"
+        places: ["黑松暗寨深處的石砌秘閣", "群山霧鎖的玄石寨主暗室"],
+        airs: ["冷雨松煙、幽暗沉香與烈酒微醺的氣息", "潮濕岩霧、野梅冷香與陳年燒刀子烈氣"],
+        beds: ["鋪著玄色狐裘與暗紅錦褥的寬大木榻", "覆滿黑貂皮與猩紅絲褥的雕花囚床"],
+        restraints: ["雪白雙腕被赤紅絲綃反縛在雕花床柱之間，細腕已磨出一圈刺目紅痕", "白皙手腕遭赤紅綢帶反剪繫死於玄木床柱，絲綃勒出幾道驚心紅印"],
+        lights: ["牆角孤燈在冷風裡搖晃，將糾纏身影投在冰涼青石壁上，淒艷得令人窒息", "數盞暗紅燈籠投下陰翳流光，將無處躲藏的顫抖輪廓映得格外脆弱動人"]
       },
       prison_cell: {
         titleTag: isMulti ? "幽獄暗夜 · 群掠折梅" : "幽獄暗夜 · 折梅強奪",
         cg: CG_BANNERS.court,
-        place: "幽深寂靜的州府內獄暗間",
-        air: "夜露寒鐵與名貴龍涎冷香交織的壓迫氣息",
-        bed: "鋪著素色薄氈卻冰冷堅硬的青石囚榻",
-        restraint: "纖細腕間玄鐵細鏈輕輕作響，冷鏈鎖死去路，教人無處遁逃",
-        light: "鐵窗外漏入一縷霜白冷月，與廊下搖晃紅燈相映，將暗夜映得詭麗迷離"
+        places: ["幽深寂靜的州府內獄暗間", "重鐵封鎖的深庭秘牢石室"],
+        airs: ["夜露寒鐵與名貴龍涎冷香交織的壓迫氣息", "冰冷石塵、鐵鏈寒氣與灼人沉香交纏的窒息韻味"],
+        beds: ["鋪著素色薄氈卻冰冷堅硬的青石囚榻", "僅鋪一床暗綢軟褥的幽冷玄石暗榻"],
+        restraints: ["纖細腕間玄鐵細鏈輕輕作響，冷鏈鎖死去路，教人無處遁逃", "冰冷雕花細鐵鏈扣住纖白雙腕與腳踝，稍一掙扎便發出一陣絕望清鳴"],
+        lights: ["鐵窗外漏入一縷霜白冷月，與廊下搖晃紅燈相映，將暗夜映得詭麗迷離", "幽微火盆跳動橘紅殘焰，將清高玉顏映照得蒼白卻愈發瀲灩勾魂"]
       },
       forced_bridal: {
         titleTag: isMulti ? "紅燭別院 · 群魅強歡" : "紅燭別院 · 強娶折腰",
         cg: CG_BANNERS.captive_chamber,
-        place: "重門反鎖的朱漆別院喜閣",
-        air: "濃郁催情的合歡冷香、傾翻花酒與冷雨穿窗的寒霧",
-        bed: "垂著重重暗紅鮫綃卻形同金絲囚籠的拔步喜床",
-        restraint: "軟筋香藥抽空四肢氣力，雙腕更遭赤紅喜帶緊繫床頭",
-        light: "一對龍鳳喜燭劈啪滴落珊瑚燭淚，映照得滿室既穠艷又荒誕冷冽"
+        places: ["重門反鎖的朱漆別院喜閣", "荒僻深林裡紅燈高懸的囚愛喜殿"],
+        airs: ["濃郁催情的合歡冷香、傾翻花酒與冷雨穿窗的寒霧", "甜膩合歡散煙、醇烈喜酒與雨夜濕寒混成的靡麗氣息"],
+        beds: ["垂著重重暗紅鮫綃卻形同金絲囚籠的拔步喜床", "鋪滿大紅百子錦被卻暗藏鐵環的雕花喜榻"],
+        restraints: ["軟筋香藥抽空四肢氣力，雙腕更遭赤紅喜帶緊繫床頭", "合歡軟筋湯融盡周身力道，大紅鴛鴦綾帶更將細腕牢牢縛於床頭雕柱"],
+        lights: ["一對龍鳳喜燭劈啪滴落珊瑚燭淚，映照得滿室既穠艷又荒誕冷冽", "雙喜紅紗燈火映照猩紅羅帳，把一場強娶折辱烘得如同淒艷鬼夢"]
       },
       ambush_manor: {
         titleTag: isMulti ? "冷雨荒閣 · 群掠春宵" : "冷雨荒閣 · 孤梅折辱",
         cg: CG_BANNERS.night_raid,
-        place: "城郊冷雨封門的荒廢山莊偏閣",
-        air: "雨後青苔、微涼夜霧與滾燙酒氣",
-        bed: "覆著素綢的雕花梨木羅漢榻",
-        restraint: "雙臂被點穴封力並以白綾反縛，孤傲肩背被壓在冰冷榻沿動彈不得",
-        light: "半截殘燭幽幽跳動，照亮漫室飄塵與男人眼底燃燒的偏執暗火"
+        places: ["城郊冷雨封門的荒廢山莊偏閣", "古道竹林深處門閂反鎖的孤寂別館"],
+        airs: ["雨後青苔、微涼夜霧與滾燙酒氣", "冷雨芭蕉、殘燭焦蠟與灼熱龍涎暗香"],
+        beds: ["覆著素綢的雕花梨木羅漢榻", "鋪著厚重玄錦的黃花梨長榻"],
+        restraints: ["雙臂被點穴封力並以白綾反縛，孤傲肩背被壓在冰冷榻沿動彈不得", "周身要穴遭封、雙腕被素白腰帶死死反綁，只能眼睜睜看著陰影覆壓下來"],
+        lights: ["半截殘燭幽幽跳動，照亮漫室飄塵與男人眼底燃燒的偏執暗火", "昏黃孤燈被夜風吹得明滅不定，映出榻上冷艷絕倫卻無力脫身的修長身影"]
       },
       plaything_cage: {
         titleTag: isMulti ? "禁臠紅閣 · 群寵難逃" : "禁臠紅閣 · 偏執鎖歡",
         cg: CG_BANNERS.captive_chamber,
-        place: "鎏金鎖鏈封門的私密禁臠紅閣",
-        air: "揮之不去的合歡暖煙、醇酒與靡麗旖旎的暗香",
-        bed: "鋪著猩紅雲錦卻四角嵌著玄鐵銀環的寬大軟榻",
-        restraint: "白皙腕踝皆繫著微涼雕花銀鏈，活動不過紅帳方寸，徹底困於掌中",
-        light: "數盞猩紅紗燈徹夜不熄，把無處可逃的顫抖與絕色容顏映得纖毫畢現"
+        places: ["鎏金鎖鏈封門的私密禁臠紅閣", "暗門重重、奢華靡麗的深宅鎖春密殿"],
+        airs: ["揮之不去的合歡暖煙、醇酒與靡麗旖旎的暗香", "濃郁薔薇脂粉、沉水秘香與微醺酒氣織就的甜膩暖霧"],
+        beds: ["鋪著猩紅雲錦卻四角嵌著玄鐵銀環的寬大軟榻", "垂著十里緋紗、雕柱繫滿銀鈴鎖環的紫檀錦床"],
+        restraints: ["白皙腕踝皆繫著微涼雕花銀鏈，活動不過紅帳方寸，徹底困於掌中", "鎏金細鏈纏繞纖細手腕與足踝，每掙動半分便伴隨清脆鈴響昭示無處可逃"],
+        lights: ["數盞猩紅紗燈徹夜不熄，把無處可逃的顫抖與絕色容顏映得纖毫畢現", "層層紅燭與鎏金銅鏡交相輝映，將禁錮方寸裡每一寸春光折射得無所遁形"]
       }
     };
-    const sc = sceneMap[sceneKey] || sceneMap.abduction_lair;
+    const scRaw = sceneMap[sceneKey] || sceneMap.abduction_lair;
+    const sc = {
+      titleTag: scRaw.titleTag,
+      cg: scRaw.cg,
+      place: pickFreshVariant(`fv_pl_${sceneKey}`, scRaw.places),
+      air: pickFreshVariant(`fv_air_${sceneKey}`, scRaw.airs),
+      bed: pickFreshVariant(`fv_bed_${sceneKey}`, scRaw.beds),
+      restraint: pickFreshVariant(`fv_res_${sceneKey}`, scRaw.restraints),
+      light: pickFreshVariant(`fv_lgt_${sceneKey}`, scRaw.lights)
+    };
     const clanLabel = state?.clanName || "徐氏";
     const anyFirstNight = !!(topLosesYuanyang || bottomLosesChuzi);
     const victimRoleNote = victimIsPlayer
@@ -1440,38 +1855,52 @@ const NarrativeEngine = (() => {
 
     if (!isMulti) {
       // Single-aggressor (2P) dark-romantic Haitang possessive-abduction narrative (~1,500 chars)
-      paragraphs.push(
-        `冷雨敲簷，夜色濃如墨玉。${sc.place}門閂落鎖，空氣裡浮動著${sc.air}。${sc.light}。${botName}跌落${sc.bed}上，${sc.restraint}。${topTitle}「${topName}」披著玄氅逼近，偏執深眸描摹過雪白頸線與微顫胸口。${victimRoleNote}！${topVictimBit}蝕骨恨意翻湧，${botName}咬破薄唇暗誓：今宵縱令玉骨蒙塵，他日只要活著踏出此門，定教${topName}血債血償！`
-      );
+      paragraphs.push(pickFreshVariant("fv_s_p1", [
+        `冷雨敲簷，夜色濃如墨玉。${sc.place}門閂落鎖，空氣裡浮動著${sc.air}。${sc.light}。${botName}跌落${sc.bed}上，${sc.restraint}。${topTitle}「${topName}」披著玄氅逼近，偏執深眸描摹過雪白頸線與微顫胸口。${victimRoleNote}！${topVictimBit}蝕骨恨意翻湧，${botName}咬破薄唇暗誓：今宵縱令玉骨蒙塵，他日只要活著踏出此門，定教${topName}血債血償！`,
+        `寒風嗚咽穿廊，夜深如墨。${sc.place}鐵鎖輕響徹底斷絕外援，滿室彌漫${sc.air}。${sc.light}。無力掙脫的${botName}被擲上${sc.bed}，${sc.restraint}。${topTitle}「${topName}」緩步逼近榻沿，陰翳灼熱的視線宛如毒蛇般纏繞過這張冷艷無雙的俊容。${victimRoleNote}！${topVictimBit}屈辱與殺意直衝眉心，${botName}咬緊牙關吞下腥甜血氣，心底立下死誓：來日脫籠之時，必叫${topName}萬倍奉還今日奇恥！`,
+        `暴雨隔絕塵世，暗夜寂靜無聲。${sc.place}重門緊閉，空氣間瀰散著${sc.air}。${sc.light}。${botName}斜跌於${sc.bed}深處，${sc.restraint}。${topTitle}「${topName}」解去玄色大氅俯壓榻邊，眼底翻湧著近乎病態的癡迷與掠奪欲。${victimRoleNote}！${topVictimBit}冰冷恨意在血脈裡結成利刃，${botName}冷眼直視對方暗誓：縱使今夜清白遭折，只要留得一息尚存，必教${topName}付出血的代價！`
+      ]));
 
       const topTaunt = victimIsTop
-        ? `「平日裡慣常俯視他人的清傲攻君，被紅綾縛在榻上時腰線竟如此勾魂……今夜便教你也嘗嘗被人壓在身下、後處填滿濃精的滋味。」`
-        : `「平日高不可攀的清貴美人，如今困在我這紅帳方寸裡，這雙含恨微濕的眸子倒比寒梅還動人心魄。」`;
-      paragraphs.push(
-        `${topTaunt}${topName}單膝壓上榻沿，修長指節強勢抬起${botName}蒼白孤傲的下頷，眸光炙燙得近乎癡狂。${botName}偏頭冷叱，聲線似冰刃淬血：「${topName}，你以卑劣暗算折辱於我，縱鎖得住這具玉軀又如何？只要我尚留一息，他日必取你性命雪恥！」那聲凌厲斥罵反將掠奪者眼底的偏執燒至沸點——嘶啦一聲裂帛清響，華貴錦袍與素白中衣盡數褪落肩頭，羊脂般的清瘦玉軀毫無遮掩曝露於幽紅燭影之下。滾燙薄唇強勢封住微顫沾血的薄唇撬齒深吮，再沿雪白鎖骨、凸起喉結與因寒意微立的紅櫻一路啃咬，烙下一朵朵觸目驚心的緋紅梅印。`
-      );
+        ? pickFreshVariant("fv_s_taunt_top", [
+            `「平日裡慣常俯視他人的清傲攻君，被紅綾縛在榻上時腰線竟如此勾魂……今夜便教你也嘗嘗被人壓在身下、後處填滿濃精的滋味。」`,
+            `「高高在上的清冷攻君落入掌中，折斷傲骨被迫在身下綻放的模樣，可比尋常美人教人熱血沸騰十倍。」`
+          ])
+        : pickFreshVariant("fv_s_taunt_bot", [
+            `「平日高不可攀的清貴美人，如今困在我這紅帳方寸裡，這雙含恨微濕的眸子倒比寒梅還動人心魄。」`,
+            `「越是這般如冰如雪、目露殺意，越教人想親手扯碎你的衣冠，瞧你哭著在懷裡染滿我的氣息。」`
+          ]);
+      paragraphs.push(pickFreshVariant("fv_s_p2", [
+        `${topTaunt}${topName}單膝壓上榻沿，修長指節強勢抬起${botName}蒼白孤傲的下頷，眸光炙燙得近乎癡狂。${botName}偏頭冷叱，聲線似冰刃淬血：「${topName}，你以卑劣暗算折辱於我，縱鎖得住這具玉軀又如何？只要我尚留一息，他日必取你性命雪恥！」那聲凌厲斥罵反將掠奪者眼底的偏執燒至沸點——嘶啦一聲裂帛清響，華貴錦袍與素白中衣盡數褪落肩頭，羊脂般的清瘦玉軀毫無遮掩曝露於幽紅燭影之下。滾燙薄唇強勢封住微顫沾血的薄唇撬齒深吮，再沿雪白鎖骨、凸起喉結與因寒意微立的紅櫻一路啃咬，烙下一朵朵觸目驚心的緋紅梅印。`,
+        `${topTaunt}${topName}俯身覆壓下來，冰涼指腹緩緩摩挲過${botName}精緻卻滲著薄汗的鎖骨，語氣暗啞痴狂。${botName}冷笑抬眸，字字如霜刃刮骨：「${topName}，趁早殺了我，否則今宵加諸於身的屈辱，來日我必十倍百倍討回！」凌厲骨氣反激起男人最殘酷的佔有慾——伴著刺耳裂帛聲，錦衣素衫被硬生生扯落榻畔，白玉雕琢般的緊實身軀徹底暴露在幽紅燭光下。${topName}捏開下頷狂亂吻住沾血薄唇吮吸咬噬，滾燙唇舌繼而順著喉結與胸前紅櫻肆虐啃咬，留下大片刺目青紫與緋痕。`
+      ]));
 
       const breakBit = bottomLosesChuzi
         ? `那道守身多年、${victimIsTop ? "身為攻方更從未承歡過的" : ""}冰清處子秘境乍遭強破，尖銳如割的撕痛頃刻席捲四肢，一縷艷紅落紅隨即沿緊繃幽口緩緩滲落素錦！`
         : `那處極度抗拒緊縮的秘徑遭蠻力硬生生撞開擠滿，每一寸脆弱軟肉都被灼熱粗硬無情撐開貼緊！`;
-      paragraphs.push(
-        `冰涼殘酒與冷香脂膏潑落緊閉股縫激起一陣冷顫，${topName}指節蠻橫撬開窄口草草抽插撐開，指腹惡意刮過深處軟肉逼得${botName}咬牙痛哼：「唔……放開……別碰我……」不等後方徹底適應，${topName}已將踢踹不止的修長玉腿高折壓向胸口，扶著滾燙昂揚沉腰一挺直入到底！${breakBit}對${topName}而言，甫一破關便被灼熱緊窒到幾欲窒息的嫩肉死死箍緊吸吮，折斷高嶺之花的扭曲快意直衝天靈；而被強行貫穿的${botName}只覺下腹如遭烙鐵鑿穿，撐裂劇痛與冰冷屈辱同時炸開，眼尾終墜晶瑩清淚。`
-      );
+      paragraphs.push(pickFreshVariant("fv_s_p3", [
+        `冰涼殘酒與冷香脂膏潑落緊閉股縫激起一陣冷顫，${topName}指節蠻橫撬開窄口草草抽插撐開，指腹惡意刮過深處軟肉逼得${botName}咬牙痛哼：「唔……放開……別碰我……」不等後方徹底適應，${topName}已將踢踹不止的修長玉腿高折壓向胸口，扶著滾燙昂揚沉腰一挺直入到底！${breakBit}對${topName}而言，甫一破關便被灼熱緊窒到幾欲窒息的嫩肉死死箍緊吸吮，折斷高嶺之花的扭曲快意直衝天靈；而被強行貫穿的${botName}只覺下腹如遭烙鐵鑿穿，撐裂劇痛與冰冷屈辱同時炸開，眼尾終墜晶瑩清淚。`,
+        `寒涼香露傾瀉在發顫股間，${topName}毫無憐惜地擠入兩指在緊窄入口粗暴擴張抽送，激得${botName}掙扎悶哼：「滾開……骯髒……別碰……」未等緊繃內壁軟化半分，${topName}已大掌死扣掙動的修長腿根往兩側扯開，抵住發顫幽口使盡蠻力沉腰一插到底！${breakBit}剛一闖入，極致緊窒灼熱的柔嫩軟肉便死死絞纏吞咬住炙熱硬挺，征服冰山美人的瘋狂爽感讓${topName}喉間滾出低沉啞笑；而下身遭硬生生破開填實的${botName}只覺五臟六腑都被巨力鑿穿，劇痛混著絕望羞恥衝散呼吸，清淚終究滑出微紅眼尾。`
+      ]));
 
-      paragraphs.push(
-        `「呃啊……痛……滾出去……放開我！」${botName}仰起修長脆弱的雪頸痛呼，熱淚順著微紅眼尾滑入散落青絲。${topName}卻俯身貪婪吻去那抹咸澀淚珠，貼著發燙耳垂低啞呢喃：「越是掙扎，裡頭反而咬得越緊……叫吧，今夜這幽暗深閣唯有我聽得見你的聲音。」隨即抽出大半截，挾著偏執狂瀾狠狠撞回最深處！密集肉體拍擊混著滑膩水聲迴盪暗閣，幾十下精準重碾敏感紅心後，銳痛竟被迫泛起一陣不受控的酸麻潮熱，斥罵漸碎作發顫泣喘：「唔……別撞那裡……太深了……會壞掉的……停下……啊啊……」`
-      );
+      paragraphs.push(pickFreshVariant("fv_s_p4", [
+        `「呃啊……痛……滾出去……放開我！」${botName}仰起修長脆弱的雪頸痛呼，熱淚順著微紅眼尾滑入散落青絲。${topName}卻俯身貪婪吻去那抹咸澀淚珠，貼著發燙耳垂低啞呢喃：「越是掙扎，裡頭反而咬得越緊……叫吧，今夜這幽暗深閣唯有我聽得見你的聲音。」隨即抽出大半截，挾著偏執狂瀾狠狠撞回最深處！密集肉體拍擊混著滑膩水聲迴盪暗閣，幾十下精準重碾敏感紅心後，銳痛竟被迫泛起一陣不受控的酸麻潮熱，斥罵漸碎作發顫泣喘：「唔……別撞那裡……太深了……會壞掉的……停下……啊啊……」`,
+        `「唔啊……滾開……你這禽獸……放手！」${botName}死死咬唇卻仍從喉間漏出破碎痛喊，淚珠滾過蒼白面頰滴落錦枕。${topName}眼尾灼紅、舌尖捲去他眼角濕意低笑道：「嘴上罵得越狠，身下倒夾得越捨不得放……好好記住是誰把你徹底拆吃入腹。」語畢便鐵掌箍緊細腰大開大合地疾驟狠頂！脆響拍擊與泥濘水聲在寂靜暗閣裡無比刺耳，連番重撞精準碾過體內敏感凸起，屈辱劇痛竟被逼出一絲背叛意志的酸軟電流，冷斥終究化作哭腔細喘：「啊嗯……不要磨那處……太脹了……停下……唔啊……」`
+      ]));
 
       const capOverlaySingle = buildCaptiveThemeProse(captiveThemeObj, false, rawAggs, botName, null);
       const capPhysSingle = buildPhysiologyProse(topName, botName, victimObj, true);
       const capLewdSingle = buildLewdReactionProse(agg1, victimObj, topName, botName, true);
-      paragraphs.push(
-        `望見孤清美人終在掌下眼波迷離、青絲汗貼蒼白面頰，${topName}翻壓其跪伏榻沿，扣住後頸提緊細腰自後方疾驟深頂，每記重撞皆令玉腿發軟輕顫。${capOverlaySingle}${capPhysSingle}${capLewdSingle}`
-      );
+      const singleShiftLead = pickFreshVariant("fv_s_p5", [
+        `望見孤清美人終在掌下眼波迷離、青絲汗貼蒼白面頰，${topName}翻壓其跪伏榻沿，扣住後頸提緊細腰自後方疾驟深頂，每記重撞皆令玉腿發軟輕顫。`,
+        `見懷中清冷玉人雙頰染紅、汗濕碎髮黏貼額角，${topName}將他折疊腿根死壓胸口居高臨下瘋狂鑿入，每一下深抵都把那雙孤傲眸子撞得盈淚失神。`
+      ]);
+      paragraphs.push(`${singleShiftLead}${capOverlaySingle}${capPhysSingle}${capLewdSingle}`);
 
-      paragraphs.push(
-        `掠奪逼近滅頂懸崖！${topName}感著濕熱深處瘋狂痙攣絞咬，一手繞前惡意套弄被迫泛紅泌液的前端，後方更專挑敏感紅心連環狠撞！前後夾擊徹底擊潰防線，${botName}盈淚失神爆出一聲淒艷高吟：「呃啊啊——！不要……唔啊——！」玉軀弓起抽搐，前端噴灑股股熾白濁液濺落小腹！${topName}低吼著鎖死癱軟腰臀頂至最盡頭，滾燙濃稠精液一股接一股全數灌進最深腹腔！`
-      );
+      paragraphs.push(pickFreshVariant("fv_s_p6", [
+        `掠奪逼近滅頂懸崖！${topName}感著濕熱深處瘋狂痙攣絞咬，一手繞前惡意套弄被迫泛紅泌液的前端，後方更專挑敏感紅心連環狠撞！前後夾擊徹底擊潰防線，${botName}盈淚失神爆出一聲淒艷高吟：「呃啊啊——！不要……唔啊——！」玉軀弓起抽搐，前端噴灑股股熾白濁液濺落小腹！${topName}低吼著鎖死癱軟腰臀頂至最盡頭，滾燙濃稠精液一股接一股全數灌進最深腹腔！`,
+        `暗夜掠奪終於推至崩潰臨界！灼熱嫩壁失控一陣陣緊縮吞咬，${topName}惡意捉住被迫泛紅發亮的前端快意揉弄，同時沉腰朝腹內紅心發動疾風驟雨般的最後重頂！身不由己的羞辱感徹底淹沒理智，${botName}仰頸哭喊出淒厲甜啞的高吟：「啊——！別射在裡頭……不行了……唔啊啊——！」修長玉軀劇烈弓顫噴出股股熾白濁液；${topName}眼底燃火、死扣軟腰狠頂到底，伴著暗啞低吼將滾沸濃精盡數灌入痙攣深處！`
+      ]));
 
       const outBit = bottomLosesChuzi
         ? `炙熱男根緩緩抽離，紅腫難合的幽口「汩汩」湧出混著淡紅落紅的乳白濃精，沿白皙微顫大腿內側滑落浸濕錦褥。`
@@ -1483,9 +1912,10 @@ const NarrativeEngine = (() => {
       const pregText = conceived
         ? `更令心寒的是，這場強迫內射裡（機率 ${pctText}%${victimIsTop ? " · 攻方亦難免受孕" : ""}），「${bioFatherName}」血脈竟悄然落根化作劫餘秘胎！`
         : (receiverPregnant ? `（所幸原有胎脈未致墜落。）` : (receiverOverAge ? `（已逾適孕之齡，未添孽脈。）` : `（本次強迫內射受孕判定 ${pctText}%，所幸未孕。）`));
-      paragraphs.push(
-        `喘息漸寂，${topName}吻過肩頭齒痕緩緩起身。${outBit}${firstTag}${topName}整冠落鎖離去，${botName}強撐發軟雙臂攏回殘衣，指尖攥血卻不再落淚，將「${topName}」刻入骨髓誓報血仇！${pregText}`
-      );
+      paragraphs.push(pickFreshVariant("fv_s_p7", [
+        `喘息漸寂，${topName}吻過肩頭齒痕緩緩起身。${outBit}${firstTag}${topName}整冠落鎖離去，${botName}強撐發軟雙臂攏回殘衣，指尖攥血卻不再落淚，將「${topName}」刻入骨髓誓報血仇！${pregText}`,
+        `暗閣重歸死寂，${topName}撫過對方汗濕鬢角冷笑抽身。${outBit}${firstTag}待鐵鎖再度合上，${botName}忍著下身鈍痛拾回碎裂中衣護住滿身青紫，雙眸冷冽如霜，發誓終有一日要將「${topName}」斬於刃下！${pregText}`
+      ]));
     } else {
       // Multi-aggressor (3P / 4P) dark-romantic Haitang possessive-abduction narrative (~2,000 chars)
       const n1 = agg1.name;
@@ -1494,27 +1924,31 @@ const NarrativeEngine = (() => {
       const gangPhrase = n3 ? `「${n1}」「${n2}」與「${n3}」三人` : `「${n1}」與「${n2}」二人`;
 
       // Paragraph 1: Dark gothic setting + multi-captor entrance & tragic resolve (~280 chars)
-      paragraphs.push(
-        `寒雨敲窗，夜色沉如濃墨。${sc.place}重門落鎖，空氣裡浮動著${sc.air}。${sc.light}。${botName}無力跌落${sc.bed}上，${sc.restraint}。未及喘息，門軸輕響反鎖，「${n1}」竟與「${n2}」${n3 ? `、「${n3}」` : ""}並肩跨入暗閣，數道修長陰沉的高大身影瞬間將榻上孤潔絕色的美人圍困在幽紅暗影中央。${victimRoleNote}！${topVictimBit}面對${gangPhrase}這群偏執貪婪的掠奪者，${botName}銀牙咬出一縷猩紅血絲，心底卻淬出刀鋒般冰冷的求生執念——只要今夜咬牙熬過這場人間煉獄活著踏出暗閣，來日定要將${allAggNames}一個接一個連根拔除、血債血償！`
-      );
+      paragraphs.push(pickFreshVariant("fv_m_p1", [
+        `寒雨敲窗，夜色沉如濃墨。${sc.place}重門落鎖，空氣裡浮動著${sc.air}。${sc.light}。${botName}無力跌落${sc.bed}上，${sc.restraint}。未及喘息，門軸輕響反鎖，「${n1}」竟與「${n2}」${n3 ? `、「${n3}」` : ""}並肩跨入暗閣，數道修長陰沉的高大身影瞬間將榻上孤潔絕色的美人圍困在幽紅暗影中央。${victimRoleNote}！${topVictimBit}面對${gangPhrase}這群偏執貪婪的掠奪者，${botName}銀牙咬出一縷猩紅血絲，心底卻淬出刀鋒般冰冷的求生執念——只要今夜咬牙熬過這場人間煉獄活著踏出暗閣，來日定要將${allAggNames}一個接一個連根拔除、血債血償！`,
+        `朔風捲雨打濕重簷，夜色森寒無邊。${sc.place}鐵閂落定隔絕人煙，滿室充斥${sc.air}。${sc.light}。${botName}倒伏於${sc.bed}之上，${sc.restraint}。轉瞬暗門復啟，「${n1}」領著「${n2}」${n3 ? `與「${n3}」` : ""}緩步圍攏榻畔，幾道虎視眈眈的陰冷身影將這抹孤傲清影徹底鎖在紅帳囚籠之中。${victimRoleNote}！${topVictimBit}望著${gangPhrase}毫不掩飾的炙熱貪慾，${botName}強嚥下喉間腥甜，眼底凝結不化霜刃——今宵受盡群魔折辱又何妨，只要不死，他日定教${allAggNames}全數伏誅謝罪！`
+      ]));
 
       // Paragraph 2: Dark obsessive dialogue, tearing silk robes, multi-hand kissing & restraints (~270 chars)
-      paragraphs.push(
-        `「這般如寒梅映雪的絕色玉骨，獨賞豈不可惜？」${n2}執起一縷散落青絲輕嗅，眸光暗紅迷狂，「${victimIsTop ? "聽聞平日向來高傲居上，今夜倒要親眼瞧瞧在我們幾人掌下如何折腰綻淚、滿腹承歡。" : "這雙含恨微濕的異彩明眸，可比滿城春色更令人心醉神迷、難以自拔。"}」${botName}冷眸如霜，字字淬血：「${allAggNames}，你們這群卑劣無恥之徒，只要我尚留一息，來日必教爾等灰飛煙滅！」${n1}低笑著抬起他蒼白下頷：「既這般烈性，今宵便由我先折這枝孤梅，其後再逐一共享！」裂帛聲接連炸響，華貴錦袍與中衣頃刻碎落榻畔，${n2}與${n3 || n1}強勢分開掙扎玉腿並扣緊雪肩，數雙炙熱唇掌同時覆上雪白脖頸、鎖骨與微立紅櫻吮咬啃噬，在冰肌玉骨上烙滿紅紫痕跡。`
-      );
+      paragraphs.push(pickFreshVariant("fv_m_p2", [
+        `「這般如寒梅映雪的絕色玉骨，獨賞豈不可惜？」${n2}執起一縷散落青絲輕嗅，眸光暗紅迷狂，「${victimIsTop ? "聽聞平日向來高傲居上，今夜倒要親眼瞧瞧在我們幾人掌下如何折腰綻淚、滿腹承歡。" : "這雙含恨微濕的異彩明眸，可比滿城春色更令人心醉神迷、難以自拔。"}」${botName}冷眸如霜，字字淬血：「${allAggNames}，你們這群卑劣無恥之徒，只要我尚留一息，來日必教爾等灰飛煙滅！」${n1}低笑著抬起他蒼白下頷：「既這般烈性，今宵便由我先折這枝孤梅，其後再逐一共享！」裂帛聲接連炸響，華貴錦袍與中衣頃刻碎落榻畔，${n2}與${n3 || n1}強勢分開掙扎玉腿並扣緊雪肩，數雙炙熱唇掌同時覆上雪白脖頸、鎖骨與微立紅櫻吮咬啃噬，在冰肌玉骨上烙滿紅紫痕跡。`,
+        `「九州難尋的清貴絕色如今盡在掌中，自當幾人一同仔細品嚐。」${n2}冰涼指節掠過微顫耳垂低笑，「${victimIsTop ? "平日傲視群雄的攻君落入此間，不知同時受我們幾人折腰貫穿時，還能強撐幾分體面？" : "越是冷傲不屈的眸光，在我們幾人掌下染滿淚霧時便越發銷魂蝕骨。"}」${botName}偏頭冷斥：「${allAggNames}，爾等鼠輩行此禽獸之舉，來日我必親手將你們碎屍萬段！」${n1}不怒反笑，抬指拭去他唇角血絲：「好一張淬毒的冷唇，今夜便由我開頭，再讓諸位兄弟輪番享用！」刺耳裂帛聲連響，華服錦袍瞬間零落床畔，${n2}與${n3 || n1}牢牢鉗制住掙動肩腕與修長雙腿，多張滾燙薄唇齊落胸膛鎖骨與乳尖肆虐啃咬，白玉身軀很快綻滿刺目紅紫印記。`
+      ]));
 
       // Paragraph 3: Captor 1 forced opening & first penetration (Top & Bottom vivid sensations) (~285 chars)
       const multiBreak = bottomLosesChuzi
         ? `守身多年的冰清處子防線竟在群影圍困下被粗暴撕裂，銳痛貫腹，一縷刺目落紅頓時沿緊繃幽口緩緩滲出！`
         : `緊縮抗拒的幽深秘徑遭硬生生撞開擠滿，每一寸脆弱軟肉都被灼熱粗硬無情撐裂貼緊！`;
-      paragraphs.push(
-        `殘酒與冷香脂膏潑落緊閉股縫激起一陣冷顫，${n1}兩指蠻橫撬開窄口草草抽插撐開，逼得${botName}額角滲汗痛呼：「呃啊……滾開……拿出去……」未待後方軟化，${n1}已雙眼發紅地將粗熱昂揚抵住顫抖幽口，沉腰使盡全力一挺到底！${multiBreak}對率先破關的${n1}而言，剛一沒入便被滾燙緊窒到極點的柔嫩內壁死死箍緊吸附，折辱高嶺之花的扭曲快意直竄脊髓，爽得他低哼著扣緊細腰一路頂進最深；而被強行貫穿的${botName}只覺下腹如遭燒紅鐵刃鑿穿，劇痛與窒息屈辱同時炸開，發出一聲淒厲破碎的痛喊：「啊——！痛……滾出去……要裂開了……！」`
-      );
+      paragraphs.push(pickFreshVariant("fv_m_p3", [
+        `殘酒與冷香脂膏潑落緊閉股縫激起一陣冷顫，${n1}兩指蠻橫撬開窄口草草抽插撐開，逼得${botName}額角滲汗痛呼：「呃啊……滾開……拿出去……」未待後方軟化，${n1}已雙眼發紅地將粗熱昂揚抵住顫抖幽口，沉腰使盡全力一挺到底！${multiBreak}對率先破關的${n1}而言，剛一沒入便被滾燙緊窒到極點的柔嫩內壁死死箍緊吸附，折辱高嶺之花的扭曲快意直竄脊髓，爽得他低哼著扣緊細腰一路頂進最深；而被強行貫穿的${botName}只覺下腹如遭燒紅鐵刃鑿穿，劇痛與窒息屈辱同時炸開，發出一聲淒厲破碎的痛喊：「啊——！痛……滾出去……要裂開了……！」`,
+        `冰冷酒液與香膏淋過緊縮股間惹得玉軀直顫，${n1}毫不容情地硬塞兩指在窄口胡亂抽撐，激得${botName}咬牙痛罵：「滾出去……別碰我……」尚不等緊窒秘道軟化，${n1}已按耐不住將脹硬灼熱的男根抵上紅嫩入口，發狠沉腰一舉貫入最深處！${multiBreak}搶佔頭籌的${n1}頓被灼熱如火、緊窒欲窒的嫩肉層層箍咬絞吸，那份凌虐絕色名士的病態快感直衝天靈，惹得他粗喘低吼；而在群目環伺下遭硬生生破開填實的${botName}只覺下腹被燒紅長釘生鑿到底，撕裂劇痛與無盡恥辱轟然爆裂，仰頸發出一聲泣血痛呼：「呃啊——！好痛……放開……滾出去……！」`
+      ]));
 
       // Paragraph 4: Captor 1 relentless assault, Captor 2 teasing & first deep internal creampie (~260 chars)
-      paragraphs.push(
-        `密集沉重的肉體拍擊聲很快迴盪暗閣，${n1}雙掌鉗緊纖韌腰窩大開大合地在緊熱甬道間狂暴抽插，每一次重撞皆逼得${botName}仰起雪頸、清淚滑落鬢邊。一旁的${n2}則俯身榻畔，修長手指摩挲著他被咬紅的唇瓣與淚眼，語聲低啞而殘酷：「瞧他含恨哭喘的模樣多麼勾人魂魄，快些讓位與我也好好嘗嘗。」在${n1}數十下疾驟深頂後，被緊熱嫩壁絞得神魂俱醉的${n1}終於滾出一聲粗啞低吼，死按顫抖腰臀頂至盡頭，滾燙濃稠的精液一股接一股毫無保留地全數噴射進${botName}體內最深處，燙得他小腹劇縮哀喘：「呃啊……別射在裡頭……好燙……！」`
-      );
+      paragraphs.push(pickFreshVariant("fv_m_p4", [
+        `密集沉重的肉體拍擊聲很快迴盪暗閣，${n1}雙掌鉗緊纖韌腰窩大開大合地在緊熱甬道間狂暴抽插，每一次重撞皆逼得${botName}仰起雪頸、清淚滑落鬢邊。一旁的${n2}則俯身榻畔，修長手指摩挲著他被咬紅的唇瓣與淚眼，語聲低啞而殘酷：「瞧他含恨哭喘的模樣多麼勾人魂魄，快些讓位與我也好好嘗嘗。」在${n1}數十下疾驟深頂後，被緊熱嫩壁絞得神魂俱醉的${n1}終於滾出一聲粗啞低吼，死按顫抖腰臀頂至盡頭，滾燙濃稠的精液一股接一股毫無保留地全數噴射進${botName}體內最深處，燙得他小腹劇縮哀喘：「呃啊……別射在裡頭……好燙……！」`,
+        `沉悶刺耳的肉體撞擊混著滑膩水聲炸滿暗室，${n1}扣緊汗濕腰肢如狂風驟雨般大開大合深鑿，撞得${botName}全身發顫、眼尾清淚不斷滑入青絲。守候榻側的${n2}惡意捏住他微紅下頷迫其看向自己，嗓音陰沉痴狂：「這般含淚強忍的絕色風情，可別叫你一人佔盡，快些退開換我來開拓！」連番數十記猛烈深撞後，被濕緊軟肉瘋狂絞吸的${n1}終於低吼失控，鎖死微抖細腰狠頂入最深，將滾沸濃精一波接一波全數傾瀉進腹腔最底，燙得${botName}驚喘顫抖：「唔啊……滾出去……別射進來……太燙了……！」`
+      ]));
 
       // Paragraph 5: Captor 2 seamless relay penetration (+ optional Captor 3) + Captive Theme / Phys / Lewd Overlay (~330 chars)
       const thirdWave = n3
@@ -1523,19 +1957,23 @@ const NarrativeEngine = (() => {
       const capOverlayMulti = buildCaptiveThemeProse(captiveThemeObj, true, rawAggs, botName, npPosObj);
       const capPhysMulti = buildPhysiologyProse(n1, botName, victimObj, true);
       const capLewdMulti = buildLewdReactionProse(agg1, victimObj, n1, botName, true);
-      paragraphs.push(
-        `未待他緩過半口氣，${n1}甫退開、紅腫幽口正「汩汩」湧出第一股滾燙白濁之際，早已按捺不住的${n2}便一把抬高他發軟玉腿架上肩頭，扶著滾燙昂揚沿著滿溢熱精的濕滑秘口長驅直入到底！濃稠精水隨著疾驟抽送發出羞恥清晰的「噗嗤」水聲——前人留下的滿腔熱精宛如最靡麗的潤滑，緊熱發顫的軟肉死死吸附著${n2}，爽得他眼眶發紅加倍狠頂；而連續承受毫無間歇貫穿與深處紅心重碾的${botName}神志徹底崩潰，強撐的斥罵全碎成哭腔顫吟：「唔啊啊……已經滿了……別再進來了……求……停下……」${capOverlayMulti}${capPhysMulti}${capLewdMulti}`
-      );
+      const multiRelayLead = pickFreshVariant("fv_m_p5", [
+        `未待他緩過半口氣，${n1}甫退開、紅腫幽口正「汩汩」湧出第一股滾燙白濁之際，早已按捺不住的${n2}便一把抬高他發軟玉腿架上肩頭，扶著滾燙昂揚沿著滿溢熱精的濕滑秘口長驅直入到底！濃稠精水隨著疾驟抽送發出羞恥清晰的「噗嗤」水聲——前人留下的滿腔熱精宛如最靡麗的潤滑，緊熱發顫的軟肉死死吸附著${n2}，爽得他眼眶發紅加倍狠頂；而連續承受毫無間歇貫穿與深處紅心重碾的${botName}神志徹底崩潰，強撐的斥罵全碎成哭腔顫吟：「唔啊啊……已經滿了……別再進來了……求……停下……」`,
+        `不給半分喘息之機，${n1}剛撤出而充血紅腫的秘穴猶在湧溢白濁，眼底燃火的${n2}已鐵掌扣住雪臀將人拖回身前，扶著粗熱硬挺踩著前人留下的滑膩濃精毫無阻滯地狠插到底！每一記兇猛進退皆搗出大片濃稠精水與羞恥「噗嗤」水響——裹著滾燙白濁卻依然緊咬收縮的柔嫩內壁把${n2}夾得神魂欲醉、狠命重鑿敏感紅心；接連遭兩人無情撐滿貫穿的${botName}防線土崩瓦解，嘶啞斥罵徹底碎作絕望淚吟：「啊嗯……裡頭兜不住了……不要再頂了……求求……停下……」`
+      ]);
+      paragraphs.push(`${multiRelayLead}${capOverlayMulti}${capPhysMulti}${capLewdMulti}`);
 
       // Paragraph 6: Overwhelming multi-captor climax & final internal creampie (~240 chars)
-      paragraphs.push(
-        `${thirdWave}前後左右無處可逃的滅頂感官風暴終於擊潰身體最後一道堤防，${botName}無力仰起滿是紅痕的雪頸，爆出一聲沙啞淒艷的高亢哭吟：「呃啊啊——！！不行了……要……唔啊——！」修長玉軀如離水之魚般劇烈弓起抽搐，在無法自控的極致羞辱高潮裡，前端顫抖噴灑出數股熾白濁液濺落平坦小腹！最後深埋其中的${n3 || n2}被瘋狂絞緊的嫩壁榨乾最後自持，死按癱軟腰肢狠狠頂至最盡頭，低吼著將最後一大股滾燙濃精盡數澆灌進腹腔深處！`
-      );
+      paragraphs.push(pickFreshVariant("fv_m_p6", [
+        `${thirdWave}前後左右無處可逃的滅頂感官風暴終於擊潰身體最後一道堤防，${botName}無力仰起滿是紅痕的雪頸，爆出一聲沙啞淒艷的高亢哭吟：「呃啊啊——！！不行了……要……唔啊——！」修長玉軀如離水之魚般劇烈弓起抽搐，在無法自控的極致羞辱高潮裡，前端顫抖噴灑出數股熾白濁液濺落平坦小腹！最後深埋其中的${n3 || n2}被瘋狂絞緊的嫩壁榨乾最後自持，死按癱軟腰肢狠狠頂至最盡頭，低吼著將最後一大股滾燙濃精盡數澆灌進腹腔深處！`,
+        `${thirdWave}四面八方湧來的凌虐與強制刺激終究徹底瓦解軀體自控，${botName}淚眼失焦、無助仰起斑駁紅痕的脖頸，發出一聲撕裂夜色的淒艷高吟：「唔啊啊——！！不要……別再灌進來了……啊——！」清瘦玉軀劇烈反弓抽搐，在屈辱與崩潰交織的強制高潮中，前端失控吐出數股熾白愛液濺亮小腹；深埋其內的${n3 || n2}被痙攣嫩肉絞得脊骨發麻，鐵臂死按顫抖腰臀狠頂到底，伴著粗重悶吼把最後一大股灼熱白濁盡數傾瀉灌滿腹心！`
+      ]));
 
       // Paragraph 7: Mixed semen outflow visuals & tragic Haitang beauty tableau (~210 chars)
-      paragraphs.push(
-        `漫長得令人窒息的暗夜折磨終於暫歇。${gangPhrase}意猶未盡地抽身整衣，被${rawAggs.length}人輪番強行貫穿內射的柔嫩後穴早已紅腫微張得合不攏口，混雜著多名掠奪者滾燙濃稠的乳白精液${bottomLosesChuzi ? "與幾絲刺目落紅" : ""}頓時像潰堤般「汩汩」湧流而出，順著汗濕打顫的大腿內側一路淌落浸濕暗紅錦褥。幽紅燭影之下，${botName}無力側蜷榻間，從鎖骨、雪胸到纖腰處處綻滿青紫指印與交錯齒痕，小腹與腿間盡數沾滿黏膩白濁，淒艷得令人心碎。`
-      );
+      paragraphs.push(pickFreshVariant("fv_m_p7", [
+        `漫長得令人窒息的暗夜折磨終於暫歇。${gangPhrase}意猶未盡地抽身整衣，被${rawAggs.length}人輪番強行貫穿內射的柔嫩後穴早已紅腫微張得合不攏口，混雜著多名掠奪者滾燙濃稠的乳白精液${bottomLosesChuzi ? "與幾絲刺目落紅" : ""}頓時像潰堤般「汩汩」湧流而出，順著汗濕打顫的大腿內側一路淌落浸濕暗紅錦褥。幽紅燭影之下，${botName}無力側蜷榻間，從鎖骨、雪胸到纖腰處處綻滿青紫指印與交錯齒痕，小腹與腿間盡數沾滿黏膩白濁，淒艷得令人心碎。`,
+        `無邊暗夜的群掠折辱總算畫下休止。${gangPhrase}滿目饜足地先後抽身退開，被${rawAggs.length}人輪番蠻橫灌滿的嬌嫩秘口早腫得微敞難合，交雜著數人灼熱濃稠的乳白精液${bottomLosesChuzi ? "與數縷艷麗落紅" : ""}隨即一縷接一縷「汩汩」淌落，沿著汗濕雪白的大腿內側蔓延浸透猩紅錦單。殘燭映亮榻上無力微顫的清絕身影，玉軀上下盡是青紫指痕、紅梅齒印與大片白濁，破敗卻淒美得驚心動魄。`
+      ]));
 
       // Paragraph 8: Bitter dark aftermath, blood oath & pregnancy outcome (~195 chars)
       const pctText = Math.round((pregChance || 0.2) * 100);
@@ -1545,9 +1983,10 @@ const NarrativeEngine = (() => {
       const pregText = conceived
         ? `更令人心底發寒的是，就在這場多人輪番強迫內射裡（受孕判定 ${pctText}%${victimIsTop ? " · 縱為攻方亦難免受孕" : ""}），「${bioFatherName}」的一粒命運孽種竟悄然在${botName}腹中落地生根，成為血淚劫餘秘胎！`
         : (receiverPregnant ? `（所幸原有胎脈竭力護持未致墜落。）` : (receiverOverAge ? `（已逾適孕之齡，未添孽緣血脈。）` : `（本次遭 ${rawAggs.length} 人輪番強迫內射受孕判定 ${pctText}%，所幸未受孕。）`));
-      paragraphs.push(
-        `${firstTag}【暗夜奇恥 · 銘心血仇】${allAggNames}冷笑著丟下威脅後重新落鎖離去。暗閣重歸寂靜，${botName}強撐發顫玉臂將碎裂中衣攏回滿是紅痕與污濁的身軀，指尖攥血卻不再流一滴軟淚。窗外冷雨依舊，今宵血恥與「${allAggNames}」之名已如烙鐵般深印骨髓——此仇不報，誓不為人！${pregText}`
-      );
+      paragraphs.push(pickFreshVariant("fv_m_p8", [
+        `${firstTag}【暗夜奇恥 · 銘心血仇】${allAggNames}冷笑著丟下威脅後重新落鎖離去。暗閣重歸寂靜，${botName}強撐發顫玉臂將碎裂中衣攏回滿是紅痕與污濁的身軀，指尖攥血卻不再流一滴軟淚。窗外冷雨依舊，今宵血恥與「${allAggNames}」之名已如烙鐵般深印骨髓——此仇不報，誓不為人！${pregText}`,
+        `${firstTag}【暗夜奇恥 · 刻骨死仇】${allAggNames}戲謔留下幾句囚愛狂言，隨後反鎖重門揚長而去。死寂暗室內，${botName}強忍劇痛扯過殘破衣衫遮住滿身青紫與殘濁，淚痕已乾而眼底冷焰焚天。雨聲敲窗不絕，他默念著「${allAggNames}」之名立誓：來日破籠之際，必叫爾等血償今夜每一分折辱！${pregText}`
+      ]));
     }
 
     return {

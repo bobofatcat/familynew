@@ -5423,6 +5423,7 @@ const GameUI = (() => {
         || (n.temperament || "").includes(q)
         || (n.hairstyle || "").includes(q)
         || (OCCUPATION_CATALOG[n.occId]?.name || "").includes(q)
+        || (n.careerTitle || "").includes(q)
         || (n.origin && n.origin.name.includes(q))
         || (n.traits || []).some(t => t.includes(q))
         || (n.skills || []).some(t => t.includes(q))
@@ -5602,6 +5603,7 @@ const GameUI = (() => {
                     ${n.clanTie && n.clanTie.clanId ? `<span class="pill pill-plum">${esc(n.clanTie.clanName || "名門")}·${esc(n.clanTie.label || "淵源")}</span>` : ""}
                     <span class="pill pill-plum">${n.role}</span>
                     <span class="pill pill-cyan">${esc(occ.name)}</span>
+                    ${n.careerTitle ? `<span class="pill pill-jade">${esc(n.careerTitle)}</span>` : ""}
                     <span class="pill ${rsDir.archetype.pillClass}">${esc(rsDir.archetype.name)}</span>
                     <span class="pill ${vNpc.pillClass}">${esc(qingguanTag)}</span>
                     <span class="pill">${n.met ? n.relation : "素昧平生"}</span>
@@ -5739,6 +5741,7 @@ const GameUI = (() => {
             ${npc.clanTie && npc.clanTie.clanId ? `<span class="pill pill-plum">${esc(npc.clanTie.clanName || "名門")}·${esc(npc.clanTie.label || "淵源")}</span>` : ""}
             <span class="pill pill-plum">${npc.role}</span>
             <span class="pill pill-cyan">${esc(occ.name)}</span>
+            ${npc.careerTitle ? `<span class="pill pill-jade">成就·${esc(npc.careerTitle)}</span>` : ""}
             <span class="pill ${vNpc.pillClass}">${esc(vNpc.label)}</span>
             <span class="pill pill-gold">${npc.met ? npc.relation : "素昧平生"}</span>
             ${!npc.alive ? `<span class="pill pill-crimson">已故 · 伏誅</span>` : ""}
