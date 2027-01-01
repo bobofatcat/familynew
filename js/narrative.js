@@ -2012,7 +2012,7 @@ const NarrativeEngine = (() => {
     const isHomeKid = c => !!(c && c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.abductedByNpcId);
     const isClanKid = c => !!(c && c.alive && !c.expelled);
     const isBioKin = (a, b) => (typeof GameEngine !== "undefined" && GameEngine.isBiologicalKinPair) ? GameEngine.isBiologicalKinPair(a, b) : false;
-    const isRomEligible = n => isFreeLive(n) && n.met && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !isBioKin(p, n) && !n.spouseNpcId && !n.fianceNpcId && !(n.bondIntent === "friendship" && !n.isSpouse && !n.isSideConsort) && !(n.isSwornBrother && !n.isSpouse && !n.isSideConsort && n.bondIntent !== "romance" && !n.loveToken && (n.romance || 0) < 35) && (!pureLockedGlobal || n.isSpouse) && (n.isSpouse || n.isSideConsort || (n.romance || 0) >= 20);
+    const isRomEligible = n => isFreeLive(n) && n.met && !isBloodFeud(n) && n.occId !== "occ_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !isBioKin(p, n) && !n.spouseNpcId && !n.fianceNpcId && !(n.bondIntent === "friendship" && !n.isSpouse && !n.isSideConsort) && !(n.isSwornBrother && !n.isSpouse && !n.isSideConsort && n.bondIntent !== "romance" && !n.loveToken && (n.romance || 0) < 35) && (!pureLockedGlobal || n.isSpouse) && (n.isSpouse || n.isSideConsort || (n.romance || 0) >= 20);
     const romPool = state.npcs.filter(isRomEligible).sort((a, b) => (b.romance || 0) - (a.romance || 0) || (b.affinity || 0) - (a.affinity || 0));
     const topRom = romPool[0] || null;
     const secondRom = romPool[1] || null;
@@ -2033,7 +2033,7 @@ const NarrativeEngine = (() => {
     const aliveKid = state.children.find(isHomeKid) || null;
     const adultChild = state.children.find(c => isHomeKid(c) && c.age >= 16) || null;
     const unmarriedAdultChild = state.children.find(c => isHomeKid(c) && c.age >= 16 && (!c.spouseName || (c.spouseWidowed && !c.isPureLove))) || null;
-    const mainPartnerClan = (mainPartner && mainPartner.clanId && mainPartner.clanId !== "clan_bandit")
+    const mainPartnerClan = (mainPartner && mainPartner.clanId && mainPartner.occId !== "occ_bandit")
       ? (state.clans.find(c => c.id === mainPartner.clanId) || null)
       : null;
     const hasActivePalaceConsort = (state.palaceConsorts || []).some(pc => pc.alive !== false);
@@ -5633,16 +5633,16 @@ const NarrativeEngine = (() => {
     // Unmet NPC candidates strictly respect social-stratum accessibility so commoners cannot bypass stratum locks via bridge/reunion events
     const isStratumOk = n => !!(n && (n.met || !(typeof GameEngine !== "undefined" && GameEngine.canAccessNpcStratum) || GameEngine.canAccessNpcStratum(n, state).allowed));
     const crisisNpcEv = state.npcs.find(n => n.alive && !isBloodFeud(n) && ((n.abductedByNpcId && !n.captiveIndefinite) || (n.imprisonedMonths || 0) > 0)) || null;
-    const rescueCandPool = state.npcs.filter(n => n.alive && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && isStratumOk(n) && (n.met || n.followed || (n.age || 20) <= 42));
+    const rescueCandPool = state.npcs.filter(n => n.alive && !isBloodFeud(n) && n.occId !== "occ_bandit" && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && isStratumOk(n) && (n.met || n.followed || (n.age || 20) <= 42));
     const rescueCandidateNpc = crisisNpcEv || (rescueCandPool.length ? pick(rescueCandPool) : null);
     const aggPoolAll = state.npcs.filter(n => n.alive && !n.isSpouse && !n.isSideConsort && !n.isSwornBrother && !n.isRetainer && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && (n.affinity || 0) < 35 && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.role === "攻" || n.role === "互攻"));
-    const banditAggPool = aggPoolAll.filter(n => n.occId === "occ_bandit" || n.occId === "occ_thug" || n.clanId === "clan_bandit");
+    const banditAggPool = aggPoolAll.filter(n => n.occId === "occ_bandit" || n.occId === "occ_thug" || n.occId === "occ_bandit");
     const nobleAggPool = aggPoolAll.filter(n => ["occ_noble", "occ_official", "occ_general"].includes(n.occId));
     const abductorNpc = banditAggPool.length ? pick(banditAggPool) : (aggPoolAll.length ? pick(aggPoolAll) : null);
     const framerNpc = nobleAggPool.length ? pick(nobleAggPool) : (aggPoolAll.length ? pick(aggPoolAll) : null);
     const forcedSuitorNpc = nobleAggPool.find(n => !n.spouseNpcId && !n.fianceNpcId) || nobleAggPool[0] || aggPoolAll[0] || null;
     const curSwornCntEv = state.npcs.filter(n => n.alive && n.isSwornBrother).length;
-    const swornCandPool = state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && !n.isSwornBrother && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && (n.affinity || 0) >= 35 && (n.clanId !== "clan_bandit" || state.revenge?.resolved || (n.affinity || 0) >= 85));
+    const swornCandPool = state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && !n.isSwornBrother && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && (n.affinity || 0) >= 35 && (n.occId !== "occ_bandit" || state.revenge?.resolved || (n.affinity || 0) >= 85));
     const swornCandNpc = swornCandPool.length ? pick(swornCandPool) : null;
     const rescueAllyNpc = state.npcs.find(n => isFreeLive(n) && !isBloodFeud(n) && (n.isSwornBrother || n.isSpouse || n.isSideConsort || (n.met && (n.affinity || 0) >= 60))) || null;
 
@@ -5657,37 +5657,37 @@ const NarrativeEngine = (() => {
       || state.children.find(c => isHomeKid(c) && !c.abductedByNpcId && c.age >= 12 && !c.pregnancy && Array.isArray(c.traits) && c.traits.includes("體有異香"))
       || state.children.find(c => isHomeKid(c) && !c.abductedByNpcId && c.age >= 12 && !c.pregnancy)
       || null;
-    const childPeerPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && (n.age || 20) >= 16 && (n.age || 20) <= 32);
+    const childPeerPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.occId !== "occ_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && (n.age || 20) >= 16 && (n.age || 20) <= 32);
     const childSwornPeerPool = teenOrAdultChild ? childPeerPool.filter(n => !isBioKin(teenOrAdultChild, n)) : childPeerPool;
     const childPeerNpc = childSwornPeerPool.length ? pick(childSwornPeerPool) : null;
     const childLovePeerPool = unmarriedAdultChild ? childPeerPool.filter(n => !n.isRetainer && !n.isSwornBrother && !n.spouseNpcId && !n.fianceNpcId && !n.pregnancy && !n.loveToken && (n.romance || 0) < 35 && !isBioKin(unmarriedAdultChild, n) && (unmarriedAdultChild.role === "攻" ? n.role !== "攻" : (unmarriedAdultChild.role === "受" ? n.role !== "受" : true))) : [];
     const childLovePeerNpc = childLovePeerPool.length ? pick(childLovePeerPool) : null;
     const spouseEventTarget = spousePool.length ? pick(spousePool) : null;
-    const spouseWithClan = spousePool.find(n => n.clanId && n.clanId !== "clan_bandit" && n.clanId !== "clan_market") || null;
+    const spouseWithClan = spousePool.find(n => n.clanId && n.occId !== "occ_bandit" && n.clanId !== "clan_nosurname" && n.clanId !== "clan_market") || null;
     const activePalaceConsort = (state.palaceConsorts || []).find(pc => pc.alive !== false) || null;
     const activeCadetHouse = (state.cadetHouses || []).length ? pick(state.cadetHouses) : null;
     const activeRetiredElder = (state.retiredElders || []).find(e => e.alive !== false) || null;
-    const aidFriendPool = state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && !isBioKin(p, n) && n.clanId !== "clan_bandit" && (n.affinity || 0) >= 35);
+    const aidFriendPool = state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && !isBioKin(p, n) && n.occId !== "occ_bandit" && (n.affinity || 0) >= 35);
     const aidFriendNpc = aidFriendPool.length ? pick(aidFriendPool) : null;
     const rivalEventPool = state.npcs.filter(n => isFreeLive(n) && n.met && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && !isBioKin(p, n) && ((n.affinity || 0) <= -15 || n.relation === "血仇宿敵"));
     const rivalEventNpc = rivalEventPool.length ? pick(rivalEventPool) : null;
     const moonVowTarget = topRom && isFreeLive(topRom) && (topRom.romance || 0) >= 40 ? topRom : null;
     const rainShelterTarget = topRom && isFreeLive(topRom) && (topRom.romance || 0) >= 35 ? topRom : null;
-    const crossroadsPool = pureLockedGlobal ? [] : state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isSwornBrother && !n.spouseNpcId && !n.fianceNpcId && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !isBioKin(p, n) && !n.bondIntent && (n.affinity || 0) >= 45);
+    const crossroadsPool = pureLockedGlobal ? [] : state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && n.occId !== "occ_bandit" && !n.isSpouse && !n.isSideConsort && !n.isSwornBrother && !n.spouseNpcId && !n.fianceNpcId && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !isBioKin(p, n) && !n.bondIntent && (n.affinity || 0) >= 45);
     const crossroadsNpc = crossroadsPool.length ? pick(crossroadsPool) : null;
     const swornFreePool = state.npcs.filter(n => isFreeLive(n) && n.isSwornBrother && !isBloodFeud(n));
     const swornFreeNpc = swornFreePool.length ? pick(swornFreePool) : null;
     const healerPool = state.npcs.filter(n => isFreeLive(n) && n.occId === "occ_healer" && !isBloodFeud(n));
     const townHealerNpc = healerPool.length ? pick(healerPool) : null;
-    const reunionPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && !isBioKin(p, n) && isStratumOk(n) && (n.age || 22) <= 45);
+    const reunionPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.occId !== "occ_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && !isBioKin(p, n) && isStratumOk(n) && (n.age || 22) <= 45);
     const reunionNpc = reunionPool.length ? pick(reunionPool) : null;
     const lanternCompNpc = rainShelterTarget || aidFriendNpc || swornFreeNpc || null;
     const lanternCompIsRom = !!(lanternCompNpc && rainShelterTarget && lanternCompNpc.id === rainShelterTarget.id);
-    const mentorMasterPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !isBioKin(p, n) && (!contestChild || !isBioKin(contestChild, n)) && isStratumOk(n) && ((n.stats?.lit || 0) >= 65 || (n.stats?.mar || 0) >= 65));
+    const mentorMasterPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.occId !== "occ_bandit" && !n.isSpouse && !n.isSideConsort && !isBioKin(p, n) && (!contestChild || !isBioKin(contestChild, n)) && isStratumOk(n) && ((n.stats?.lit || 0) >= 65 || (n.stats?.mar || 0) >= 65));
     const mentorMasterNpc = mentorMasterPool.length ? pick(mentorMasterPool) : null;
-    const officialPeerPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && isStratumOk(n) && (n.occId === "occ_official" || n.occId === "occ_noble"));
+    const officialPeerPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.occId !== "occ_bandit" && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && isStratumOk(n) && (n.occId === "occ_official" || n.occId === "occ_noble"));
     const officialPeerNpc = officialPeerPool.length ? pick(officialPeerPool) : null;
-    const martialPeerPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && (!contestChild || !isBioKin(contestChild, n)) && isStratumOk(n) && (n.occId === "occ_general" || (n.stats?.mar || 0) >= 62));
+    const martialPeerPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.occId !== "occ_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && (!contestChild || !isBioKin(contestChild, n)) && isStratumOk(n) && (n.occId === "occ_general" || (n.stats?.mar || 0) >= 62));
     const martialPeerNpc = martialPeerPool.length ? pick(martialPeerPool) : null;
 
     const lifeDramaEvents = [
@@ -6439,7 +6439,7 @@ const NarrativeEngine = (() => {
       const frdStageCands = (state.npcs || []).filter(n => {
         if (!n.alive || !n.met || n.abductedByNpcId || (n.imprisonedMonths || 0) > 0 || isBloodFeud(n) || n.marriedToChildId || n.isPriorGenElder || n.relation === "先代長輩" || isBioKin(p, n)) return false;
         if (!(n.isSpouse || n.isSideConsort || n.isRetainer || n.isSwornBrother) && GameEngine.canAccessNpcStratum && !GameEngine.canAccessNpcStratum(n, state).allowed) return false;
-        if (n.clanId === "clan_bandit" && !(state.revenge && state.revenge.resolved) && (n.affinity || 0) < 85) return false;
+        if (n.occId === "occ_bandit" && !(state.revenge && state.revenge.resolved) && (n.affinity || 0) < 85) return false;
         const fs = GameEngine.getFriendshipStage(n);
         return !!(fs && !fs.isTaboo && !fs.isHostileBandit && fs.nextEventStage);
       });
@@ -6491,7 +6491,7 @@ const NarrativeEngine = (() => {
     const canMeetWorkNpc = n => (typeof GameEngine !== "undefined" && GameEngine.canAccessNpcStratum) ? GameEngine.canAccessNpcStratum(n, state).allowed : true;
     const isWorkBioKin = n => (typeof GameEngine !== "undefined" && GameEngine.isPlayerBioKin) ? GameEngine.isPlayerBioKin(n, state) : false;
     const isWorkBloodFeud = n => !!(n && n.relation === "血仇宿敵" && (n.affinity || 0) < 20);
-    const baseWorkPool = (state.npcs || []).filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !isWorkBloodFeud(n) && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !isWorkBioKin(n) && canMeetWorkNpc(n));
+    const baseWorkPool = (state.npcs || []).filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !isWorkBloodFeud(n) && n.occId !== "occ_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !isWorkBioKin(n) && canMeetWorkNpc(n));
     const culturedWorkPool = baseWorkPool.filter(n => ["occ_noble", "occ_official", "occ_storyteller", "occ_pawnbroker", "occ_healer", "occ_courtesan", "occ_graincloth"].includes(n.occId));
     const scholarPool = culturedWorkPool.length ? culturedWorkPool : baseWorkPool;
     const patronNpc = scholarPool.length ? pick(scholarPool) : null;
@@ -7560,7 +7560,7 @@ const NarrativeEngine = (() => {
     const pref = (state.prefectures || []).find(pr => pr.id === state.currentPrefId) || (state.prefectures || [])[0];
     const prefName = pref ? pref.name : "郡城";
     const spouses = (state.npcs || []).filter(n => n.alive && (n.isSpouse || n.isSideConsort));
-    const closeFriend = (state.npcs || []).find(n => n.alive && n.followed && n.met && !(n.clanId === "clan_bandit" && !state.revenge?.resolved));
+    const closeFriend = (state.npcs || []).find(n => n.alive && n.followed && n.met && !(n.occId === "occ_bandit" && !state.revenge?.resolved));
     const companionName = spouses.length ? spouses[0].name : (closeFriend ? closeFriend.name : null);
     const livingKids = (state.children || []).filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace);
     const familyPhrase = companionName

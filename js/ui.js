@@ -33,6 +33,10 @@ const GameUI = (() => {
     peopleTemp: "all",
     peopleClan: "all",
     peopleSort: "affinity",
+    clanSearch: "",
+    clanScope: "all",
+    clanSort: "members",
+    clanLimit: 60,
     chronicleMemSearch: "",
     chronicleMemType: "all",
     chroniclePregOnly: false,
@@ -80,6 +84,35 @@ const GameUI = (() => {
   };
 
   const $ = (id) => document.getElementById(id);
+
+  // Count living NPCs per clanId for fast sorting and badge display across UI panels
+  function buildClanMemberMap(st) {
+    const map = new Map();
+    (st && Array.isArray(st.npcs) ? st.npcs : []).forEach(n => {
+      if (!n || !n.alive) return;
+      const cid = n.clanId || "clan_nosurname";
+      if (!map.has(cid)) map.set(cid, []);
+      map.get(cid).push(n);
+    });
+    return map;
+  }
+
+  // Sort clan options so allied, high-relation, and multi-member surname families appear first
+  function sortClansForPicker(st, clans) {
+    const memMap = buildClanMemberMap(st);
+    return (clans || []).slice().sort((a, b) => {
+      const aNo = a.isNoSurname ? 1 : 0;
+      const bNo = b.isNoSurname ? 1 : 0;
+      if (aNo !== bNo) return aNo - bNo;
+      const aAlly = (a.bloodPact ? 2 : 0) + (a.allied ? 1 : 0);
+      const bAlly = (b.bloodPact ? 2 : 0) + (b.allied ? 1 : 0);
+      if (bAlly !== aAlly) return bAlly - aAlly;
+      const aCnt = (memMap.get(a.id) || []).length;
+      const bCnt = (memMap.get(b.id) || []).length;
+      if (bCnt !== aCnt) return bCnt - aCnt;
+      return (b.power || 0) - (a.power || 0);
+    });
+  }
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -193,7 +226,7 @@ const GameUI = (() => {
       const isTabooCrt = !!(npc.marriedToChildId || npc.isPriorGenElder || npc.relation === "先代長輩" || GameEngine.isPlayerBioKin(npc, st));
       const hasMainCrt = st.npcs.some(n => n.alive && n.isSpouse);
       const pureBlockedCrt = GameEngine.isHeadPureLoveLocked(st) && hasMainCrt && !npc.isSpouse;
-      const hostileCrt = !!(npc.clanId === "clan_bandit" && !(st.revenge && st.revenge.resolved) && (npc.affinity || 0) < 85);
+      const hostileCrt = !!(GameEngine.isBanditNpc(npc) && !(st.revenge && st.revenge.resolved) && (npc.affinity || 0) < 85);
       const isTakenCrt = GameEngine.isNpcTakenByOther(npc, st);
       const isPlatonicSwornCrt = !!(npc.isSwornBrother && !npc.isSpouse && !npc.isSideConsort && npc.bondIntent !== "romance" && !npc.loveToken && !(npc.intimacyCount > 0) && (npc.romance || 0) < 35);
       const isFriendCrt = !!(npc.bondIntent === "friendship" && !npc.isSpouse && !npc.isSideConsort) || isTakenCrt || isPlatonicSwornCrt;
@@ -1900,7 +1933,7 @@ const GameUI = (() => {
     else if (m === "letters") { $("modal-title").textContent = "飛鴿傳書 · 往來帖箋"; setTabs([]); bodyEl.innerHTML = renderLettersBody(st); }
     else if (m === "map") { $("modal-title").textContent = "五季九州十三郡輿圖"; setTabs([]); bodyEl.innerHTML = renderMapBody(st); }
     else if (m === "gazette") { $("modal-title").textContent = `《京報》· ${st.gazette?.issue || ""}`; setTabs(["頭版論說與專電", "商情船期・戲碼廣告", "宮門抄・上諭奏摺", "文藝副刊"]); bodyEl.innerHTML = renderGazetteBody(st, uiState.activeTab); }
-    else if (m === "rankings") { $("modal-title").textContent = "九州群英榜單"; setTabs(["天下世家榜", "朝堂名臣榜", "絕代風華榜", "文武英才榜"]); bodyEl.innerHTML = renderRankingsTab(st, uiState.activeTab); }
+    else if (m === "rankings") { $("modal-title").textContent = "九州群英榜單"; setTabs(["天下世家榜", "朝堂名臣榜", "絕代風華榜", "文武英才榜"]); bodyEl.innerHTML = renderRankingsTab(st, uiState.activeTab); bindRankingsFilters(); }
     else if (m === "chronicle") { $("modal-title").textContent = "世家紀事冊 · 傳記匯出與輪迴底蘊"; setTabs(["紅塵溫存記憶", "全部世家履歷", "成就與結局圖鑑", "輪迴底蘊與電子書"]); bodyEl.innerHTML = renderChronicleTab(st, uiState.activeTab); bindChronicleFilters(); }
     else if (m === "settings") { $("modal-title").textContent = "設定、規則微調與本機存檔"; setTabs(["本機存檔與備份", "介面主題與規則微調"]); bodyEl.innerHTML = renderSettingsTab(st, uiState.activeTab); }
     else if (m === "overview") { $("modal-title").textContent = "世家總覽 · 快速入口"; setTabs([]); bodyEl.innerHTML = renderOverviewBody(st); }
@@ -2432,7 +2465,7 @@ const GameUI = (() => {
       const schoolLvM = st.mansion.school || 0;
       const curSeasonML = st.date.year * 10 + Math.ceil(st.date.month / 3);
       const lectureDone = st.masterLectureSeason === curSeasonML;
-      const npcMasters = st.npcs.filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && n.clanId !== "clan_bandit" && !GameEngine.isBloodFeudEnemy(n) && (n.isRetainer || n.isSpouse || n.isSideConsort || (n.met && (n.affinity || 0) >= 50)));
+      const npcMasters = st.npcs.filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !GameEngine.isBanditNpc(n) && !GameEngine.isBloodFeudEnemy(n) && (n.isRetainer || n.isSpouse || n.isSideConsort || (n.met && (n.affinity || 0) >= 50)));
       const aliveNpcKids = (st.npcChildren || []).filter(nc => nc.alive && !nc.graduated);
       const compStamp = st.date.year * 100 + st.date.month;
       const compDone = st.studyCompanionMonth === compStamp;
@@ -2577,7 +2610,7 @@ const GameUI = (() => {
                 const hasHall = (st.mansion.ancestral_hall || 0) >= 1;
                 const reformableFlaws = (c.flaws || []).filter(f => REFORMABLE_FLAWS.includes(f));
                 const childMarryAllowCrown = GameEngine.getSocialStatus(st).tier >= 3 || !!st.isRoyalKin;
-                const marryClans = st.clans.filter(cl => cl.id !== "clan_bandit" && (cl.relation || 0) >= -15 && (cl.id !== "clan_crown" || childMarryAllowCrown));
+                const marryClans = sortClansForPicker(st, st.clans.filter(cl => cl.id !== "clan_bandit" && (cl.relation || 0) >= -15));
                 const captorChildObj = c.abductedByNpcId ? st.npcs.find(x => x.id === c.abductedByNpcId && x.alive) : null;
                 const playerHeldByChildCap = !!(captorChildObj && st.player.abductedByNpcId === captorChildObj.id);
                 return `
@@ -2915,7 +2948,7 @@ const GameUI = (() => {
               const cl = st.clans.find(x => x.id === nc.clanId);
               const stage = GameEngine.getChildStageLabel(nc.age);
               const compSoc = GameEngine.getSocialStatus(st);
-              const reqCompTier = nc.clanId === "clan_crown" ? 3 : ((nc.clanId && nc.clanId !== "clan_bandit" && nc.clanId !== "clan_market") ? 1 : 0);
+              const reqCompTier = (nc.clanId && !GameEngine.isNoSurnameClan(nc.clanId)) ? 1 : 0;
               const compTierLock = compSoc.tier < reqCompTier;
               return `
                 <div class="sub-card" style="margin:0;">
@@ -3182,7 +3215,7 @@ const GameUI = (() => {
     `;
 
     if (sub1 === 0) {
-      const bgNpcCands = st.npcs.filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !n.pregnancy && (n.isRetainer || n.isSpouse || n.isSideConsort) && n.clanId !== "clan_bandit" && !GameEngine.isBloodFeudEnemy(n) && (n.stats?.mar || 0) >= 50).sort((a, b) => (b.stats?.mar || 0) - (a.stats?.mar || 0));
+      const bgNpcCands = st.npcs.filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !n.pregnancy && (n.isRetainer || n.isSpouse || n.isSideConsort) && !GameEngine.isBanditNpc(n) && !GameEngine.isBloodFeudEnemy(n) && (n.stats?.mar || 0) >= 50).sort((a, b) => (b.stats?.mar || 0) - (a.stats?.mar || 0));
       const bgChildCands = st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.abductedByNpcId && !c.pregnancy && c.age >= 15 && (c.stats?.mar || 0) >= 50).sort((a, b) => (b.stats?.mar || 0) - (a.stats?.mar || 0));
       const curBgKey = curBg ? `${curBg.type}:${curBg.id}` : "";
       const hasApoth = (st.mansion.warm_spring || 0) >= 1 || (st.mansion.main_hall || 0) >= 2 || st.shops.some(s => s.typeId === "shop_perfume");
@@ -3263,8 +3296,8 @@ const GameUI = (() => {
       const allBooks = ITEM_CATALOG.filter(i => i.type === "book");
       const schoolKidsL = st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.abductedByNpcId && c.age >= 5 && c.age <= 18);
       const autoOnCnt = schoolKidsL.filter(c => c.autoLibraryRead).length;
-      const advRetainers = retainers.filter(r => r.clanId !== "clan_bandit" && !r.abductedByNpcId && !(r.imprisonedMonths > 0) && !GameEngine.isBloodFeudEnemy(r) && !r.pregnancy && (r.stats?.sch || 0) >= 55);
-      const advClans = st.clans.filter(c => c.id !== "clan_bandit");
+      const advRetainers = retainers.filter(r => !GameEngine.isBanditNpc(r) && !r.abductedByNpcId && !(r.imprisonedMonths > 0) && !GameEngine.isBloodFeudEnemy(r) && !r.pregnancy && (r.stats?.sch || 0) >= 55);
+      const advClans = sortClansForPicker(st, st.clans.filter(c => c.id !== "clan_bandit"));
       const advCurTier = GameEngine.getSocialStatus(st).tier;
       const advDoneYr = st.advisorRecYear === st.date.year;
       return `
@@ -3288,7 +3321,7 @@ const GameUI = (() => {
                     ${Object.values(RETAINER_DUTIES).map(d => `<option value="${d.id}" ${(r.retainerDuty || "none") === d.id ? "selected" : ""}>${d.name} — ${d.desc.slice(0, 18)}……</option>`).join("")}
                   </select>
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    ${!r.recommendedOffice && r.clanId !== "clan_bandit" && !rFeud && Math.max(st.player.officialRank || 0, st.player.retiredOfficial?.rank || 0) >= 6 ? `<button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || r.pregnancy || rCrisis || st.resources.silver < 100 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.recommendForOffice('retainer','${r.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可保舉" : (rCrisis ? "身陷險境暫不出仕" : (r.pregnancy ? "孕期暫不出仕" : "保舉出仕 (100兩·4體力)"))}</button>` : ""}
+                    ${!r.recommendedOffice && !GameEngine.isBanditNpc(r) && !rFeud && Math.max(st.player.officialRank || 0, st.player.retiredOfficial?.rank || 0) >= 6 ? `<button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || r.pregnancy || rCrisis || st.resources.silver < 100 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.recommendForOffice('retainer','${r.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可保舉" : (rCrisis ? "身陷險境暫不出仕" : (r.pregnancy ? "孕期暫不出仕" : "保舉出仕 (100兩·4體力)"))}</button>` : ""}
                     ${r.recommendedOffice ? `<button class="btn btn-sm btn-crimson" ${!!st.player.abductedByNpcId || rCrisis || rFeud ? "disabled" : ""} onclick="GameEngine.recallClanOfficial('retainer','${r.id}')">${st.player.abductedByNpcId ? "家主遭擄暫不可召" : (rCrisis ? "身陷險境暫不可召" : (rFeud ? "血仇宿敵難以號令" : "辭官歸府"))}</button>` : ""}
                   </div>
                 </div>
@@ -3471,7 +3504,7 @@ const GameUI = (() => {
           <div class="grid-2">
             ${cands.map(c => {
               const occ = OCCUPATION_CATALOG[c.occId] || OCCUPATION_CATALOG.occ_noble;
-              const reqAff = (c.clanId === "clan_bandit" && !(st.revenge && st.revenge.resolved)) ? 80 : (c.retainerApplicant ? 0 : 25);
+              const reqAff = (GameEngine.isBanditNpc(c) && !(st.revenge && st.revenge.resolved)) ? 80 : (c.retainerApplicant ? 0 : 25);
               const affOk = (c.affinity || 0) >= reqAff;
               const canHire = !pCap && freeSlots > 0 && affOk && st.resources.silver >= 150;
               return `
@@ -4670,7 +4703,7 @@ const GameUI = (() => {
             const colUnlocked = effOffCol >= 1 || offSum.count >= 1;
             const colDone = st.colleagueBanquetMonth === (st.date.year * 100 + st.date.month);
             const colNpcs = st.npcs
-              .filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !GameEngine.isBloodFeudEnemy(n) && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && (n.occId === "occ_official" || n.occId === "occ_noble") && (n.met || GameEngine.canAccessNpcStratum(n, st).allowed))
+              .filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !GameEngine.isBloodFeudEnemy(n) && !GameEngine.isBanditNpc(n) && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && (n.occId === "occ_official" || n.occId === "occ_noble") && (n.met || GameEngine.canAccessNpcStratum(n, st).allowed))
               .sort((a, b) => ((b.rank || 0) - (a.rank || 0)) || ((b.affinity || 0) - (a.affinity || 0)))
               .slice(0, 20);
             return `
@@ -4714,7 +4747,7 @@ const GameUI = (() => {
             const canImpMatch = rk.claimed || effOffRankR >= 7 || (p.nobilityRank || 0) >= 3;
             const impChildMatchDone = st.imperialChildMatchYear === st.date.year;
             const impChildCands = st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.abductedByNpcId && !c.pregnancy && c.age >= 16 && (!c.spouseName || (c.spouseWidowed && !c.isPureLove)));
-            const impClanCands = st.clans.filter(cl => cl.id !== "clan_bandit");
+            const impClanCands = sortClansForPicker(st, st.clans.filter(cl => cl.id !== "clan_bandit"));
             const canHereditary = effOffRankR >= 9 || (p.nobilityRank || 0) >= 3 || rk.claimed;
             const herWaitY = st.hereditaryOfficeYear ? Math.max(0, 3 - (st.date.year - st.hereditaryOfficeYear)) : 0;
             const herChildCands = st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.abductedByNpcId && !c.pregnancy && c.age >= 16 && !c.recommendedOffice);
@@ -4726,7 +4759,7 @@ const GameUI = (() => {
             const spouseOfficials = st.npcs.filter(n => n.alive && (n.isSpouse || n.isSideConsort) && n.recommendedOffice);
             const hasMainNow = st.npcs.some(n => n.alive && n.isSpouse);
             const pureClosedNow = GameEngine.isHeadPureLoveLocked(st) && hasMainNow;
-            const matchPool = pureClosedNow ? [] : st.npcs.filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !GameEngine.isBloodFeudEnemy(n) && !GameEngine.isPlayerBioKin(n, st) && !(n.isSwornBrother && n.bondIntent !== "romance") && !n.isSpouse && !n.isSideConsort && !n.marriedToChildId && !n.spouseNpcId && !n.fianceNpcId && !n.isPriorGenElder && n.relation !== "先代長輩" && n.bondIntent !== "friendship" && n.clanId !== "clan_bandit" && (n.clanId === "clan_crown" || n.occId === "occ_noble" || n.occId === "occ_official")).sort((a, b) => (b.affinity || 0) - (a.affinity || 0)).slice(0, 18);
+            const matchPool = pureClosedNow ? [] : st.npcs.filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !GameEngine.isBloodFeudEnemy(n) && !GameEngine.isPlayerBioKin(n, st) && !(n.isSwornBrother && n.bondIntent !== "romance") && !n.isSpouse && !n.isSideConsort && !n.marriedToChildId && !n.spouseNpcId && !n.fianceNpcId && !n.isPriorGenElder && n.relation !== "先代長輩" && n.bondIntent !== "friendship" && !GameEngine.isBanditNpc(n) && (n.clanId === "clan_crown" || n.occId === "occ_noble" || n.occId === "occ_official")).sort((a, b) => (b.affinity || 0) - (a.affinity || 0)).slice(0, 18);
             return `
               <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.52); background:rgba(26,20,14,0.86);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
@@ -4857,7 +4890,7 @@ const GameUI = (() => {
                 const memUnlocked = effOffMem >= 5 || (p.nobilityRank || 0) >= 2 || !!st.isRoyalKin;
                 const memDone = st.memorialYear === st.date.year;
                 const rebelPrefs = st.prefectures.filter(pr => !pr.pacified && (pr.rebelPower || 0) > 0);
-                const impeachClans = st.clans.filter(cl => cl.id !== "clan_bandit" && cl.id !== "clan_crown");
+                const impeachClans = sortClansForPicker(st, st.clans.filter(cl => cl.id !== "clan_bandit" && cl.id !== "clan_crown"));
                 return `
                   <div class="sub-card" style="margin-bottom:16px; border-color:rgba(218,92,108,0.48); background:rgba(26,16,20,0.86);">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
@@ -4930,7 +4963,7 @@ const GameUI = (() => {
     if (tab === 0) {
       const troubled = st.prefectures.filter(pr => !pr.pacified);
       const rebelOpDone = st.rebelOpMonth === (st.date.year * 100 + st.date.month);
-      const rivalOpts = st.clans.filter(c => c.id !== "clan_bandit" && c.id !== "clan_crown" && !c.bloodPact);
+      const rivalOpts = sortClansForPicker(st, st.clans.filter(c => c.id !== "clan_bandit" && c.id !== "clan_crown" && !c.bloodPact));
       return `
         <div class="cg-banner"><img src="${CG_BANNERS.war}" alt="平叛剿匪"><div class="cg-caption"><span>亂世烽火 · 揮師平叛與叛軍陰謀外交</span><span>當前軍功：${p.militaryMerit} · 私兵 ${st.fief.troops} 人 · 密策累計 ${st.rebelOpsDone || 0} 次</span></div></div>
         <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.42); background:rgba(22,18,16,0.82);">
@@ -5371,10 +5404,20 @@ const GameUI = (() => {
   }
 
   function renderPeopleDirectory(st) {
+    const clanByIdDir = new Map((st.clans || []).map(c => [c.id, c]));
+    const memMapDir = buildClanMemberMap(st);
+    const livingClansSorted = (st.clans || []).filter(c => (memMapDir.get(c.id) || []).length > 0).sort((a, b) => {
+      if (a.isNoSurname !== b.isNoSurname) return a.isNoSurname ? -1 : 1;
+      const d = (memMapDir.get(b.id) || []).length - (memMapDir.get(a.id) || []).length;
+      if (d !== 0) return d;
+      return (a.name || "").localeCompare(b.name || "", "zh-Hant");
+    });
     let list = st.npcs.filter(n => n.alive);
     if (uiState.peopleSearch.trim()) {
       const q = uiState.peopleSearch.trim();
       list = list.filter(n => n.name.includes(q)
+        || (clanByIdDir.get(n.clanId)?.name || "").includes(q)
+        || (clanByIdDir.get(n.clanId)?.surname || "").includes(q)
         || (n.temperament || "").includes(q)
         || (n.hairstyle || "").includes(q)
         || (OCCUPATION_CATALOG[n.occId]?.name || "").includes(q)
@@ -5427,7 +5470,7 @@ const GameUI = (() => {
         </div>
       </div>
       <div class="people-filter-bar">
-        <input id="ppl-search" type="text" placeholder="搜姓名/職業/氣質/特質（如體有異香）……" value="${esc(uiState.peopleSearch)}" style="${selStyle}">
+        <input id="ppl-search" type="text" placeholder="搜姓名/姓氏家族/職業/氣質/特質……" value="${esc(uiState.peopleSearch)}" style="${selStyle}">
         <select id="ppl-scope" style="${selStyle}">
           <option value="all" ${uiState.peopleScope === "all" ? "selected" : ""}>全部九州男兒</option>
           <option value="featured" ${uiState.peopleScope === "featured" ? "selected" : ""}>${NPC_PORTRAIT_CATALOG.length} 款立繪核心群英</option>
@@ -5446,6 +5489,10 @@ const GameUI = (() => {
           <option value="sworn" ${uiState.peopleScope === "sworn" ? "selected" : ""}>金蘭義兄弟</option>
           <option value="pregnant" ${uiState.peopleScope === "pregnant" ? "selected" : ""}>有孕之人</option>
           <option value="retainer" ${uiState.peopleScope === "retainer" ? "selected" : ""}>家族門客</option>
+        </select>
+        <select id="ppl-clan" style="${selStyle} max-width:230px;">
+          <option value="all" ${uiState.peopleClan === "all" ? "selected" : ""}>全部姓氏家族（${livingClansSorted.length} 類）</option>
+          ${livingClansSorted.map(c => `<option value="${c.id}" ${uiState.peopleClan === c.id ? "selected" : ""}>${esc(c.name)}（${(memMapDir.get(c.id) || []).length}人）</option>`).join("")}
         </select>
         <select id="ppl-occ" style="${selStyle}">
           <option value="all">全部十六類職業行當</option>
@@ -5494,7 +5541,7 @@ const GameUI = (() => {
             const stage = GameEngine.getChildStageLabel(nc.age);
             const compDone = st.studyCompanionMonth === (st.date.year * 100 + st.date.month);
             const compSocDir = GameEngine.getSocialStatus(st);
-            const reqCompTierDir = nc.clanId === "clan_crown" ? 3 : ((nc.clanId && nc.clanId !== "clan_bandit" && nc.clanId !== "clan_market") ? 1 : 0);
+            const reqCompTierDir = (nc.clanId && !GameEngine.isNoSurnameClan(nc.clanId)) ? 1 : 0;
             const compTierLockDir = compSocDir.tier < reqCompTierDir;
             return `
               <div class="sub-card">
@@ -5547,6 +5594,7 @@ const GameUI = (() => {
                 <div style="min-width:0; flex:1;">
                   <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                     <span class="npc-name-link" onclick="GameUI.openNpcDetail('${n.id}')">${esc(n.name)}</span>
+                    <span class="pill pill-gold">${esc(clanByIdDir.get(n.clanId)?.name || "無姓氏人士")}</span>
                     <span class="pill pill-plum">${n.role}</span>
                     <span class="pill pill-cyan">${esc(occ.name)}</span>
                     <span class="pill ${rsDir.archetype.pillClass}">${esc(rsDir.archetype.name)}</span>
@@ -5583,12 +5631,24 @@ const GameUI = (() => {
 
   function bindPeopleFilters() {
     const inp = $("ppl-search");
-    if (inp) inp.oninput = () => { uiState.peopleSearch = inp.value; renderActiveModal(); };
-    ["ppl-scope", "ppl-occ", "ppl-temp", "ppl-role", "ppl-sort"].forEach(id => {
+    if (inp) {
+      inp.oninput = () => {
+        const pos = inp.selectionStart;
+        uiState.peopleSearch = inp.value;
+        renderActiveModal();
+        const next = $("ppl-search");
+        if (next) {
+          next.focus();
+          if (typeof pos === "number") next.setSelectionRange(pos, pos);
+        }
+      };
+    }
+    ["ppl-scope", "ppl-clan", "ppl-occ", "ppl-temp", "ppl-role", "ppl-sort"].forEach(id => {
       const el = $(id);
       if (!el) return;
       el.onchange = () => {
         uiState.peopleScope = $("ppl-scope").value;
+        uiState.peopleClan = $("ppl-clan") ? $("ppl-clan").value : "all";
         uiState.peopleOcc = $("ppl-occ").value;
         uiState.peopleTemp = $("ppl-temp").value;
         uiState.peopleRole = $("ppl-role").value;
@@ -5669,6 +5729,7 @@ const GameUI = (() => {
         <div class="detail-split-info">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
             <h3 style="margin:0; color:var(--gold-bright); font-size:24px;">${esc(npc.name)}</h3>
+            <span class="pill pill-gold">${esc(clan ? clan.name : "無姓氏人士")}</span>
             <span class="pill pill-plum">${npc.role}</span>
             <span class="pill pill-cyan">${esc(occ.name)}</span>
             <span class="pill ${vNpc.pillClass}">${esc(vNpc.label)}</span>
@@ -6092,13 +6153,13 @@ const GameUI = (() => {
           })() : ""}
           ${(() => {
             if (isTaboo || isBloodEnemyD || npc.isSpouse || npc.isSideConsort || npc.isSwornBrother) return "";
-            const reqSwornAff = (npc.clanId === "clan_bandit" && !st.revenge.resolved) ? 85 : 65;
+            const reqSwornAff = (GameEngine.isBanditNpc(npc) && !st.revenge.resolved) ? 85 : 65;
             const curSwornCnt = st.npcs.filter(n => n.alive && n.isSwornBrother).length;
             return `<button class="btn btn-sm btn-gold" ${interactLocked || curSwornCnt >= 3 || npc.affinity < reqSwornAff || st.resources.silver < 80 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.swearBrotherhood('${npc.id}')">${curSwornCnt >= 3 ? "金蘭譜已滿 (3/3)" : `義結金蘭 · 異姓兄弟 (友誼${reqSwornAff} · 80兩)`}</button>`;
           })()}
           ${(() => {
             if (npc.isRetainer || isBloodEnemyD || npc.isSpouse || npc.isSideConsort || isTaboo) return "";
-            const reqRetAff = (npc.clanId === "clan_bandit" && !st.revenge.resolved) ? 80 : (npc.retainerApplicant ? 0 : 25);
+            const reqRetAff = (GameEngine.isBanditNpc(npc) && !st.revenge.resolved) ? 80 : (npc.retainerApplicant ? 0 : 25);
             const slotHint = maxRetCnt === 0 ? "需先於產業購民居" : `席位${curRetCnt}/${maxRetCnt}`;
             return `<button class="btn btn-sm btn-jade" ${interactLocked || curRetCnt >= maxRetCnt || npc.affinity < reqRetAff || st.resources.silver < 150 ? "disabled" : ""} title="${maxRetCnt === 0 ? "請先至頂欄「產業 → 民居」購置城中民居（每處 +2 門客席位）" : `目前門客席位 ${curRetCnt}/${maxRetCnt}`}" onclick="GameEngine.recruitRetainer('${npc.id}')">招為家族門客 (${npc.retainerApplicant ? "登門免好感" : `友誼${reqRetAff}`} · 150兩 · ${slotHint})</button>`;
           })()}
@@ -7136,34 +7197,107 @@ const GameUI = (() => {
         })()}
         ${(() => {
           const dipSocUi = GameEngine.getSocialStatus(st);
+          const selStyleC = "background:rgba(8,11,18,0.88); border:1px solid var(--border-gold); color:var(--text-main); padding:7px 9px; border-radius:7px; font-size:13.5px;";
+          const memMapRank = buildClanMemberMap(st);
+          const surnameClansOnly = st.clans.filter(c => !c.isNoSurname);
+          const noSurClanObj = st.clans.find(c => c.isNoSurname);
+          const noSurCnt = noSurClanObj ? (memMapRank.get(noSurClanObj.id) || []).length : 0;
+          const multiClanCnt = surnameClansOnly.filter(c => (memMapRank.get(c.id) || []).length >= 2).length;
+          const singleClanCnt = surnameClansOnly.filter(c => (memMapRank.get(c.id) || []).length === 1).length;
+          const qClan = (uiState.clanSearch || "").trim();
+          const scopeClan = uiState.clanScope || "all";
+          const sortClan = uiState.clanSort || "members";
+          const limitClan = uiState.clanLimit || 60;
+
+          let filtered = allClans.filter(c => {
+            if (c.isPlayer) return !qClan && scopeClan === "all";
+            const mems = memMapRank.get(c.id) || [];
+            if (scopeClan === "multi") { if (c.isNoSurname || mems.length < 2) return false; }
+            else if (scopeClan === "single") { if (c.isNoSurname || mems.length !== 1) return false; }
+            else if (scopeClan === "nosurname") { if (!c.isNoSurname) return false; }
+            else if (scopeClan === "allied") { if (!c.allied && !c.bloodPact) return false; }
+            else if (scopeClan === "active") { if ((c.relation || 0) === 0 && !c.allied && !c.bloodPact) return false; }
+            if (qClan) {
+              const nameHit = (c.name || "").includes(qClan) || (c.surname || "").includes(qClan) || (c.tier || "").includes(qClan) || (c.specialty || "").includes(qClan);
+              const memHit = mems.some(m => (m.name || "").includes(qClan));
+              if (!nameHit && !memHit) return false;
+            }
+            return true;
+          });
+
+          filtered.sort((a, b) => {
+            if (a.isPlayer) return -1;
+            if (b.isPlayer) return 1;
+            if (qClan) {
+              const aDirect = ((a.name || "").includes(qClan) || (a.surname || "").includes(qClan)) ? 1 : 0;
+              const bDirect = ((b.name || "").includes(qClan) || (b.surname || "").includes(qClan)) ? 1 : 0;
+              if (bDirect !== aDirect) return bDirect - aDirect;
+            }
+            const aCnt = (memMapRank.get(a.id) || []).length;
+            const bCnt = (memMapRank.get(b.id) || []).length;
+            if (sortClan === "relation") return (b.relation || 0) - (a.relation || 0) || bCnt - aCnt;
+            if (sortClan === "power") return (b.power || 0) - (a.power || 0) || bCnt - aCnt;
+            // Default: members descending so multi-member families and no-surname group appear prominently
+            return bCnt - aCnt || (b.power || 0) - (a.power || 0) || (a.name || "").localeCompare(b.name || "", "zh-Hant");
+          });
+
+          const visibleClans = filtered.slice(0, limitClan);
+          const remainingClans = Math.max(0, filtered.length - visibleClans.length);
+
           return `
-            <p style="color:var(--text-sub); margin-top:0;">亂世門閥講究門當戶對（當前第 ${dipSocUi.tier} 階「${esc(dipSocUi.title)}」）：一般世家修好／打壓須第 1 階「寒門士商」、商盟／會盟／聯訪須第 2 階「郡中望戶」、與洛京皇室往來須第 3 階「閥閱公卿」！（${esc(dipSocUi.nextHint)}）</p>
-            <div class="choice-stack">${allClans.map((c, i) => {
+            <p style="color:var(--text-sub); margin-top:0;">九州群英按姓氏分為 <strong>${surnameClansOnly.length} 個姓氏家族</strong>（其中多人大族 ${multiClanCnt} 家、單人家族 ${singleClanCnt} 家），無姓氏者歸入「<strong>無姓氏人士</strong>」（共 ${noSurCnt} 人）。門第交涉（當前第 ${dipSocUi.tier} 階「${esc(dipSocUi.title)}」）：修好／打壓須第 1 階、商盟／會盟／聯訪須第 2 階！（${esc(dipSocUi.nextHint)}）</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; padding:10px 12px; border-radius:9px; background:rgba(16,18,28,0.82); border:1px solid rgba(229,193,123,0.3);">
+              <input id="clan-search" type="text" placeholder="搜姓氏、家族名或角色名（如：草摩、李氏、宇智波、無姓氏）……" value="${esc(uiState.clanSearch || "")}" style="${selStyleC} flex:1; min-width:220px;">
+              <select id="clan-scope" style="${selStyleC}">
+                <option value="all" ${scopeClan === "all" ? "selected" : ""}>全部家族與無姓氏人士（${st.clans.length}）</option>
+                <option value="multi" ${scopeClan === "multi" ? "selected" : ""}>多人姓氏大族（≥2人 · ${multiClanCnt}家）</option>
+                <option value="single" ${scopeClan === "single" ? "selected" : ""}>單人姓氏家族（${singleClanCnt}家）</option>
+                <option value="nosurname" ${scopeClan === "nosurname" ? "selected" : ""}>僅看無姓氏人士（${noSurCnt}人）</option>
+                <option value="allied" ${scopeClan === "allied" ? "selected" : ""}>商盟／歃血盟族</option>
+                <option value="active" ${scopeClan === "active" ? "selected" : ""}>已有交情／外交往來</option>
+              </select>
+              <select id="clan-sort" style="${selStyleC}">
+                <option value="members" ${sortClan === "members" ? "selected" : ""}>按族人人數排序</option>
+                <option value="power" ${sortClan === "power" ? "selected" : ""}>按世家威勢排序</option>
+                <option value="relation" ${sortClan === "relation" ? "selected" : ""}>按兩族關係排序</option>
+              </select>
+              <span style="font-size:12.5px; color:var(--text-sub);">符合 ${filtered.length} 項（顯示 ${visibleClans.length} 項）</span>
+            </div>
+            <div class="choice-stack">${visibleClans.map((c, i) => {
               const isBandit = c.id === "clan_bandit";
-              const reqBasic = isBandit ? 0 : (c.id === "clan_crown" ? 3 : 1);
-              const reqDeep = isBandit ? 0 : (c.id === "clan_crown" ? 3 : 2);
+              const reqBasic = isBandit ? 0 : 1;
+              const reqDeep = isBandit ? 0 : 2;
               const lockBasic = !c.isPlayer && dipSocUi.tier < reqBasic;
               const lockDeep = !c.isPlayer && dipSocUi.tier < reqDeep;
               const reqBasicTitle = SOCIAL_STRATA[reqBasic]?.title || "";
               const reqDeepTitle = SOCIAL_STRATA[reqDeep]?.title || "";
+              const mems = c.isPlayer ? [] : (memMapRank.get(c.id) || []);
+              const previewMems = mems.slice(0, 10);
               return `
-                <div class="sub-card" style="${c.isPlayer ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.08);" : (c.bloodPact ? "border-color:rgba(79,168,130,0.55); background:rgba(46,134,98,0.08);" : "")}">
+                <div class="sub-card" style="${c.isPlayer ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.08);" : (c.isNoSurname ? "border-color:rgba(124,198,235,0.52); background:rgba(16,24,36,0.72);" : (c.bloodPact ? "border-color:rgba(79,168,130,0.55); background:rgba(46,134,98,0.08);" : ""))}">
                   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <div><strong>第 ${i + 1} 名 · ${esc(c.name)}</strong> <span class="pill pill-gold">${esc(c.tier)}</span>${isBandit && st.revenge.resolved ? ' <span class="pill">已剿滅覆滅</span>' : ""}${lockBasic ? ` <span class="pill pill-crimson">外交需第 ${reqBasic} 階·${esc(reqBasicTitle)}</span>` : ""}${c.isPlayer && st.isRoyalKin ? ' <span class="pill pill-plum">御封皇親</span>' : ""}${c.id === "clan_crown" && st.isRoyalKin ? ' <span class="pill pill-plum">皇親宗室</span>' : ""}${c.bloodPact ? ' <span class="pill pill-gold">歃血盟約</span>' : ""}${c.allied ? ' <span class="pill pill-jade">商盟</span>' : ""}${(st.tradeContracts || []).some(ct => ct.clanId === c.id) ? ' <span class="pill pill-cyan">特產長約</span>' : ""}${c.specialty ? ` <span class="pill">${esc(c.specialty)}</span>` : ""}</div>
+                    <div><strong>${c.isPlayer ? "我族 · " : `#${i + 1} · `}${esc(c.name)}</strong> <span class="pill pill-gold">${esc(c.tier)}</span>${!c.isPlayer ? ` <span class="pill pill-cyan">${c.isNoSurname ? "收錄" : "族人"} ${mems.length} 人</span>` : ""}${lockBasic ? ` <span class="pill pill-crimson">外交需第 ${reqBasic} 階·${esc(reqBasicTitle)}</span>` : ""}${c.isPlayer && st.isRoyalKin ? ' <span class="pill pill-plum">御封皇親</span>' : ""}${c.bloodPact ? ' <span class="pill pill-gold">歃血盟約</span>' : ""}${c.allied ? ' <span class="pill pill-jade">商盟</span>' : ""}${(st.tradeContracts || []).some(ct => ct.clanId === c.id) ? ' <span class="pill pill-cyan">特產長約</span>' : ""}${c.specialty ? ` <span class="pill">${esc(c.specialty)}</span>` : ""}</div>
                     <div style="font-size:14px; color:var(--text-sub);">威勢 <strong style="color:var(--gold-bright);">${c.power}</strong>${c.isPlayer ? "" : ` · 關係 <strong style="color:${c.relation >= 30 ? "var(--jade)" : (c.relation < 0 ? "var(--crimson)" : "var(--text-main)")};">${c.relation}</strong>`}</div>
                   </div>
+                  ${!c.isPlayer && mems.length ? `
+                    <div style="margin-top:6px; font-size:12.8px; color:var(--text-sub); line-height:1.65;">
+                      ${c.isNoSurname ? "代表人士" : "族中名流"}：${previewMems.map(m => `<span class="inline-npc" onclick="GameUI.openNpcDetail('${m.id}')">${esc(m.name)}</span>`).join("、")}${mems.length > previewMems.length ? ` 等共 ${mems.length} 人` : ""}
+                    </div>
+                  ` : ""}
                   ${!c.isPlayer ? `
                     <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:8px;">
-                      <button class="btn btn-sm btn-primary" ${!!st.player.abductedByNpcId || lockBasic || c.diploUsedThisMonth || isBandit || st.resources.silver < 80 ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','gift')">${st.player.abductedByNpcId ? "家主遭擄暫不可交涉" : (lockBasic ? `門第未及 (需${esc(reqBasicTitle)})` : (isBandit ? (st.revenge.resolved ? "黑風寨已覆滅" : "血仇大敵不可修好") : (c.diploUsedThisMonth ? "本月已交涉" : `遣使修好 (80兩 · 關係+${(st.clanHeirlooms || []).includes("hl_jade_seal") ? 5 : 4})`))) }</button>
-                      <button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || lockDeep || c.diploUsedThisMonth || c.relation < 30 || isBandit || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','trade')">${st.player.abductedByNpcId ? "家主遭擄暫不可通商" : (lockDeep ? `需${esc(reqDeepTitle)}` : (isBandit ? (st.revenge.resolved ? "黑風寨已覆滅" : "血仇大敵不可通商") : (c.allied ? "商盟續紅 (-4體力)" : "締結商盟 (-4體力 · 關係30)")))}</button>
-                      <button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || lockDeep || c.diploUsedThisMonth || c.bloodPact || c.relation < 50 || isBandit || st.resources.silver < 150 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','pact')">${st.player.abductedByNpcId ? "家主遭擄暫不可會盟" : (lockDeep ? `需${esc(reqDeepTitle)}` : (isBandit ? (st.revenge.resolved ? "黑風寨已覆滅" : "血仇大敵不可會盟") : (c.bloodPact ? "已締歃血盟約" : "歃血會盟 (150兩 · 4體力 · 關係50)")))}</button>
-                      <button class="btn btn-sm btn-plum" ${!!st.player.abductedByNpcId || lockDeep || c.diploUsedThisMonth || c.relation < 35 || isBandit || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','envoy')">${st.player.abductedByNpcId ? "家主遭擄暫不可聯訪" : (lockDeep ? `需${esc(reqDeepTitle)}` : (isBandit ? (st.revenge.resolved ? "黑風寨已覆滅" : "血仇大敵不可聯訪") : "聯訪借糧結交 (-4體力 · 關係35)"))}</button>
-                      <button class="btn btn-sm btn-crimson" ${!!st.player.abductedByNpcId || lockBasic || c.diploUsedThisMonth || c.id === "clan_crown" || (isBandit && st.revenge.resolved) || st.player.stats.sch < 45 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','smear')">${st.player.abductedByNpcId ? "家主遭擄暫不可打壓" : (c.id === "clan_crown" ? "皇室不可打壓" : ((isBandit && st.revenge.resolved) ? "黑風寨已覆滅" : (lockBasic ? `需${esc(reqBasicTitle)}` : "輿論打壓 (-4體力 · 削威勢)")))}</button>
+                      <button class="btn btn-sm" onclick="GameUI.openClanMembers('${c.id}')">檢視全部成員 (${mems.length}人)</button>
+                      <button class="btn btn-sm btn-primary" ${!!st.player.abductedByNpcId || lockBasic || c.diploUsedThisMonth || isBandit || st.resources.silver < 80 ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','gift')">${st.player.abductedByNpcId ? "家主遭擄暫不可交涉" : (lockBasic ? `門第未及 (需${esc(reqBasicTitle)})` : (c.diploUsedThisMonth ? "本月已交涉" : `遣使修好 (80兩 · 關係+${(st.clanHeirlooms || []).includes("hl_jade_seal") ? 5 : 4})`))}</button>
+                      <button class="btn btn-sm btn-jade" ${!!st.player.abductedByNpcId || lockDeep || c.diploUsedThisMonth || c.relation < 30 || isBandit || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','trade')">${st.player.abductedByNpcId ? "家主遭擄暫不可通商" : (lockDeep ? `需${esc(reqDeepTitle)}` : (c.allied ? "商盟續紅 (-4體力)" : "締結商盟 (-4體力 · 關係30)"))}</button>
+                      <button class="btn btn-sm btn-gold" ${!!st.player.abductedByNpcId || lockDeep || c.diploUsedThisMonth || c.bloodPact || c.relation < 50 || isBandit || st.resources.silver < 150 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','pact')">${st.player.abductedByNpcId ? "家主遭擄暫不可會盟" : (lockDeep ? `需${esc(reqDeepTitle)}` : (c.bloodPact ? "已締歃血盟約" : "歃血會盟 (150兩 · 4體力 · 關係50)"))}</button>
+                      <button class="btn btn-sm btn-plum" ${!!st.player.abductedByNpcId || lockDeep || c.diploUsedThisMonth || c.relation < 35 || isBandit || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','envoy')">${st.player.abductedByNpcId ? "家主遭擄暫不可聯訪" : (lockDeep ? `需${esc(reqDeepTitle)}` : "聯訪借糧結交 (-4體力 · 關係35)")}</button>
+                      <button class="btn btn-sm btn-crimson" ${!!st.player.abductedByNpcId || lockBasic || c.diploUsedThisMonth || st.player.stats.sch < 45 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','smear')">${st.player.abductedByNpcId ? "家主遭擄暫不可打壓" : (lockBasic ? `需${esc(reqBasicTitle)}` : "輿論打壓 (-4體力 · 削威勢)")}</button>
                     </div>
                   ` : ""}
                 </div>
               `;
             }).join("")}</div>
+            ${remainingClans > 0 ? `<div style="text-align:center; margin-top:12px;"><button class="btn btn-gold" onclick="GameUI.loadMoreClans()">展開更多家族（尚餘 ${remainingClans} 家）</button></div>` : ""}
           `;
         })()}
       `;
@@ -7549,7 +7683,7 @@ const GameUI = (() => {
     const counters = { attack: "defend", scheme: "attack", defend: "scheme" };
     const recommended = counters[d.enemyIntent];
     const helpers = st.npcs
-      .filter(n => n.alive && n.met && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !GameEngine.isBloodFeudEnemy(n) && (n.isSpouse || n.isSideConsort || n.isRetainer || n.isSwornBrother || (n.followed && (n.affinity || 0) >= 45)) && !(n.clanId === "clan_bandit" && !st.revenge?.resolved && (n.affinity || 0) < 85) && n.id !== d.npcId && (d.mode === "debate" || !n.pregnancy))
+      .filter(n => n.alive && n.met && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !GameEngine.isBloodFeudEnemy(n) && (n.isSpouse || n.isSideConsort || n.isRetainer || n.isSwornBrother || (n.followed && (n.affinity || 0) >= 45)) && !(GameEngine.isBanditNpc(n) && !st.revenge?.resolved && (n.affinity || 0) < 85) && n.id !== d.npcId && (d.mode === "debate" || !n.pregnancy))
       .sort((a, b) => {
         const pri = x => (x.isSpouse ? 4 : (x.isSwornBrother ? 3 : (x.isSideConsort ? 2 : (x.isRetainer ? 1 : 0))));
         return (pri(b) - pri(a)) || ((b.affinity || 0) - (a.affinity || 0));
@@ -7767,6 +7901,42 @@ const GameUI = (() => {
     `;
   }
 
+  function bindRankingsFilters() {
+    const inp = $("clan-search");
+    if (inp) {
+      inp.oninput = () => {
+        const pos = inp.selectionStart;
+        uiState.clanSearch = inp.value;
+        uiState.clanLimit = 60;
+        renderActiveModal();
+        const next = $("clan-search");
+        if (next) {
+          next.focus();
+          if (typeof pos === "number") next.setSelectionRange(pos, pos);
+        }
+      };
+    }
+    const scopeEl = $("clan-scope");
+    if (scopeEl) scopeEl.onchange = () => { uiState.clanScope = scopeEl.value; uiState.clanLimit = 60; renderActiveModal(); };
+    const sortEl = $("clan-sort");
+    if (sortEl) sortEl.onchange = () => { uiState.clanSort = sortEl.value; uiState.clanLimit = 60; renderActiveModal(); };
+  }
+
+  function openClanMembers(clanId) {
+    uiState.peopleSearch = "";
+    uiState.peopleScope = "all";
+    uiState.peopleOcc = "all";
+    uiState.peopleTemp = "all";
+    uiState.peopleRole = "all";
+    uiState.peopleClan = clanId || "all";
+    openModal("people", 0);
+  }
+
+  function loadMoreClans() {
+    uiState.clanLimit = (uiState.clanLimit || 60) + 80;
+    renderActiveModal();
+  }
+
   function setChildFilter(mode) { uiState.childFilter = mode || "all"; renderActiveModal(); }
   function setGeneFilter(mode) { uiState.geneFilter = mode || "all"; renderActiveModal(); }
   function setBrothelRole(role) { uiState.brothelRole = role || "auto"; renderActiveModal(); }
@@ -7801,6 +7971,7 @@ const GameUI = (() => {
     pickEventChoice, setIntimacyField, toggleNpPartner, resetIntimacyResult, confirmIntimacy, triggerMonthlyRoom, setMonthlyRoomRole, setBrothelRole, setBrothelContra, setBrothelMode, jumpToClanChild, setChildFilter, setGeneFilter, setSubTab,
     selectMapPref, claimGazetteIntro, trackGazetteLead, untrackGazetteLead, investigateGazetteLead, claimGazetteAd, claimGazetteLiterary, spendLegacy, updateSetting,
     stepDuel, autoResolveDuel, triggerCustomPortrait,
+    openClanMembers, loadMoreClans,
     downloadSaveJson, importIngameJson, downloadNovel, returnToTitle, renderActiveModal
   };
 })();
