@@ -116,10 +116,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "歐路菲", "埃德", "卡美悠", "路易", "石月直司", "艾扎克",
   "凱爾·穆爾西利", "查南沙", "馬利", "魯沙法", "烏爾希", "烏塞爾",
   "日向棗", "乃木流架", "安藤翼", "殿內明良", "園生要", "櫻野秀一", "聖陽一", "鳴海", "岬", "野田", "芹生零", "毛利玲生",
-  "草摩由希", "草摩夾", "草摩紫吳", "草摩紅葉", "草摩羽鳥", "草摩潑春", "草摩綾女", "草摩利津", "草摩燈路", "草摩紅野"
+  "草摩由希", "草摩夾", "草摩紫吳", "草摩紅葉", "草摩羽鳥", "草摩潑春", "草摩綾女", "草摩利津", "草摩燈路", "草摩紅野",
+  "丹羽大助", "日渡怜"
 ];
 
-// 1011 Signature NPC profiles mapped 1-to-1 to npc_01..npc_1011 across all 13 hairstyles,
+// 1013 Signature NPC profiles mapped 1-to-1 to npc_01..npc_1013 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1244,5 +1245,8 @@ const FEATURED_NPC_PROFILES = [
   { name: "草摩綾女", role: "攻", personality: "驕矜風流", occId: "occ_graincloth", clanId: "clan_chenliu", rank: 11, prefId: "pref_chenliu", portraitKey: "npc_1008", age: 27, stats: { lit: 94, mar: 84, com: 98, art: 99, sch: 92, cha: 99, luc: 94 }, traits: ["巧舌如簧", "龍章鳳姿"], bio: "銀白直順長髮高束翠金華冠並垂翠帶、燦金眼眸神采飛揚且耳垂碧玉墜的華美製衣名匠，著翠綠珠白鎏金蟠雲紋交領廣袖錦袍、手執金扇並佩翡翠玉珮，言行張揚戲劇化而魅力十足，實則極重兄弟親情與細膩體貼。" },
   { name: "草摩利津", role: "受", personality: "清雅病弱", occId: "occ_courtesan", clanId: "clan_guangling", rank: 10, prefId: "pref_guangling", portraitKey: "npc_1009", age: 21, stats: { lit: 92, mar: 72, com: 86, art: 96, sch: 84, cha: 98, luc: 90 }, traits: ["冰肌玉骨", "福澤綿長"], bio: "暖桃栗柔順齊瀏海與垂頰長髮配杏粉花簪絲帶、溫柔榛褐眼眸略帶羞怯歉意的清婉美男，著柔粉象牙鎏金桃花紋交領廣袖絲袍、腰懸珊瑚花珮並輕執粉扇，生性敏感情怯卻心地極為良善真誠，著華美錦衣方覺心安。" },
   { name: "草摩燈路", role: "互攻", personality: "端方克制", occId: "occ_official", clanId: "clan_chenliu", rank: 10, prefId: "pref_chenliu", portraitKey: "npc_1010", age: 18, stats: { lit: 96, mar: 86, com: 92, art: 88, sch: 95, cha: 96, luc: 90 }, traits: ["過目不忘", "鴻鵠之志"], bio: "深栗棕葉形碎瀏海配緋銅素帶高半束長髮、清亮栗褐眼眸微帶倨傲聰慧之色的早熟公子，著象牙白深褐鎏金雲紋交領廣袖華袍、手持銅繩書卷並佩白玉雲珮，表面毒舌理智、好講道理，實則最重承諾並默默呵護所珍視之人。" },
-  { name: "草摩紅野", role: "受", personality: "務實忠誠", occId: "occ_official", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_1011", age: 26, stats: { lit: 95, mar: 88, com: 93, art: 90, sch: 94, cha: 98, luc: 86 }, traits: ["心如止水", "福澤綿長"], bio: "暖赤栗直順微亂M形分瀏海配酒紅金帶半束長髮、溫柔琥珀赤褐眼眸帶著淡淡哀愁笑意的宗家近侍貴紳，著暗酒紅純雪鎏金羽雲紋交領廣袖華袍、腰懸赤琥珀玉珮並輕執素紅摺扇，性情極度寬厚忍讓，甘守誓言亦嚮往破籠之藍天。" }
+  { name: "草摩紅野", role: "受", personality: "務實忠誠", occId: "occ_official", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_1011", age: 26, stats: { lit: 95, mar: 88, com: 93, art: 90, sch: 94, cha: 98, luc: 86 }, traits: ["心如止水", "福澤綿長"], bio: "暖赤栗直順微亂M形分瀏海配酒紅金帶半束長髮、溫柔琥珀赤褐眼眸帶著淡淡哀愁笑意的宗家近侍貴紳，著暗酒紅純雪鎏金羽雲紋交領廣袖華袍、腰懸赤琥珀玉珮並輕執素紅摺扇，性情極度寬厚忍讓，甘守誓言亦嚮往破籠之藍天。" },
+  // 2 Newly Painted D.N.Angel (Yukiru Sugisaki) Long-Haired Pure-Human Ancient-Style Profiles (npc_1012..npc_1013)
+  { name: "丹羽大助", role: "受", personality: "朗潤赤誠", occId: "occ_storyteller", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_1012", age: 17, stats: { lit: 90, mar: 92, com: 86, art: 98, sch: 92, cha: 98, luc: 95 }, traits: ["靈心慧眼", "吉星高照"], bio: "亮緋紅碎層瀏海配夜藍絲帶半束長髮、澄澈紅寶石雙眸洋溢純真溫柔笑意的丹青才子暨大盜後裔，著純雪夜藍緋邊銀紋交領廣袖儒袍、手持藍繩畫卷並佩紅黑玉珮，本性良善腼腆而精於丹青巧鎖，暗藏化作暗翼怪盜之血脈秘辛。" },
+  { name: "日渡怜", role: "攻", personality: "清冷克制", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_1013", age: 17, stats: { lit: 99, mar: 90, com: 92, art: 94, sch: 99, cha: 99, luc: 88 }, traits: ["神機妙算", "冰肌玉骨"], bio: "淡冰藍銀絲順滑碎瀏海配深藍銀帶半束長髮、細銀無框眼鏡後一雙深藍冷眸清絕沉靜的冰狩末裔兼刑名總指揮，著霜白冰藍夜青銀雲紋交領廣袖官儒華袍、腰懸藍晶印珮並從容執白銀摺扇，才智超群、冷靜莫測，暗中背負宿命亦默默守護同窗情誼。" }
 ];
