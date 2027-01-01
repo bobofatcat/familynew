@@ -117,10 +117,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "凱爾·穆爾西利", "查南沙", "馬利", "魯沙法", "烏爾希", "烏塞爾",
   "日向棗", "乃木流架", "安藤翼", "殿內明良", "園生要", "櫻野秀一", "聖陽一", "鳴海", "岬", "野田", "芹生零", "毛利玲生",
   "草摩由希", "草摩夾", "草摩紫吳", "草摩紅葉", "草摩羽鳥", "草摩潑春", "草摩綾女", "草摩利津", "草摩燈路", "草摩紅野",
-  "丹羽大助", "日渡怜"
+  "丹羽大助", "日渡怜",
+  "夏目貴志", "田沼要", "名取周一", "的場靜司"
 ];
 
-// 1013 Signature NPC profiles mapped 1-to-1 to npc_01..npc_1013 across all 13 hairstyles,
+// 1017 Signature NPC profiles mapped 1-to-1 to npc_01..npc_1017 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1248,5 +1249,10 @@ const FEATURED_NPC_PROFILES = [
   { name: "草摩紅野", role: "受", personality: "務實忠誠", occId: "occ_official", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_1011", age: 26, stats: { lit: 95, mar: 88, com: 93, art: 90, sch: 94, cha: 98, luc: 86 }, traits: ["心如止水", "福澤綿長"], bio: "暖赤栗直順微亂M形分瀏海配酒紅金帶半束長髮、溫柔琥珀赤褐眼眸帶著淡淡哀愁笑意的宗家近侍貴紳，著暗酒紅純雪鎏金羽雲紋交領廣袖華袍、腰懸赤琥珀玉珮並輕執素紅摺扇，性情極度寬厚忍讓，甘守誓言亦嚮往破籠之藍天。" },
   // 2 Newly Painted D.N.Angel (Yukiru Sugisaki) Long-Haired Pure-Human Ancient-Style Profiles (npc_1012..npc_1013)
   { name: "丹羽大助", role: "受", personality: "朗潤赤誠", occId: "occ_storyteller", clanId: "clan_danyang", rank: 10, prefId: "pref_danyang", portraitKey: "npc_1012", age: 17, stats: { lit: 90, mar: 92, com: 86, art: 98, sch: 92, cha: 98, luc: 95 }, traits: ["靈心慧眼", "吉星高照"], bio: "亮緋紅碎層瀏海配夜藍絲帶半束長髮、澄澈紅寶石雙眸洋溢純真溫柔笑意的丹青才子暨大盜後裔，著純雪夜藍緋邊銀紋交領廣袖儒袍、手持藍繩畫卷並佩紅黑玉珮，本性良善腼腆而精於丹青巧鎖，暗藏化作暗翼怪盜之血脈秘辛。" },
-  { name: "日渡怜", role: "攻", personality: "清冷克制", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_1013", age: 17, stats: { lit: 99, mar: 90, com: 92, art: 94, sch: 99, cha: 99, luc: 88 }, traits: ["神機妙算", "冰肌玉骨"], bio: "淡冰藍銀絲順滑碎瀏海配深藍銀帶半束長髮、細銀無框眼鏡後一雙深藍冷眸清絕沉靜的冰狩末裔兼刑名總指揮，著霜白冰藍夜青銀雲紋交領廣袖官儒華袍、腰懸藍晶印珮並從容執白銀摺扇，才智超群、冷靜莫測，暗中背負宿命亦默默守護同窗情誼。" }
+  { name: "日渡怜", role: "攻", personality: "清冷克制", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_1013", age: 17, stats: { lit: 99, mar: 90, com: 92, art: 94, sch: 99, cha: 99, luc: 88 }, traits: ["神機妙算", "冰肌玉骨"], bio: "淡冰藍銀絲順滑碎瀏海配深藍銀帶半束長髮、細銀無框眼鏡後一雙深藍冷眸清絕沉靜的冰狩末裔兼刑名總指揮，著霜白冰藍夜青銀雲紋交領廣袖官儒華袍、腰懸藍晶印珮並從容執白銀摺扇，才智超群、冷靜莫測，暗中背負宿命亦默默守護同窗情誼。" },
+  // 4 Newly Painted Natsume's Book of Friends (Yuki Midorikawa) Long-Haired Pure-Human Ancient-Style Profiles (npc_1014..npc_1017)
+  { name: "夏目貴志", role: "受", personality: "溫柔忠犬", occId: "occ_diviner", clanId: "clan_danyang", rank: 11, prefId: "pref_danyang", portraitKey: "npc_1014", age: 17, stats: { lit: 94, mar: 84, com: 86, art: 94, sch: 92, cha: 99, luc: 96 }, traits: ["靈心慧眼", "福澤綿長"], bio: "淺灰金柔順碎瀏海配青白絲帶半束長髮、澄澈琥珀榛眸盈滿治癒溫柔笑意的通靈雅士，著象牙白豆青鎏金草葉紋交領廣袖儒袍、手捧青面線裝友人帳並腰懸白玉招財貓珮，雖曾孤單漂泊卻始終心懷仁厚，以溫柔守護人妖兩界之緣。" },
+  { name: "田沼要", role: "攻", personality: "沉穩儒雅", occId: "occ_healer", clanId: "clan_kuaiji", rank: 10, prefId: "pref_kuaiji", portraitKey: "npc_1015", age: 17, stats: { lit: 95, mar: 86, com: 86, art: 90, sch: 92, cha: 96, luc: 92 }, traits: ["心如止水", "玉樹臨風"], bio: "烏黑清雅微中分碎瀏海配黛藍絲帶半束長髮、沉靜深墨眼眸溫和踏實的古寺住持之子，著黛青石灰雪白松霧銀紋交領廣袖儒袍、手執深檀摺扇並腰佩檀木青玉珠珮，性格細心內斂且體貼重義，總於靜默中成為摯友最可靠的依靠。" },
+  { name: "名取周一", role: "攻", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_chenliu", rank: 11, prefId: "pref_chenliu", portraitKey: "npc_1016", age: 23, stats: { lit: 95, mar: 92, com: 96, art: 98, sch: 97, cha: 99, luc: 93 }, traits: ["巧舌如簧", "神機妙算"], bio: "亮金瀟灑偏分長瀏海配酒紅金帶半束長髮、細金方框眼鏡後一雙暖琥珀赤褐眼眸閃耀明星風采的當世名伶暨除妖名家，著酒紫象牙鎏金菊雲紋交領廣袖華袍、腰懸琥珀印珮並瀟灑執素金摺扇，舉止光彩奪目卻亦藏除妖世家的冷靜算度與深沉關切。" },
+  { name: "的場靜司", role: "攻", personality: "冷峻權貴", occId: "occ_official", clanId: "clan_guangling", rank: 12, prefId: "pref_guangling", portraitKey: "npc_1017", age: 24, stats: { lit: 97, mar: 97, com: 95, art: 92, sch: 99, cha: 99, luc: 88 }, traits: ["神機妙算", "龍章鳳姿"], bio: "烏黑順滑長髮配緋紅絲帶半束垂落、右眼覆標誌性墨書符咒白眼罩而左眼暗褐銳眸深不可測的除妖第一世家當主，著玄黑暗紅銀雲紋交領廣袖家主華袍、手執玄銀摺扇並佩玄銀宗印，言辭優雅有禮卻手段果決冷酷，掌控權勢而別具危險魅力。" }
 ];
