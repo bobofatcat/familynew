@@ -61,18 +61,46 @@ const GameEngine = (() => {
   const NO_SURNAME_CLAN_ID = "clan_nosurname";
   let _featuredClanByName = null;
   let _featuredClanByPortrait = null;
+  let _featuredProfileByName = null;
+  let _featuredNamesByClan = null;
+  let _featuredNamesByOriginSurname = null;
 
-  // Build lazy lookup maps from canonical featured profiles to surname clan IDs
+  // Build lazy lookup maps from canonical featured profiles to surname clan IDs and origin surnames
   function ensureFeaturedClanMaps() {
     if (_featuredClanByName) return;
     _featuredClanByName = new Map();
     _featuredClanByPortrait = new Map();
+    _featuredProfileByName = new Map();
+    _featuredNamesByClan = new Map();
+    _featuredNamesByOriginSurname = new Map();
     if (Array.isArray(FEATURED_NPC_PROFILES)) {
       FEATURED_NPC_PROFILES.forEach(fp => {
-        if (fp && fp.name && fp.clanId) _featuredClanByName.set(fp.name, fp.clanId);
-        if (fp && fp.portraitKey && fp.clanId) _featuredClanByPortrait.set(fp.portraitKey, fp.clanId);
+        if (!fp || !fp.name) return;
+        _featuredProfileByName.set(fp.name, fp);
+        if (fp.clanId) {
+          _featuredClanByName.set(fp.name, fp.clanId);
+          if (!_featuredNamesByClan.has(fp.clanId)) _featuredNamesByClan.set(fp.clanId, []);
+          _featuredNamesByClan.get(fp.clanId).push(fp.name);
+        }
+        if (fp.portraitKey && fp.clanId) _featuredClanByPortrait.set(fp.portraitKey, fp.clanId);
+        if (fp.originSurname) {
+          if (!_featuredNamesByOriginSurname.has(fp.originSurname)) _featuredNamesByOriginSurname.set(fp.originSurname, []);
+          _featuredNamesByOriginSurname.get(fp.originSurname).push(fp.name);
+        }
       });
     }
+  }
+
+  // Look up full canonical featured profile by character name
+  function getFeaturedProfileByName(name) {
+    ensureFeaturedClanMaps();
+    return (name && _featuredProfileByName.has(name)) ? _featuredProfileByName.get(name) : null;
+  }
+
+  // Look up preserved canonical surname (null for mononym characters)
+  function getOriginSurnameForName(name) {
+    const fp = getFeaturedProfileByName(name);
+    return (fp && fp.originSurname) ? fp.originSurname : null;
   }
 
   // Resolve canonical surname clan ID for any character name (fallback to no-surname group)
@@ -90,7 +118,130 @@ const GameEngine = (() => {
 
   // Determine whether an NPC operates as a Black Wind bandit regardless of surname clan
   function isBanditNpc(npc) {
-    return !!(npc && (npc.occId === "occ_bandit" || isBanditNpc(npc)));
+    return !!(npc && (npc.occId === "occ_bandit" || npc.clanId === "clan_bandit"));
+  }
+
+  // Format a clan display name consistently from a surname string
+  function formatClanNameFromSurname(sur) {
+    const clean = (sur || "").trim();
+    if (!clean) return "新興家族";
+    return clean.length === 1 ? `${clean}氏家族` : `${clean}家族`;
+  }
+
+  // Extract the player clan's base surname by stripping clan suffix words
+  function extractPlayerClanSurname(stOverride = null) {
+    const s = stOverride || state;
+    const raw = ((s && s.clanName) ? s.clanName : "徐氏世家").replace(/(世家|家族|門閥|宗族|氏)$/g, "").replace(/氏$/g, "").trim();
+    if (raw) return raw;
+    const pName = (s && s.player && s.player.name) ? s.player.name : "徐寶寶";
+    return pName.slice(0, 1);
+  }
+
+  // Ensure a canonical RIVAL_CLANS entry is active in state.clans (awakening dormant 80% families on demand)
+  function ensureClanActiveInState(stOverride, clanId, silent = true) {
+    const s = stOverride || state;
+    if (!s || !Array.isArray(s.clans) || !clanId) return null;
+    const existing = s.clans.find(c => c.id === clanId);
+    if (existing) return existing;
+    const def = RIVAL_CLANS.find(c => c.id === clanId);
+    if (!def) return null;
+    const activated = { ...def, diploUsedThisMonth: false, allied: false, bloodPact: false };
+    s.clans.push(activated);
+    if (!silent && s === state && !activated.isNoSurname) {
+      addLog("world", `【隱世名門現世 · 九州添族】原本隱居州郡的「${activated.name}」（${activated.tier}）已有族人出山入世，自此列名九州世家榜！`);
+    }
+    return activated;
+  }
+
+  // Derive a founding surname from a no-surname NPC (preferring originSurname, else deriving from given name)
+  function deriveFoundingSurnameFromNpc(npc) {
+    if (!npc) return "青雲";
+    const origin = npc.originSurname || getOriginSurnameForName(npc.name);
+    if (origin) return origin;
+    const nm = (npc.name || "").trim();
+    if (!nm) return "青雲";
+    if (nm.includes("·")) {
+      const segs = nm.split("·").filter(Boolean);
+      return segs[segs.length - 1] || nm;
+    }
+    return nm;
+  }
+
+  // Found a new family (or join an existing matching surname house) when two no-surname NPCs marry or have a child
+  function foundClanForNoSurnameCouple(stOverride, spouseA, spouseB, reason = "marriage") {
+    const s = stOverride || state;
+    if (!s || !spouseA || !spouseB) return null;
+    if (!isNoSurnameClan(spouseA.clanId) || !isNoSurnameClan(spouseB.clanId)) return null;
+
+    const surA = spouseA.originSurname || getOriginSurnameForName(spouseA.name);
+    const surB = spouseB.originSurname || getOriginSurnameForName(spouseB.name);
+    let chosenPartner = null;
+    if (surA && surB) {
+      chosenPartner = Math.random() < 0.5 ? spouseA : spouseB;
+    } else if (surA) {
+      chosenPartner = spouseA;
+    } else if (surB) {
+      chosenPartner = spouseB;
+    } else {
+      chosenPartner = Math.random() < 0.5 ? spouseA : spouseB;
+    }
+    const chosenSur = deriveFoundingSurnameFromNpc(chosenPartner);
+    const displayName = formatClanNameFromSurname(chosenSur);
+
+    // Reuse an already-active or dormant canonical clan if the exact surname already exists
+    let targetClan = s.clans.find(c => !c.isNoSurname && (c.surname === chosenSur || c.name === displayName));
+    if (!targetClan) {
+      const canonicalDef = RIVAL_CLANS.find(c => !c.isNoSurname && (c.surname === chosenSur || c.name === displayName));
+      if (canonicalDef) {
+        targetClan = ensureClanActiveInState(s, canonicalDef.id, true);
+      }
+    }
+    if (!targetClan) {
+      const occSpecMap = {
+        occ_noble: "門閥新貴", occ_official: "朝堂清門", occ_general: "武勳新家",
+        occ_graincloth: "漕運商門", occ_pawnbroker: "典當錢莊", occ_broker: "牙行商路",
+        occ_peddler: "坊市貨通", occ_healer: "杏林醫家", occ_diviner: "玄學堪輿",
+        occ_storyteller: "文壇雅家", occ_courtesan: "絲竹清門", occ_matchmaker: "姻緣世家",
+        occ_thug: "江湖暗線", occ_gambler: "千門博弈", occ_bandit: "山澤豪強", occ_beggar: "江湖義門"
+      };
+      const avgRank = ((spouseA.rank || 0) + (spouseB.rank || 0)) / 2;
+      const dynId = "clan_dyn_" + (s.date?.year || 1) + "_" + randInt(1000, 99999);
+      targetClan = {
+        id: dynId,
+        name: displayName,
+        surname: chosenSur,
+        tier: "白手新宗",
+        prefId: spouseA.prefId || spouseB.prefId || s.homePrefId || "pref_danyang",
+        relation: clamp(Math.round(((spouseA.affinity || 0) + (spouseB.affinity || 0)) / 4), -20, 40),
+        power: clamp(44 + Math.round(avgRank * 3), 42, 74),
+        specialty: occSpecMap[chosenPartner.occId] || occSpecMap[spouseA.occId] || "白手起家",
+        isDynamicFounded: true,
+        foundedYear: s.date?.year || 1,
+        founders: [spouseA.name, spouseB.name],
+        diploUsedThisMonth: false,
+        allied: false,
+        bloodPact: false
+      };
+      s.clans.push(targetClan);
+    }
+
+    spouseA.clanId = targetClan.id;
+    spouseB.clanId = targetClan.id;
+    // Clear prior concubine/lover clan ties once the couple starts their own household (retain birth origin if illegitimate_child)
+    [spouseA, spouseB].forEach(u => {
+      if (u.clanTie && (u.clanTie.type === "lover" || u.clanTie.type === "side_consort")) {
+        u.clanTie = null;
+      }
+    });
+
+    if (s === state) {
+      const triggerText = reason === "birth" ? "喜得麟兒" : "喜結連理";
+      addNpcDeed(spouseA, `與「${spouseB.name}」${triggerText}，從「${chosenPartner.name}」之姓白手自立「${targetClan.name}」`, { tag: "立宗", tone: "gold", respondKind: "congratulate" });
+      addNpcDeed(spouseB, `與「${spouseA.name}」${triggerText}，從「${chosenPartner.name}」之姓白手自立「${targetClan.name}」`, { tag: "立宗", tone: "gold", respondKind: "congratulate" });
+      const closeLog = isGoodFriendForBanquet(spouseA) || isGoodFriendForBanquet(spouseB);
+      addLog(closeLog ? "player" : "world", `【白手開宗 · 自立家族】原屬無姓氏人士的「${spouseA.name}」與「${spouseB.name}」${triggerText}，依「${chosenPartner.name}」之姓正式開創「${targetClan.name}」，列名九州新興家族！`, [spouseA.name, spouseB.name]);
+    }
+    return targetClan;
   }
 
   // Read imperial court favor score tracked on state (decoupled from surname clan list)
@@ -1525,65 +1676,131 @@ const GameEngine = (() => {
         }
       });
     }
-    // Migrate legacy regional/faction clans to canonical surname-based clans + no-surname group
+    // Migrate legacy saves to schema v3 (84 multi-member surname clans + merged no-surname pool + dynamic founded clans)
     {
-      const validClanSet = new Set(RIVAL_CLANS.map(c => c.id));
+      const baseClanById = new Map(RIVAL_CLANS.map(c => [c.id, c]));
       if (s.crownRelation === undefined) {
         const oldCrown = Array.isArray(s.clans) ? s.clans.find(c => c.id === "clan_crown") : null;
         s.crownRelation = oldCrown ? (oldCrown.relation || 0) : 0;
       }
-      const prevClansById = new Map((Array.isArray(s.clans) ? s.clans : []).map(cl => [cl.id, cl]));
-      s.clans = RIVAL_CLANS.map(def => {
-        const prev = prevClansById.get(def.id);
-        if (prev) {
-          return {
-            ...def,
-            relation: typeof prev.relation === "number" ? prev.relation : def.relation,
-            power: typeof prev.power === "number" ? prev.power : def.power,
-            diploUsedThisMonth: !!prev.diploUsedThisMonth,
-            allied: !!prev.allied,
-            bloodPact: !!prev.bloodPact
-          };
-        }
-        return { ...def, diploUsedThisMonth: false, allied: false, bloodPact: false };
-      });
-      const needsClanSync = s.clanSchemaVersion !== 2;
+      const prevClans = Array.isArray(s.clans) ? s.clans : [];
+      const prevClansById = new Map(prevClans.map(cl => [cl.id, cl]));
+      const needsClanSync = s.clanSchemaVersion !== 3;
+      const isValidDynamicClan = cl => !!(cl && cl.id && (cl.isDynamicFounded || String(cl.id).startsWith("clan_dyn_")));
+
+      // Preserve dynamically founded clans and valid active base clans without forcing dormant 80% clans into v3 saves
+      const keptClans = [];
+      const keptIds = new Set();
+      const pushClanEntry = (clObj) => {
+        if (!clObj || !clObj.id || keptIds.has(clObj.id)) return;
+        keptIds.add(clObj.id);
+        keptClans.push(clObj);
+      };
+
+      if (!needsClanSync) {
+        prevClans.forEach(prev => {
+          if (!prev || !prev.id) return;
+          if (baseClanById.has(prev.id)) {
+            const def = baseClanById.get(prev.id);
+            pushClanEntry({
+              ...def,
+              relation: typeof prev.relation === "number" ? prev.relation : def.relation,
+              power: typeof prev.power === "number" ? prev.power : def.power,
+              diploUsedThisMonth: !!prev.diploUsedThisMonth,
+              allied: !!prev.allied,
+              bloodPact: !!prev.bloodPact
+            });
+          } else if (isValidDynamicClan(prev)) {
+            pushClanEntry({ ...prev, diploUsedThisMonth: !!prev.diploUsedThisMonth, allied: !!prev.allied, bloodPact: !!prev.bloodPact });
+          }
+        });
+      } else {
+        // Legacy v1/v2 saves: keep any valid 84 multi-member clans & dynamic clans, merge retired single-member clans into clan_nosurname
+        prevClans.forEach(prev => {
+          if (!prev || !prev.id) return;
+          if (baseClanById.has(prev.id)) {
+            const def = baseClanById.get(prev.id);
+            pushClanEntry({
+              ...def,
+              relation: typeof prev.relation === "number" ? prev.relation : def.relation,
+              power: typeof prev.power === "number" ? prev.power : def.power,
+              diploUsedThisMonth: !!prev.diploUsedThisMonth,
+              allied: !!prev.allied,
+              bloodPact: !!prev.bloodPact
+            });
+          } else if (isValidDynamicClan(prev)) {
+            pushClanEntry({ ...prev, diploUsedThisMonth: !!prev.diploUsedThisMonth, allied: !!prev.allied, bloodPact: !!prev.bloodPact });
+          }
+        });
+      }
+      // Guarantee clan_nosurname always exists in state.clans
+      if (!keptIds.has(NO_SURNAME_CLAN_ID) && baseClanById.has(NO_SURNAME_CLAN_ID)) {
+        const defNoSur = baseClanById.get(NO_SURNAME_CLAN_ID);
+        const prevNoSur = prevClansById.get(NO_SURNAME_CLAN_ID);
+        pushClanEntry({
+          ...defNoSur,
+          relation: prevNoSur && typeof prevNoSur.relation === "number" ? prevNoSur.relation : defNoSur.relation,
+          power: prevNoSur && typeof prevNoSur.power === "number" ? prevNoSur.power : defNoSur.power,
+          diploUsedThisMonth: !!(prevNoSur && prevNoSur.diploUsedThisMonth),
+          allied: !!(prevNoSur && prevNoSur.allied),
+          bloodPact: !!(prevNoSur && prevNoSur.bloodPact)
+        });
+      }
+      s.clans = keptClans;
+
+      const isKnownClanId = cid => !!(cid && (baseClanById.has(cid) || keptIds.has(cid)));
       if (Array.isArray(s.npcs)) {
         s.npcs.forEach(n => {
           if (!n) return;
-          if (needsClanSync || !validClanSet.has(n.clanId)) {
+          if (n.originSurname === undefined) {
+            n.originSurname = getOriginSurnameForName(n.name);
+          }
+          if (n.clanTie === undefined) n.clanTie = null;
+          if ((needsClanSync && !isValidDynamicClan(prevClansById.get(n.clanId))) || !isKnownClanId(n.clanId)) {
             n.clanId = getCanonicalClanIdForName(n.name, n.portraitKey);
+          }
+          if (n.clanId && baseClanById.has(n.clanId) && !keptIds.has(n.clanId)) {
+            const def = baseClanById.get(n.clanId);
+            pushClanEntry({ ...def, diploUsedThisMonth: false, allied: false, bloodPact: false });
           }
         });
       }
       if (Array.isArray(s.npcChildren)) {
         s.npcChildren.forEach(nc => {
           if (!nc) return;
-          if (needsClanSync || !validClanSet.has(nc.clanId)) {
+          if ((needsClanSync && !isValidDynamicClan(prevClansById.get(nc.clanId))) || !isKnownClanId(nc.clanId)) {
             nc.clanId = getCanonicalClanIdForName(nc.name, null);
+          }
+          if (nc.clanId && baseClanById.has(nc.clanId) && !keptIds.has(nc.clanId)) {
+            const def = baseClanById.get(nc.clanId);
+            pushClanEntry({ ...def, diploUsedThisMonth: false, allied: false, bloodPact: false });
           }
         });
       }
       if (Array.isArray(s.children)) {
         s.children.forEach(c => {
           if (!c || !c.marriedClanId) return;
-          if (needsClanSync || !validClanSet.has(c.marriedClanId)) {
+          if ((needsClanSync && !isValidDynamicClan(prevClansById.get(c.marriedClanId))) || !isKnownClanId(c.marriedClanId)) {
             const spNpc = (s.npcs || []).find(n => (c.spouseNpcId && n.id === c.spouseNpcId) || (c.spouseName && n.name === c.spouseName));
-            c.marriedClanId = (spNpc && validClanSet.has(spNpc.clanId)) ? spNpc.clanId : getCanonicalClanIdForName(c.spouseName, null);
+            c.marriedClanId = (spNpc && isKnownClanId(spNpc.clanId)) ? spNpc.clanId : getCanonicalClanIdForName(c.spouseName, null);
+          }
+          if (c.marriedClanId && baseClanById.has(c.marriedClanId) && !keptIds.has(c.marriedClanId)) {
+            const def = baseClanById.get(c.marriedClanId);
+            pushClanEntry({ ...def, diploUsedThisMonth: false, allied: false, bloodPact: false });
           }
         });
       }
       if (Array.isArray(s.tradeContracts)) {
-        s.tradeContracts = s.tradeContracts.filter(ct => ct && validClanSet.has(ct.clanId));
+        s.tradeContracts = s.tradeContracts.filter(ct => ct && keptIds.has(ct.clanId));
       }
       if (Array.isArray(s.letters)) {
         s.letters.forEach(ltr => {
-          if (ltr && ltr.proposedClanId && !validClanSet.has(ltr.proposedClanId)) {
+          if (ltr && ltr.proposedClanId && !keptIds.has(ltr.proposedClanId)) {
             ltr.proposedClanId = getCanonicalClanIdForName(ltr.proposedSpouseName || ltr.fromName, null);
           }
         });
       }
-      s.clanSchemaVersion = 2;
+      s.clanSchemaVersion = 3;
     }
     // Ensure legacy saves receive upgraded follow cap, famine, retainer, trauma & child-social fields
     if (!s.settings || typeof s.settings !== "object") s.settings = {};
@@ -2869,6 +3086,41 @@ const GameEngine = (() => {
       const affNpc = npcs.find(x => x.id === npc.secretAffairWithId && x.alive);
       secretAffairs.push({ id: npc.secretAffairWithId, name: npc.secretAffairWithName, npcId: affNpc ? affNpc.id : null });
     }
+
+    // Surface explicit tie from a no-surname NPC to a 2+ member surname family, and reciprocal ties on the family member
+    let clanTie = null;
+    if (npc.clanTie && npc.clanTie.clanId) {
+      const tieTarget = npc.clanTie.targetNpcId ? npcs.find(x => x.id === npc.clanTie.targetNpcId && x.alive) : null;
+      clanTie = {
+        type: npc.clanTie.type,
+        label: npc.clanTie.label || "世家故人",
+        clanId: npc.clanTie.clanId,
+        clanName: clanMap[npc.clanTie.clanId] || npc.clanTie.clanName || "名門世家",
+        targetNpcId: tieTarget ? tieTarget.id : null,
+        targetNpcName: tieTarget ? tieTarget.name : (npc.clanTie.targetNpcName || "")
+      };
+      if (clanTie.type !== "spouse" && summaryParts.length < 2) {
+        summaryParts.unshift(`${clanTie.clanName}·${clanTie.label}`);
+      }
+    }
+    const tiedMembers = [];
+    npcs.forEach(x => {
+      if (!x.alive || x.id === npc.id || !x.clanTie) return;
+      if (x.clanTie.targetNpcId === npc.id) {
+        const revLabel = x.clanTie.type === "illegitimate_child"
+          ? "外室私生子"
+          : (x.clanTie.type === "side_consort"
+            ? "府外側室"
+            : (x.clanTie.type === "lover" ? "外室情夫" : "結髮正夫"));
+        tiedMembers.push({
+          id: x.id,
+          name: x.name,
+          type: x.clanTie.type,
+          label: revLabel
+        });
+      }
+    });
+
     const summaryText = summaryParts.length > 0 ? summaryParts.join(" ｜ ") : "獨行九州";
 
     return {
@@ -2882,6 +3134,8 @@ const GameEngine = (() => {
       crisisLinks,
       clanPeers,
       secretAffairs,
+      clanTie,
+      tiedMembers,
       summaryText
     };
   }
@@ -3983,207 +4237,307 @@ const GameEngine = (() => {
       || (charObj.traits && charObj.traits.includes(name));
   }
 
-  // Build world male NPCs strictly from ALLOWED_CHARACTER_NAMES across all 1075 portraits & 16 occupations
-  function buildInitialWorldNpcs() {
-    const used = new Set();
-    const npcs = [];
-    const personalities = [
-      "溫潤腹黑", "沉穩儒雅", "清冷克制", "霸道梟雄", "外冷內熱",
-      "溫柔忠犬", "驕矜風流", "偏執深情", "風流算計", "清雅病弱",
-      "桀驁剛烈", "朗潤赤誠", "務實忠誠", "冷峻權貴", "端方克制"
-    ];
-    const roles = ["攻", "受", "互攻"];
+  // Build a standardized adult NPC object from a canonical FEATURED_NPC_PROFILES entry
+  function buildNpcFromFeaturedProfile(fp, npcId, idx = 0, overrides = {}) {
     const skillKeys = Object.keys(TALENT_SKILLS);
     const giftKeys = Object.keys(INNATE_GIFTS);
     const flawKeys = Object.keys(INNATE_FLAWS);
+    const occId = overrides.occId || fp.occId || "occ_noble";
+    const clanId = overrides.clanId || fp.clanId || NO_SURNAME_CLAN_ID;
+    const prefId = overrides.prefId || fp.prefId || PREFECTURES[idx % PREFECTURES.length].id;
+    const origin = pickCoherentOrigin(occId, idx, idx < 20);
+    const baseGifts = (fp.traits || []).filter(t => INNATE_GIFTS[t]);
+    const gifts = baseGifts.length ? baseGifts : pickUnique(giftKeys, 1);
+    const rolledSkills = [];
+    const wantNpcSk = randInt(1, 2);
+    while (rolledSkills.length < wantNpcSk) {
+      const avSk = skillKeys.filter(k => !hasConflictWithList(k, [...gifts, ...rolledSkills]));
+      if (!avSk.length) break;
+      rolledSkills.push(pick(avSk));
+    }
+    const baseFlaws = (fp.traits || []).filter(t => INNATE_FLAWS[t] && !hasConflictWithList(t, [...gifts, ...rolledSkills]));
+    const avNpcFl = flawKeys.filter(k => !hasConflictWithList(k, [...gifts, ...rolledSkills]));
+    const flaws = baseFlaws.length ? baseFlaws : (avNpcFl.length ? [pick(avNpcFl)] : []);
+    const pMeta = NPC_PORTRAIT_CATALOG.find(x => x.id === fp.portraitKey) || NPC_PORTRAIT_CATALOG[idx % NPC_PORTRAIT_CATALOG.length];
+    const age = typeof overrides.age === "number" ? overrides.age : fp.age;
+    const isBandit = occId === "occ_bandit";
+
+    return {
+      id: npcId,
+      name: fp.name,
+      role: fp.role,
+      personality: fp.personality,
+      occId,
+      clanId,
+      originSurname: fp.originSurname !== undefined ? fp.originSurname : getOriginSurnameForName(fp.name),
+      clanTie: null,
+      rank: (occId === "occ_official" || occId === "occ_general" || occId === "occ_noble") ? (fp.rank || 1) : 0,
+      prefId,
+      portraitKey: pMeta.id,
+      hairstyle: pMeta.hairstyle,
+      temperamentGroup: pMeta.group,
+      temperament: pMeta.temperament,
+      beautyType: pMeta.beauty,
+      customPortrait: null,
+      age,
+      birthMonth: randInt(1, 12),
+      birthDay: randInt(1, 28),
+      lifespan: 68 + randInt(0, 22) + (gifts.includes("龜年鶴壽") ? 15 : 0),
+      alive: true,
+      stats: { ...fp.stats },
+      skills: rolledSkills,
+      gifts,
+      flaws,
+      traits: [...rolledSkills, ...gifts, ...flaws],
+      origin,
+      bio: `${fp.bio}【出身：${origin.name}】${origin.desc}`,
+      affinity: isBandit ? -30 : randInt(0, 8),
+      romance: 0,
+      romanceEventsDone: [],
+      friendshipEventsDone: [],
+      desire: randInt(0, 8),
+      possessiveness: randInt(15, 68),
+      synergy: 0,
+      met: false,
+      followed: false,
+      relation: isBandit ? "匪類" : "陌生",
+      isSpouse: false,
+      isSideConsort: false,
+      isRetainer: false,
+      isSwornBrother: false,
+      isPriorGenElder: false,
+      recommendedOffice: false,
+      betrothalRites: [],
+      sideBetrothalRites: [],
+      retainerDuty: "none",
+      isClanMember: false,
+      visitedThisMonth: false,
+      occUsedThisMonth: false,
+      sparredThisMonth: false,
+      datedThisMonth: false,
+      marriedActThisMonth: false,
+      trystThisMonth: false,
+      loveToken: null,
+      intimacyCount: 0,
+      virginity: initNpcVirginity(age, fp.role, occId, fp.personality, pMeta.temperament),
+      pregnancy: null,
+      lactationMonths: 0,
+      postpartumRestDays: 0,
+      postpartumInjury: 0,
+      postpartumViolatedCount: 0,
+      fianceNpcId: null,
+      engagedYear: 0,
+      engagedMonth: 0,
+      spouseNpcId: null,
+      marriedNpcYear: 0,
+      marriedNpcMonth: 0,
+      widowedFromNpcName: null,
+      bondIntent: null,
+      autoFriendByMarriage: false,
+      deeds: [buildInitialNpcDeed({ id: npcId, occId, prefId })],
+      friendNpcIds: [],
+      rivalNpcIds: [],
+      childrenIds: [],
+      featured: true
+    };
+  }
+
+  // Shuffle array in place via Fisher-Yates
+  function shuffleInPlace(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // Seed organic ties (~40%) between opening no-surname NPCs and the active 2+ member surname families:
+  // legal spouse, side consort, secret lover, or illegitimate child, while leaving ~60% completely independent
+  function seedOpeningNoSurnameClanTies(npcs, openingClanIds) {
+    if (!Array.isArray(npcs) || !Array.isArray(openingClanIds) || !openingClanIds.length) return;
+    const clanNameById = new Map(RIVAL_CLANS.map(c => [c.id, c.name]));
+    const famMembers = npcs.filter(n => n.alive && !isBanditNpc(n) && openingClanIds.includes(n.clanId));
+    const noSurCands = shuffleInPlace(npcs.filter(n => n.alive && !isBanditNpc(n) && isNoSurnameClan(n.clanId)));
+    if (!famMembers.length || !noSurCands.length) return;
+
+    const rolesCompatible = (a, b) => (a.role === "攻" && b.role !== "攻") || (a.role === "受" && b.role !== "受") || a.role === "互攻" || b.role === "互攻";
+    const targetTieCount = Math.min(noSurCands.length, Math.max(8, Math.round(noSurCands.length * 0.40)));
+    const selected = noSurCands.slice(0, targetTieCount);
+    const perBucket = Math.max(2, Math.floor(selected.length / 4));
+    const usedSpouseFamIds = new Set();
+    const usedSideFamIds = new Set();
+    const usedLoverFamIds = new Set();
+
+    let cursor = 0;
+
+    // 1. Legal Spouse of an active 2+ member family member
+    const spouseSlice = selected.slice(cursor, cursor + perBucket);
+    cursor += spouseSlice.length;
+    spouseSlice.forEach(u => {
+      const fam = shuffleInPlace(famMembers.filter(f =>
+        !f.spouseNpcId && !usedSpouseFamIds.has(f.id)
+        && rolesCompatible(u, f) && Math.abs((f.age || 24) - (u.age || 24)) <= 14
+      ))[0];
+      if (!fam) return;
+      usedSpouseFamIds.add(fam.id);
+      const clName = clanNameById.get(fam.clanId) || "名門世家";
+      u.spouseNpcId = fam.id;
+      fam.spouseNpcId = u.id;
+      u.marriedNpcYear = 0;
+      u.marriedNpcMonth = 0;
+      fam.marriedNpcYear = 0;
+      fam.marriedNpcMonth = 0;
+      u.prefId = fam.prefId;
+      // Reflect married status cleanly in virginity state
+      const uTop = u.role === "攻" || (u.role === "互攻" && fam.role !== "攻");
+      const topN = uTop ? u : fam;
+      const botN = uTop ? fam : u;
+      if (topN.virginity && topN.virginity.yuanyang) { topN.virginity.yuanyang = false; topN.virginity.firstTopWith = botN.name; }
+      if (botN.virginity && botN.virginity.chuzi) { botN.virginity.chuzi = false; botN.virginity.firstBottomWith = topN.name; }
+      u.clanTie = { type: "spouse", label: "正夫", clanId: fam.clanId, clanName: clName, targetNpcId: fam.id, targetNpcName: fam.name };
+      u.bio += `【世家淵源：嫁入${clName}，乃「${fam.name}」明媒正娶之正夫。】`;
+      u.deeds.push({ dateStr: "開局前塵", tag: "姻緣", tone: "gold", text: `與${clName}「${fam.name}」合巹成禮，為該族正夫` });
+      fam.deeds.push({ dateStr: "開局前塵", tag: "姻緣", tone: "gold", text: `迎娶無姓氏散士「${u.name}」為明媒正夫` });
+    });
+
+    // 2. Side Consort attached to an active 2+ member family member
+    const sideSlice = selected.slice(cursor, cursor + perBucket);
+    cursor += sideSlice.length;
+    sideSlice.forEach(u => {
+      const fam = shuffleInPlace(famMembers.filter(f =>
+        !usedSideFamIds.has(f.id) && rolesCompatible(u, f) && Math.abs((f.age || 24) - (u.age || 24)) <= 16
+      ))[0] || pick(famMembers);
+      if (!fam) return;
+      usedSideFamIds.add(fam.id);
+      const clName = clanNameById.get(fam.clanId) || "名門世家";
+      u.prefId = fam.prefId;
+      u.clanTie = { type: "side_consort", label: "側室", clanId: fam.clanId, clanName: clName, targetNpcId: fam.id, targetNpcName: fam.name };
+      u.bio += `【世家淵源：身屬${clName}「${fam.name}」府外側室。】`;
+      u.deeds.push({ dateStr: "開局前塵", tag: "世家", tone: "plum", text: `入侍${clName}「${fam.name}」府中，位列側室` });
+    });
+
+    // 3. Secret Lover linked to an active 2+ member family member
+    const loverSlice = selected.slice(cursor, cursor + perBucket);
+    cursor += loverSlice.length;
+    loverSlice.forEach(u => {
+      const fam = shuffleInPlace(famMembers.filter(f =>
+        !usedLoverFamIds.has(f.id) && f.spouseNpcId !== u.id && rolesCompatible(u, f) && Math.abs((f.age || 24) - (u.age || 24)) <= 16
+      ))[0] || pick(famMembers);
+      if (!fam) return;
+      usedLoverFamIds.add(fam.id);
+      const clName = clanNameById.get(fam.clanId) || "名門世家";
+      u.clanTie = { type: "lover", label: "情夫", clanId: fam.clanId, clanName: clName, targetNpcId: fam.id, targetNpcName: fam.name };
+      u.secretAffairWithId = fam.id;
+      u.secretAffairWithName = fam.name;
+      if (!fam.secretAffairWithId) {
+        fam.secretAffairWithId = u.id;
+        fam.secretAffairWithName = u.name;
+      }
+      u.bio += `【世家淵源：與${clName}「${fam.name}」暗通款曲，乃其秘養情夫。】`;
+      u.deeds.push({ dateStr: "開局前塵", tag: "暗情", tone: "plum", text: `與${clName}「${fam.name}」暗結露水情緣，為其情夫` });
+    });
+
+    // 4. Illegitimate Child of an active 2+ member family (strictly enforcing >= 15-year gap if linked to a living NPC)
+    const childSlice = selected.slice(cursor).sort((a, b) => (a.age || 20) - (b.age || 20));
+    childSlice.forEach(u => {
+      const elderFam = shuffleInPlace(famMembers.filter(f => (f.age || 20) >= (u.age || 18) + 15))[0] || null;
+      if (elderFam) {
+        const clName = clanNameById.get(elderFam.clanId) || "名門世家";
+        u.fatherName = elderFam.name;
+        u.clanTie = { type: "illegitimate_child", label: "私生子", clanId: elderFam.clanId, clanName: clName, targetNpcId: elderFam.id, targetNpcName: elderFam.name };
+        u.bio += `【世家淵源：實乃${clName}「${elderFam.name}」流落外室之私生子，未入宗譜。】`;
+        u.deeds.push({ dateStr: "開局前塵", tag: "身世", tone: "cyan", text: `原為${clName}「${elderFam.name}」未入玉牒之外室私生子` });
+      } else {
+        const famClanId = pick(openingClanIds);
+        const clName = clanNameById.get(famClanId) || "名門世家";
+        u.fatherName = `${clName}外室宗長`;
+        u.clanTie = { type: "illegitimate_child", label: "私生子", clanId: famClanId, clanName: clName, targetNpcId: null, targetNpcName: `${clName}宗長` };
+        u.bio += `【世家淵源：實乃${clName}未入玉牒之私生子，長年以無姓散士身分行走九州。】`;
+        u.deeds.push({ dateStr: "開局前塵", tag: "身世", tone: "cyan", text: `原為${clName}流落民間之外室私生子` });
+      }
+    });
+  }
+
+  // Build opening world male NPCs by sampling 20% of 2+ member surname families and 10% of the merged no-surname pool;
+  // all remaining characters stay in reserve for future births, graduations, and multi-generation awakenings
+  function buildInitialWorldNpcs() {
+    const used = new Set();
+    const npcs = [];
     const allOccIds = Object.keys(OCCUPATION_CATALOG);
 
-    // 1. Add all curated signature NPCs mapped 1-to-1 to npc_01..npc_1075
-    FEATURED_NPC_PROFILES.forEach((fp, idx) => {
-      used.add(fp.name);
-      const occId = fp.occId || "occ_noble";
-      const origin = pickCoherentOrigin(occId, idx, idx < 20);
-      const baseGifts = (fp.traits || []).filter(t => INNATE_GIFTS[t]);
-      const gifts = baseGifts.length ? baseGifts : pickUnique(giftKeys, 1);
-      const rolledSkills = [];
-      const wantNpcSk = randInt(1, 2);
-      while (rolledSkills.length < wantNpcSk) {
-        const avSk = skillKeys.filter(k => !hasConflictWithList(k, [...gifts, ...rolledSkills]));
-        if (!avSk.length) break;
-        rolledSkills.push(pick(avSk));
-      }
-      const baseFlaws = (fp.traits || []).filter(t => INNATE_FLAWS[t] && !hasConflictWithList(t, [...gifts, ...rolledSkills]));
-      const avNpcFl = flawKeys.filter(k => !hasConflictWithList(k, [...gifts, ...rolledSkills]));
-      const flaws = baseFlaws.length ? baseFlaws : (avNpcFl.length ? [pick(avNpcFl)] : []);
-      const pMeta = NPC_PORTRAIT_CATALOG.find(x => x.id === fp.portraitKey) || NPC_PORTRAIT_CATALOG[idx % NPC_PORTRAIT_CATALOG.length];
+    // 1. Sample 20% of the 84 multi-member surname clans (17 opening families)
+    const multiClans = shuffleInPlace(RIVAL_CLANS.filter(c => !c.isNoSurname).slice());
+    const openingClanCount = Math.max(1, Math.round(multiClans.length * 0.20));
+    const openingClanIds = multiClans.slice(0, openingClanCount).map(c => c.id);
+    const openingClanSet = new Set(openingClanIds);
 
-      npcs.push({
-        id: "npc_" + (idx + 1),
-        name: fp.name,
-        role: fp.role,
-        personality: fp.personality,
-        occId,
-        clanId: fp.clanId,
-        rank: (occId === "occ_official" || occId === "occ_general" || occId === "occ_noble") ? fp.rank : 0,
-        prefId: fp.prefId,
-        portraitKey: pMeta.id,
-        hairstyle: pMeta.hairstyle,
-        temperamentGroup: pMeta.group,
-        temperament: pMeta.temperament,
-        beautyType: pMeta.beauty,
-        customPortrait: null,
-        age: fp.age,
-        birthMonth: randInt(1, 12),
-        birthDay: randInt(1, 28),
-        lifespan: 68 + randInt(0, 22) + (gifts.includes("龜年鶴壽") ? 15 : 0),
-        alive: true,
-        stats: { ...fp.stats },
-        skills: rolledSkills,
-        gifts,
-        flaws,
-        traits: [...rolledSkills, ...gifts, ...flaws],
-        origin,
-        bio: `${fp.bio}【出身：${origin.name}】${origin.desc}`,
-        affinity: fp.occId === "occ_bandit" ? -30 : randInt(0, 8),
-        romance: 0,
-        romanceEventsDone: [],
-        friendshipEventsDone: [],
-        desire: randInt(0, 8),
-        possessiveness: randInt(15, 68),
-        synergy: 0,
-        met: false,
-        followed: false,
-        relation: fp.occId === "occ_bandit" ? "匪類" : "陌生",
-        isSpouse: false,
-        isSideConsort: false,
-        isRetainer: false,
-        retainerDuty: "none",
-        isClanMember: false,
-        visitedThisMonth: false,
-        occUsedThisMonth: false,
-        sparredThisMonth: false,
-        datedThisMonth: false,
-        marriedActThisMonth: false,
-        trystThisMonth: false,
-        loveToken: null,
-        intimacyCount: 0,
-        virginity: initNpcVirginity(fp.age, fp.role, occId, fp.personality, pMeta.temperament),
-        pregnancy: null,
-        fianceNpcId: null,
-        engagedYear: 0,
-        engagedMonth: 0,
-        spouseNpcId: null,
-        marriedNpcYear: 0,
-        marriedNpcMonth: 0,
-        widowedFromNpcName: null,
-        bondIntent: null,
-        autoFriendByMarriage: false,
-        deeds: [buildInitialNpcDeed({ id: "npc_" + (idx + 1), occId, prefId: fp.prefId })],
-        friendNpcIds: [],
-        rivalNpcIds: [],
-        childrenIds: [],
-        featured: true
+    const profilesByClan = new Map();
+    FEATURED_NPC_PROFILES.forEach(fp => {
+      if (!profilesByClan.has(fp.clanId)) profilesByClan.set(fp.clanId, []);
+      profilesByClan.get(fp.clanId).push(fp);
+    });
+
+    let seq = 1;
+    openingClanIds.forEach(cid => {
+      const members = shuffleInPlace((profilesByClan.get(cid) || []).slice());
+      // Keep >= 2 opening members per selected 2+ family; for larger clans (3-10), hold a portion in reserve for family births
+      const spawnCnt = members.length <= 2 ? members.length : Math.max(2, Math.ceil(members.length * 0.60));
+      members.slice(0, spawnCnt).forEach(fp => {
+        if (used.has(fp.name)) return;
+        used.add(fp.name);
+        npcs.push(buildNpcFromFeaturedProfile(fp, "npc_" + seq, seq - 1));
+        seq++;
       });
     });
 
-    // 2. Add any additional world male NPCs beyond curated profiles (1075 total initial NPCs across 1075 portraits)
-    const remaining = ALLOWED_CHARACTER_NAMES.filter(n => !used.has(n));
-    // Shuffle remaining pool so newly added whitelist names appear naturally across initial world NPCs & children
-    for (let k = remaining.length - 1; k > 0; k--) {
-      const j = Math.floor(Math.random() * (k + 1));
-      [remaining[k], remaining[j]] = [remaining[j], remaining[k]];
-    }
-    const spawnCount = Math.min(18, remaining.length - 120);
-    const nonNobleOccs = allOccIds.filter(o => !["occ_noble", "occ_official", "occ_general"].includes(o));
+    // 2. Sample 10% of the merged no-surname pool (551 single-surname + 320 mononym = 871 -> 87 opening NPCs)
+    const noSurProfiles = shuffleInPlace((profilesByClan.get(NO_SURNAME_CLAN_ID) || []).slice());
+    const targetNoSurCount = Math.max(1, Math.round(noSurProfiles.length * 0.10));
+    const chosenNoSur = [];
+    const chosenNoSurNames = new Set();
 
-    for (let i = 0; i < spawnCount; i++) {
-      const name = remaining[i];
-      used.add(name);
-      const occId = i < 26 ? nonNobleOccs[i % nonNobleOccs.length] : allOccIds[i % allOccIds.length];
-      const isBandit = occId === "occ_bandit";
-      const clanId = getCanonicalClanIdForName(name);
-      const prefId = PREFECTURES[(i + 1) % PREFECTURES.length].id;
-      const role = roles[i % 3];
-      const personality = personalities[(i * 7 + 3) % personalities.length];
-      const bundle = rollCharacterBundle();
-      bundle.stats.cha = randInt(52, 92);
-      const origin = pickCoherentOrigin(occId, i, false);
-      const pMeta = pickPortraitForOccupation(occId, npcs);
-      const occObj = OCCUPATION_CATALOG[occId];
-      const npcAge = randInt(18, 38);
+    const pickNoSurByOcc = (occId, needCount) => {
+      let added = 0;
+      for (const fp of noSurProfiles) {
+        if (added >= needCount || chosenNoSur.length >= targetNoSurCount) break;
+        if (chosenNoSurNames.has(fp.name) || used.has(fp.name)) continue;
+        if (fp.occId === occId) {
+          chosenNoSur.push(fp);
+          chosenNoSurNames.add(fp.name);
+          added++;
+        }
+      }
+    };
 
-      npcs.push({
-        id: "npc_" + (FEATURED_NPC_PROFILES.length + i + 1),
-        name,
-        role,
-        personality,
-        occId,
-        clanId,
-        rank: occId === "occ_official" ? randInt(1, 7) : (occId === "occ_general" ? randInt(2, 6) : 0),
-        prefId,
-        portraitKey: pMeta.id,
-        hairstyle: pMeta.hairstyle,
-        temperamentGroup: pMeta.group,
-        temperament: pMeta.temperament,
-        beautyType: pMeta.beauty,
-        customPortrait: null,
-        age: npcAge,
-        birthMonth: randInt(1, 12),
-        birthDay: randInt(1, 28),
-        lifespan: 64 + randInt(0, 24) + (bundle.gifts.includes("龜年鶴壽") ? 15 : 0),
-        alive: true,
-        stats: bundle.stats,
-        skills: bundle.skills,
-        gifts: bundle.gifts,
-        flaws: bundle.flaws,
-        traits: [...bundle.skills, ...bundle.gifts, ...bundle.flaws],
-        origin,
-        bio: `身懷「${pMeta.temperament}」氣度的${occObj.name}，常走動於${PREFECTURES.find(p => p.id === prefId)?.name || "九州"}。【出身：${origin.name}】${origin.desc}`,
-        affinity: isBandit ? -25 : randInt(0, 6),
-        romance: 0,
-        romanceEventsDone: [],
-        friendshipEventsDone: [],
-        desire: randInt(0, 6),
-        possessiveness: randInt(10, 58),
-        synergy: 0,
-        met: false,
-        followed: false,
-        relation: isBandit ? "匪類" : "陌生",
-        isSpouse: false,
-        isSideConsort: false,
-        isRetainer: false,
-        retainerDuty: "none",
-        isClanMember: false,
-        visitedThisMonth: false,
-        occUsedThisMonth: false,
-        sparredThisMonth: false,
-        datedThisMonth: false,
-        marriedActThisMonth: false,
-        trystThisMonth: false,
-        loveToken: null,
-        intimacyCount: 0,
-        virginity: initNpcVirginity(npcAge, role, occId, personality, pMeta.temperament),
-        pregnancy: null,
-        fianceNpcId: null,
-        engagedYear: 0,
-        engagedMonth: 0,
-        spouseNpcId: null,
-        marriedNpcYear: 0,
-        marriedNpcMonth: 0,
-        widowedFromNpcName: null,
-        bondIntent: null,
-        autoFriendByMarriage: false,
-        deeds: [buildInitialNpcDeed({ id: "npc_" + (FEATURED_NPC_PROFILES.length + i + 1), occId, prefId })],
-        friendNpcIds: [],
-        rivalNpcIds: [],
-        childrenIds: [],
-        featured: false
-      });
+    // Guarantee >= 2 Black Wind bandits and >= 1 NPC per occupation across the opening world
+    const curBandits = npcs.filter(n => n.occId === "occ_bandit").length;
+    if (curBandits < 2) pickNoSurByOcc("occ_bandit", 2 - curBandits);
+    allOccIds.forEach(occId => {
+      const exists = npcs.some(n => n.occId === occId) || chosenNoSur.some(fp => fp.occId === occId);
+      if (!exists) pickNoSurByOcc(occId, 1);
+    });
+    // Fill remaining slots randomly up to exact 10% target
+    for (const fp of noSurProfiles) {
+      if (chosenNoSur.length >= targetNoSurCount) break;
+      if (chosenNoSurNames.has(fp.name) || used.has(fp.name)) continue;
+      chosenNoSur.push(fp);
+      chosenNoSurNames.add(fp.name);
     }
 
-    const unusedNames = remaining.slice(spawnCount);
+    chosenNoSur.forEach(fp => {
+      used.add(fp.name);
+      npcs.push(buildNpcFromFeaturedProfile(fp, "npc_" + seq, seq - 1));
+      seq++;
+    });
+
+    // Reserve all unspawned whitelist characters for future births & multi-generation world replenishment
+    const unusedNames = shuffleInPlace(ALLOWED_CHARACTER_NAMES.filter(n => !used.has(n)));
+
+    // Seed organic ties (spouse / side consort / lover / illegitimate child) between ~40% of opening no-surname NPCs and active 2+ member families
+    seedOpeningNoSurnameClanTies(npcs, openingClanIds);
     seedInitialNpcRelationships(npcs);
-    return { npcs, unusedNames };
+
+    return { npcs, unusedNames, openingClanIds };
   }
 
   // Seed natural symmetric initial friendships (1-2 per NPC) and rivalries (~35% with 1 rival) so the world starts alive
@@ -4274,10 +4628,10 @@ const GameEngine = (() => {
       if (foe) addRivalPair(bd, foe);
     });
 
-    const multiMemberClanIds = RIVAL_CLANS.filter(c => !c.isNoSurname).slice(0, 8).map(c => c.id);
+    const activeClanIds = [...new Set(regulars.map(n => n.clanId).filter(cid => cid && !isNoSurnameClan(cid)))];
     const rivalClanPairs = [];
-    for (let idx = 0; idx + 1 < multiMemberClanIds.length; idx += 2) {
-      rivalClanPairs.push([multiMemberClanIds[idx], multiMemberClanIds[idx + 1]]);
+    for (let idx = 0; idx + 1 < activeClanIds.length && idx < 10; idx += 2) {
+      rivalClanPairs.push([activeClanIds[idx], activeClanIds[idx + 1]]);
     }
     rivalClanPairs.forEach(([cA, cB]) => {
       const listA = regulars.filter(n => n.clanId === cA && n.rivalNpcIds.length === 0);
@@ -4296,24 +4650,32 @@ const GameEngine = (() => {
   }
 
   // Seed 9 non-heterochromatic external clan & town children covering all 9 NPC child portraits.
-  // Uses realistic clan-elder / branch parent titles so young unmarried virgin NPCs are never listed as parents.
-  function buildInitialNpcChildren(npcs, unusedNames) {
+  // Places 6 children into active opening 2+ member families (preferring canonical names of each family first)
+  // and 3 into the no-surname community so dormant 80% clans never leak prematurely.
+  function buildInitialNpcChildren(npcs, unusedNames, openingClanIds = []) {
     const blueprints = [
-      { age: 4, variant: 0, prefId: "pref_danyang", occHint: "名門幼子", role: "受", statBias: "lit", fatherRole: "二房宗叔", carrierRole: "側支親長" },
-      { age: 5, variant: 1, prefId: "pref_kuaiji", occHint: "杏林藥童", role: "受", statBias: "sch", fatherRole: "濟世老藥師", carrierRole: "杏林親長" },
-      { age: 4, variant: 2, prefId: "pref_guangling", occHint: "商門幼童", role: "互攻", statBias: "com", fatherRole: "漕運老東家", carrierRole: "江南商門親長" },
-      { age: 8, variant: 0, prefId: "pref_taiyuan", occHint: "將門小郎", role: "攻", statBias: "mar", fatherRole: "鎮北老偏將", carrierRole: "河東將門親長" },
-      { age: 9, variant: 1, prefId: "pref_chenliu", occHint: "書院小公子", role: "互攻", statBias: "lit", fatherRole: "書院族叔", carrierRole: "書香親長" },
-      { age: 9, variant: 2, prefId: "pref_shu", occHint: "藥廬小郎", role: "受", statBias: "lit", fatherRole: "藥廬老醫官", carrierRole: "益州醫門親長" },
-      { age: 14, variant: 0, prefId: "pref_capital", occHint: "閥閱少年", role: "攻", statBias: "sch", fatherRole: "旁支長輩", carrierRole: "閥閱親長" },
-      { age: 15, variant: 1, prefId: "pref_sanchuan", occHint: "鏢局少年", role: "互攻", statBias: "mar", fatherRole: "龍門老鏢頭", carrierRole: "武行親長" },
-      { age: 13, variant: 2, prefId: "pref_guangling", occHint: "茶館竹笛學徒", role: "受", statBias: "art", fatherRole: "清風老說書人", carrierRole: "坊市絲竹親長" }
+      { age: 4, variant: 0, prefId: "pref_danyang", occHint: "名門幼子", role: "受", statBias: "lit", fatherRole: "二房宗叔", carrierRole: "側支親長", useFam: true },
+      { age: 5, variant: 1, prefId: "pref_kuaiji", occHint: "杏林藥童", role: "受", statBias: "sch", fatherRole: "濟世老藥師", carrierRole: "杏林親長", useFam: true },
+      { age: 4, variant: 2, prefId: "pref_guangling", occHint: "商門幼童", role: "互攻", statBias: "com", fatherRole: "漕運老東家", carrierRole: "江南商門親長", useFam: true },
+      { age: 8, variant: 0, prefId: "pref_taiyuan", occHint: "將門小郎", role: "攻", statBias: "mar", fatherRole: "鎮北老偏將", carrierRole: "河東將門親長", useFam: true },
+      { age: 9, variant: 1, prefId: "pref_chenliu", occHint: "書院小公子", role: "互攻", statBias: "lit", fatherRole: "書院族叔", carrierRole: "書香親長", useFam: true },
+      { age: 9, variant: 2, prefId: "pref_shu", occHint: "藥廬小郎", role: "受", statBias: "lit", fatherRole: "藥廬老醫官", carrierRole: "益州醫門親長", useFam: true },
+      { age: 14, variant: 0, prefId: "pref_capital", occHint: "坊市少年", role: "攻", statBias: "sch", fatherRole: "江湖散士親長", carrierRole: "外門親長", useFam: false },
+      { age: 15, variant: 1, prefId: "pref_sanchuan", occHint: "鏢局少年", role: "互攻", statBias: "mar", fatherRole: "龍門老鏢頭", carrierRole: "武行親長", useFam: false },
+      { age: 13, variant: 2, prefId: "pref_guangling", occHint: "茶館竹笛學徒", role: "受", statBias: "art", fatherRole: "清風老說書人", carrierRole: "坊市絲竹親長", useFam: false }
     ];
+    const tempState = { npcs, unusedNames, clans: RIVAL_CLANS, children: [], npcChildren: [] };
     const out = [];
     blueprints.forEach((bp, idx) => {
-      const name = unusedNames && unusedNames.length ? unusedNames.shift() : ALLOWED_CHARACTER_NAMES[ALLOWED_CHARACTER_NAMES.length - 1 - idx];
-      const resolvedClanId = getCanonicalClanIdForName(name, null);
-      const clDef = RIVAL_CLANS.find(c => c.id === resolvedClanId);
+      const targetClanId = (bp.useFam && openingClanIds.length)
+        ? openingClanIds[idx % openingClanIds.length]
+        : NO_SURNAME_CLAN_ID;
+      const clDef = RIVAL_CLANS.find(c => c.id === targetClanId);
+      const name = popAllowedChildName(tempState, {
+        preferredClanId: bp.useFam ? targetClanId : null,
+        preferredSurname: (bp.useFam && clDef) ? clDef.surname : null,
+        preferNoSurname: !bp.useFam
+      });
       const clPrefix = (clDef && !clDef.isNoSurname) ? clDef.name : "江湖散士";
       const bnd = rollCharacterBundle();
       bnd.stats[bp.statBias] = clamp((bnd.stats[bp.statBias] || 50) + 12, 25, 92);
@@ -4325,7 +4687,7 @@ const GameEngine = (() => {
         childVariant: bp.variant,
         birthMonth: ((idx * 2 + 1) % 12) + 1,
         birthDay: 8 + idx * 2,
-        clanId: resolvedClanId,
+        clanId: targetClanId,
         prefId: clDef ? clDef.prefId : bp.prefId,
         background: bp.occHint,
         fatherName: `${clPrefix}${bp.fatherRole}`,
@@ -4358,8 +4720,8 @@ const GameEngine = (() => {
     const chosenPref = pick(eligiblePrefs);
     const homePrefId = chosenPref.id;
 
-    const { npcs, unusedNames } = buildInitialWorldNpcs();
-    const npcChildren = buildInitialNpcChildren(npcs, unusedNames);
+    const { npcs, unusedNames, openingClanIds } = buildInitialWorldNpcs();
+    const npcChildren = buildInitialNpcChildren(npcs, unusedNames, openingClanIds);
 
     const bundle = (config.skills && config.gifts && config.flaws && config.stats)
       ? { skills: [...config.skills], gifts: [...config.gifts], flaws: [...config.flaws], stats: { ...config.stats } }
@@ -4394,7 +4756,8 @@ const GameEngine = (() => {
       prosperity: 0,
       pacified: p.status === "朝廷治下"
     }));
-    const clans = RIVAL_CLANS.map(c => ({ ...c, diploUsedThisMonth: false, allied: false }));
+    const activeOpeningClanSet = new Set([...openingClanIds, NO_SURNAME_CLAN_ID]);
+    const clans = RIVAL_CLANS.filter(c => activeOpeningClanSet.has(c.id)).map(c => ({ ...c, diploUsedThisMonth: false, allied: false, bloodPact: false }));
 
     const marketPrices = {};
     TRADE_GOODS.forEach(g => {
@@ -4575,7 +4938,7 @@ const GameEngine = (() => {
       ministryDecreesDone: 0,
       isRoyalKin: false,
       crownRelation: 0,
-      clanSchemaVersion: 2,
+      clanSchemaVersion: 3,
       royalActionYear: 0,
       royalActionsDone: 0,
       royalHeirBacking: null,
@@ -4806,6 +5169,7 @@ const GameEngine = (() => {
     refreshGazette();
 
     addLog("player", `【亂世孤子 · 身無分文】${DYNASTY_ERAS[0].name}元年冬，戰禍與黑風寨滅門之後，身無分文的 ${playerName} 踏回「${chosenPref.name}」殘破祖宅，囊中僅餘粗糧 ${startGrain} 擔與一罐傷藥。此刻不識天下任何人，快往「市井打工」掙下第一桶金重立門戶！`);
+    addLog("world", `【九州初局 · 名門與散士】開局現世多人群英大族 ${openingClanIds.length} 家（佔全榜 20%）、無姓氏人士 ${npcs.filter(n => isNoSurnameClan(n.clanId)).length} 人（佔散士總池 10%，部分與名門結有正夫、側室、情夫或私生子淵源），其餘名門與俊彥將於世代更迭、新丁降世與江湖歷練間陸續現身！`);
     addLog("player", `【天資命格】才能：${bundle.skills.join("、")} ｜ 天賦：${bundle.gifts.join("、")} ｜ 缺陷：${bundle.flaws.join("、")}。`);
 
     state.pendingPrologue = NarrativeEngine.buildPrologue(state);
@@ -7211,16 +7575,63 @@ const GameEngine = (() => {
     return used;
   }
 
-  // Always return a valid name from ALLOWED_CHARACTER_NAMES without colliding with any living character across 10-30+ generations
-  function popAllowedChildName(stOverride = null) {
+  // Always return a valid name from ALLOWED_CHARACTER_NAMES without colliding with any living character across 10-30+ generations.
+  // When preferredClanId or preferredSurname is provided, prioritizes unused canonical names of that family first.
+  function popAllowedChildName(stOverride = null, opts = null) {
     const st = stOverride || state;
     const living = collectLivingNames(st);
     const allowedSet = new Set(ALLOWED_CHARACTER_NAMES);
+    ensureFeaturedClanMaps();
+
+    const prefClanId = (opts && opts.preferredClanId && !isNoSurnameClan(opts.preferredClanId)) ? opts.preferredClanId : null;
+    let prefSurname = (opts && opts.preferredSurname) ? String(opts.preferredSurname).trim() : null;
+    if (!prefSurname && prefClanId) {
+      const clRef = (st && Array.isArray(st.clans) ? st.clans.find(c => c.id === prefClanId) : null)
+        || RIVAL_CLANS.find(c => c.id === prefClanId);
+      if (clRef && clRef.surname) prefSurname = clRef.surname;
+    }
+    const preferNoSurname = !!(opts && opts.preferNoSurname);
+
+    const pickFromPool = (pool, removeFromUnused) => {
+      if (!pool || !pool.length) return null;
+      const validPool = pool.filter(nm => nm && allowedSet.has(nm) && !living.has(nm));
+      if (!validPool.length) return null;
+
+      // Priority 1: Canonical unused names belonging to the requested family clanId
+      let chosen = null;
+      if (prefClanId) {
+        const clanCands = validPool.filter(nm => _featuredClanByName.get(nm) === prefClanId);
+        if (clanCands.length) chosen = pick(clanCands);
+      }
+      // Priority 2: Unused names whose canonical originSurname (or name prefix) matches the family surname
+      if (!chosen && prefSurname) {
+        const surCands = validPool.filter(nm => {
+          const fp = _featuredProfileByName.get(nm);
+          return (fp && fp.originSurname === prefSurname) || nm.startsWith(prefSurname);
+        });
+        if (surCands.length) chosen = pick(surCands);
+      }
+      // Priority 3: Prefer no-surname reserve pool when explicitly requested
+      if (!chosen && preferNoSurname) {
+        const noSurCands = validPool.filter(nm => isNoSurnameClan(_featuredClanByName.get(nm)));
+        if (noSurCands.length) chosen = pick(noSurCands);
+      }
+      // Priority 4: Any valid unused candidate
+      if (!chosen) chosen = pick(validPool);
+
+      if (removeFromUnused && st && Array.isArray(st.unusedNames)) {
+        const rIdx = st.unusedNames.indexOf(chosen);
+        if (rIdx >= 0) st.unusedNames.splice(rIdx, 1);
+      }
+      return chosen;
+    };
+
     if (st && Array.isArray(st.unusedNames)) {
-      while (st.unusedNames.length > 0) {
-        const idx = Math.floor(Math.random() * st.unusedNames.length);
-        const cand = st.unusedNames.splice(idx, 1)[0];
-        if (cand && allowedSet.has(cand) && !living.has(cand)) return cand;
+      // Prune any already-living or invalid entries lazily before selection
+      if (st.unusedNames.length > 0) {
+        const picked = pickFromPool(st.unusedNames, true);
+        if (picked) return picked;
+        st.unusedNames = [];
       }
       // Safely recycle names of long-deceased historical figures once all whitelist names have been cycled
       const recentHeads = new Set((st.pastHeads || []).slice(0, 3).map(h => h.name));
@@ -7228,15 +7639,16 @@ const GameEngine = (() => {
       if (!pool.length) pool = ALLOWED_CHARACTER_NAMES.filter(nm => !living.has(nm));
       if (pool.length) {
         st.unusedNames = [...pool];
-        const idx = Math.floor(Math.random() * st.unusedNames.length);
-        return st.unusedNames.splice(idx, 1)[0];
+        const picked = pickFromPool(st.unusedNames, true);
+        if (picked) return picked;
       }
     }
     const fallback = ALLOWED_CHARACTER_NAMES.filter(nm => !living.has(nm));
-    return pick(fallback.length ? fallback : ALLOWED_CHARACTER_NAMES);
+    return pickFromPool(fallback.length ? fallback : ALLOWED_CHARACTER_NAMES, false) || pick(ALLOWED_CHARACTER_NAMES);
   }
 
-  // Create a fresh next-generation world NPC strictly within ALLOWED_CHARACTER_NAMES and 16 occupations
+  // Create a fresh next-generation world NPC strictly within ALLOWED_CHARACTER_NAMES and 16 occupations;
+  // reuses canonical FEATURED_NPC_PROFILES portraits/metadata and activates dormant families when their members enter
   function createGeneratedWorldNpc(st, opts = {}) {
     const personalities = [
       "溫潤腹黑", "沉穩儒雅", "清冷克制", "霸道梟雄", "外冷內熱",
@@ -7244,27 +7656,53 @@ const GameEngine = (() => {
       "桀驁剛烈", "朗潤赤誠", "務實忠誠", "冷峻權貴", "端方克制"
     ];
     const allOccIds = Object.keys(OCCUPATION_CATALOG);
+    const name = popAllowedChildName(st, {
+      preferredClanId: opts.clanId || null,
+      preferredSurname: opts.preferredSurname || null,
+      preferNoSurname: !!opts.preferNoSurname
+    });
+    const fp = getFeaturedProfileByName(name);
+    const npcId = "npc_gen_" + (st.date?.year || 1) + "_" + randInt(1000, 99999);
+    const npcAge = randInt(opts.ageMin || 16, opts.ageMax || 28);
+
+    if (fp) {
+      const resolvedClanId = opts.clanId || fp.clanId || NO_SURNAME_CLAN_ID;
+      if (st && !isNoSurnameClan(resolvedClanId)) {
+        ensureClanActiveInState(st, resolvedClanId, false);
+      }
+      const built = buildNpcFromFeaturedProfile(fp, npcId, randInt(0, 999), {
+        occId: opts.occId || fp.occId,
+        clanId: resolvedClanId,
+        prefId: opts.prefId || fp.prefId,
+        age: npcAge
+      });
+      return built;
+    }
+
     const occId = opts.occId || pick(allOccIds);
     const isBandit = occId === "occ_bandit";
     const prefId = opts.prefId || pick(PREFECTURES).id;
-    const name = popAllowedChildName(st);
     const clanId = opts.clanId || getCanonicalClanIdForName(name);
+    if (st && !isNoSurnameClan(clanId)) {
+      ensureClanActiveInState(st, clanId, false);
+    }
     const role = pick(["攻", "受", "互攻"]);
     const personality = pick(personalities);
     const bundle = rollCharacterBundle();
     bundle.stats.cha = randInt(56, 94);
     const pMeta = pickPortraitForOccupation(occId, st.npcs);
     const occObj = OCCUPATION_CATALOG[occId] || OCCUPATION_CATALOG.occ_noble;
-    const npcAge = randInt(opts.ageMin || 16, opts.ageMax || 28);
     const origin = pickCoherentOrigin(occId, randInt(0, 19), false);
     const prefName = PREFECTURES.find(pr => pr.id === prefId)?.name || "九州";
     return {
-      id: "npc_gen_" + (st.date?.year || 1) + "_" + randInt(1000, 99999),
+      id: npcId,
       name,
       role,
       personality,
       occId,
       clanId,
+      originSurname: getOriginSurnameForName(name),
+      clanTie: null,
       rank: occId === "occ_official" ? randInt(1, 7) : (occId === "occ_general" ? randInt(2, 6) : 0),
       prefId,
       portraitKey: pMeta.id,
@@ -7414,9 +7852,9 @@ const GameEngine = (() => {
 
     // 4. Surname clans preserve canonical membership; global population floor in step 5 sustains multi-gen vitality.
 
-    // 5. Maintain a vibrant living world floor of >= 88 NPCs across all 13 prefectures
+    // 5. Maintain a vibrant living world floor of >= 115 NPCs across all 13 prefectures (drawing from reserve pool)
     let livingCnt = livingNow().length;
-    while (livingCnt < 88) {
+    while (livingCnt < 115) {
       const occId = pick(allOccIds.filter(o => !(o === "occ_bandit" && st.revenge?.resolved)));
       st.npcs.push(createGeneratedWorldNpc(st, { occId, prefId: leastPopPref(), ageMin: 16, ageMax: 27 }));
       livingCnt++;
@@ -7451,7 +7889,6 @@ const GameEngine = (() => {
         carrierNpc.postpartumInjury = clamp((carrierNpc.postpartumInjury || 0) + 25, 0, 100);
       }
     }
-    const childName = popAllowedChildName();
     const otherParent = carrierIsPlayer
       ? state.npcs.find(n => n.id === preg.fatherId)
       : (preg.fatherId === p.id
@@ -7489,6 +7926,32 @@ const GameEngine = (() => {
     const fatherChildObj = !carrierIsChild && preg.fatherId ? state.children.find(c => c.id === preg.fatherId) : null;
     const isChildPartnerGrandchild = !carrierIsPlayer && !carrierIsChild && !!carrierNpc && !!carrierNpc.marriedToChildId && !!fatherChildObj && fatherChildObj.id === carrierNpc.marriedToChildId;
     const isClanChild = carrierIsPlayer || preg.isPlayerChild || carrierIsChild || isInnerSecretBloodline || isChildPartnerGrandchild || isInLawSecretGrandchild;
+
+    // If two no-surname NPCs have a consensual child together while still unattached, found their new family first
+    let externalTargetClanId = NO_SURNAME_CLAN_ID;
+    if (!isClanChild && carrierNpc) {
+      if (!isForcedPreg && otherParent && otherParent.id !== p.id
+        && isNoSurnameClan(carrierNpc.clanId) && isNoSurnameClan(otherParent.clanId)) {
+        const founded = foundClanForNoSurnameCouple(state, carrierNpc, otherParent, "birth");
+        if (founded) externalTargetClanId = founded.id;
+      } else if (!isNoSurnameClan(carrierNpc.clanId)) {
+        externalTargetClanId = carrierNpc.clanId;
+      } else if (!isForcedPreg && otherParent && otherParent.id !== p.id && !isNoSurnameClan(otherParent.clanId)) {
+        externalTargetClanId = otherParent.clanId;
+      } else {
+        externalTargetClanId = carrierNpc.clanId || NO_SURNAME_CLAN_ID;
+      }
+    }
+    const externalClanObj = !isClanChild
+      ? (state.clans.find(c => c.id === externalTargetClanId) || RIVAL_CLANS.find(c => c.id === externalTargetClanId) || null)
+      : null;
+    const childName = isClanChild
+      ? popAllowedChildName(state, { preferredSurname: extractPlayerClanSurname(state) })
+      : popAllowedChildName(state, {
+          preferredClanId: isNoSurnameClan(externalTargetClanId) ? null : externalTargetClanId,
+          preferredSurname: externalClanObj?.surname || null,
+          preferNoSurname: isNoSurnameClan(externalTargetClanId)
+        });
     const childGen = carrierIsChild
       ? ((carrierNpc.generation || state.generation) + 1)
       : (isChildPartnerGrandchild
@@ -7695,7 +8158,7 @@ const GameEngine = (() => {
       if (!Array.isArray(state.npcChildren)) state.npcChildren = [];
       const activeCount = state.npcChildren.filter(nc => nc.alive && !nc.graduated).length;
       if (activeCount < 65) {
-        const clanLabel = RIVAL_CLANS.find(c => c.id === carrierNpc.clanId)?.name || "無姓氏人士";
+        const clanLabel = externalClanObj ? externalClanObj.name : "無姓氏人士";
         const npcChildObj = {
           id: "npc_child_" + Date.now() + "_" + randInt(100, 999),
           name: childName,
@@ -7705,7 +8168,7 @@ const GameEngine = (() => {
           birthYear: state.date.year,
           birthMonth: state.date.month,
           birthDay: state.date.day,
-          clanId: carrierNpc.clanId || NO_SURNAME_CLAN_ID,
+          clanId: externalTargetClanId || NO_SURNAME_CLAN_ID,
           prefId: carrierNpc.prefId || state.homePrefId,
           background: `${clanLabel.slice(0, 4)}幼裔`,
           fatherName: preg.fatherName,
@@ -8067,7 +8530,7 @@ const GameEngine = (() => {
                 gNode.status = `享年 ${h.founderAge} 歲（別房始祖壽終 · 牌位可入宗祠）`;
               }
               h.currentGen = (h.currentGen || h.generation || 1) + 1;
-              h.currentHeadName = popAllowedChildName();
+              h.currentHeadName = popAllowedChildName(state, { preferredSurname: extractPlayerClanSurname(state) });
               h.currentHeadAge = randInt(20, 28);
               addLog("world", `【別房薪火承續】「${h.houseName}」始祖「${h.founderName}」安然辭世，由第 ${h.currentGen} 代新房主「${h.currentHeadName}」接掌別房，繼續與大宗聯宗互助！`);
             }
@@ -8076,7 +8539,7 @@ const GameEngine = (() => {
             if (h.currentHeadAge >= 68) {
               const prevBranchHead = h.currentHeadName;
               h.currentGen = (h.currentGen || h.generation || 1) + 1;
-              h.currentHeadName = popAllowedChildName();
+              h.currentHeadName = popAllowedChildName(state, { preferredSurname: extractPlayerClanSurname(state) });
               h.currentHeadAge = randInt(20, 28);
               addLog("world", `【別房世代交替】「${h.houseName}」前任房主「${prevBranchHead}」功成身退，改由第 ${h.currentGen} 代房主「${h.currentHeadName}」續領同姓別房。`);
             }
@@ -8208,7 +8671,7 @@ const GameEngine = (() => {
         const branchProb = (c.isPureLove && !branchIsSide) ? 0.38 : 0.30;
         if (inHomeClan && !c.abductedByNpcId && branchPartnerName && !c.pregnancy && c.age >= 17 && c.age <= 48 && (c.branchBirths || 0) < (childFreeSides.length ? 4 : 3) && Math.random() < branchProb) {
           c.branchBirths = (c.branchBirths || 0) + 1;
-          const grandName = popAllowedChildName();
+          const grandName = popAllowedChildName(state, { preferredSurname: extractPlayerClanSurname(state) });
           const grandBundle = rollCharacterBundle();
           const grandPure = rollChildPureLove(state, grandBundle, c);
           const docBonusG = state.doctrineId === "doc_bloodline" ? 6 : 0;
@@ -8400,7 +8863,10 @@ const GameEngine = (() => {
                     : ((bgHint.includes("商"))
                       ? pick(["occ_graincloth", "occ_broker", "occ_noble"])
                       : pick(["occ_noble", "occ_official"]))));
-              const pMeta = pickPortraitForOccupation(occId, state.npcs);
+              const gradFp = getFeaturedProfileByName(nc.name);
+              const pMeta = (gradFp && NPC_PORTRAIT_CATALOG.find(x => x.id === gradFp.portraitKey))
+                || pickPortraitForOccupation(occId, state.npcs);
+              if (!isNoSurnameClan(nc.clanId)) ensureClanActiveInState(state, nc.clanId, true);
               const knownGrad = !!(nc.met || nc.studiedCount > 0 || nc.isGodchild || (Array.isArray(nc.friendChildIds) && nc.friendChildIds.length > 0));
               const gradId = "npc_grad_" + Date.now() + "_" + randInt(100, 999);
               const gradRel = nc.isGodchild ? "世交義侄" : ((Array.isArray(nc.friendChildIds) && nc.friendChildIds.length) ? "兒時世交" : (nc.studiedCount > 0 ? "伴讀舊識" : (nc.met ? "故友之子" : "陌生")));
@@ -8408,10 +8874,12 @@ const GameEngine = (() => {
               const gradNpc = {
                 id: gradId,
                 name: nc.name,
-                role: nc.role || "互攻",
-                personality: pick(["沉穩儒雅", "朗潤赤誠", "清冷克制", "溫柔忠犬", "驕矜風流"]),
+                role: nc.role || (gradFp ? gradFp.role : "互攻"),
+                personality: (gradFp && gradFp.personality) || pick(["沉穩儒雅", "朗潤赤誠", "清冷克制", "溫柔忠犬", "驕矜風流"]),
                 occId,
                 clanId: nc.clanId || NO_SURNAME_CLAN_ID,
+                originSurname: (gradFp && gradFp.originSurname !== undefined) ? gradFp.originSurname : getOriginSurnameForName(nc.name),
+                clanTie: null,
                 rank: (occId === "occ_official" || occId === "occ_general") ? 1 : (occId === "occ_noble" ? 2 : 0),
                 prefId: nc.prefId || state.homePrefId,
                 portraitKey: pMeta.id,
@@ -9729,6 +10197,16 @@ const GameEngine = (() => {
         if (!botN.virginity) botN.virginity = createVirginity(true, true);
         if (topN.virginity.yuanyang) { topN.virginity.yuanyang = false; topN.virginity.firstTopWith = botN.name; if (!topN.virginity.firstNightDate) topN.virginity.firstNightDate = dStr; }
         if (botN.virginity.chuzi) { botN.virginity.chuzi = false; botN.virginity.firstBottomWith = topN.name; if (!botN.virginity.firstNightDate) botN.virginity.firstNightDate = dStr; }
+        // Two no-surname NPCs marrying found a brand-new family taking one partner's surname
+        if (isNoSurnameClan(a.clanId) && isNoSurnameClan(b.clanId)) {
+          foundClanForNoSurnameCouple(state, a, b, "marriage");
+        } else if (isNoSurnameClan(a.clanId) && !isNoSurnameClan(b.clanId)) {
+          const clB = state.clans.find(c => c.id === b.clanId);
+          a.clanTie = { type: "spouse", label: "正夫", clanId: b.clanId, clanName: clB ? clB.name : "名門世家", targetNpcId: b.id, targetNpcName: b.name };
+        } else if (isNoSurnameClan(b.clanId) && !isNoSurnameClan(a.clanId)) {
+          const clA = state.clans.find(c => c.id === a.clanId);
+          b.clanTie = { type: "spouse", label: "正夫", clanId: a.clanId, clanName: clA ? clA.name : "名門世家", targetNpcId: a.id, targetNpcName: a.name };
+        }
         const closeFriendCouple = isGoodFriendForBanquet(a) || isGoodFriendForBanquet(b);
         addNpcDeed(a, `與「${b.name}」吉日大婚，紅燭合巹結為伴侶`);
         addNpcDeed(b, `與「${a.name}」吉日大婚，紅燭合巹結為伴侶`);
@@ -10700,15 +11178,59 @@ const GameEngine = (() => {
         addLog(isGoodFriendForBanquet(actor) ? "player" : "world", `【丹青傳世】「${actor.name}」歷時數月繪就傳世佳作${work}，九州藏家爭相重金求觀！`, [actor.name]);
         out.deeds.push({ kind, npcIds: [actor.id] });
       } else if (kind === "npc_clan_adoption") {
-        // A senior non-bandit NPC adopts and mentors a war-orphaned kinsman to preserve their lineage
+        // A senior non-bandit NPC adopts and mentors a war-orphaned kinsman (preferring canonical names of that family first)
         const pool = aliveNpcs.filter(n => isFreeNpc(n) && !holdsAnyCaptive(n) && !isBanditNpc(n) && !n.isPriorGenElder && (n.age || 25) >= 32 && ["occ_noble", "occ_official", "occ_general", "occ_healer", "occ_graincloth"].includes(n.occId));
         const actor = pool.length ? pick(pool) : null;
         if (!actor) continue;
         actor.stats.cha = clamp((actor.stats.cha || 50) + 1, 1, 100);
         const cl = state.clans.find(c => c.id === actor.clanId && c.id !== "clan_bandit");
         if (cl) cl.power = clamp((cl.power || 40) + 1, 15, 100);
-        addNpcDeed(actor, `感念亂世飄零，破例收養同宗忠烈遺孤撫育成人、續傳家脈`, { tag: "家門", tone: "gold", respondKind: "congratulate" });
-        addLog(isGoodFriendForBanquet(actor) ? "player" : "world", `【收養遺孤 · 義傳家脈】「${actor.name}」於亂世收養同宗忠烈遺孤悉心撫育，鄉里與世家交口稱譽！`, [actor.name]);
+        let adoptedNameText = "";
+        if (!Array.isArray(state.npcChildren)) state.npcChildren = [];
+        if (state.npcChildren.filter(nc => nc.alive && !nc.graduated).length < 65) {
+          const adClanId = actor.clanId || NO_SURNAME_CLAN_ID;
+          const adName = popAllowedChildName(state, {
+            preferredClanId: isNoSurnameClan(adClanId) ? null : adClanId,
+            preferredSurname: cl?.surname || null,
+            preferNoSurname: isNoSurnameClan(adClanId)
+          });
+          const adBundle = rollCharacterBundle();
+          const adChild = {
+            id: "npc_child_ad_" + Date.now() + "_" + randInt(100, 999),
+            name: adName,
+            age: randInt(4, 10),
+            role: pick(["攻", "受", "互攻"]),
+            childVariant: randInt(0, 59),
+            birthYear: state.date.year - randInt(4, 10),
+            birthMonth: state.date.month,
+            birthDay: state.date.day,
+            clanId: adClanId,
+            prefId: actor.prefId || state.homePrefId,
+            background: `${(cl ? cl.name : "江湖散士").slice(0, 4)}義嗣`,
+            fatherName: actor.name,
+            carrierName: "同宗收養",
+            stats: adBundle.stats,
+            skills: adBundle.skills,
+            gifts: adBundle.gifts,
+            flaws: adBundle.flaws,
+            traits: [...adBundle.skills, ...adBundle.gifts, ...adBundle.flaws],
+            studiedCount: 0,
+            met: false,
+            followed: false,
+            isGodchild: false,
+            affinity: 0,
+            friendChildIds: [],
+            childBonds: {},
+            betrothedChildId: null,
+            graduated: false,
+            alive: true
+          };
+          state.npcChildren.push(adChild);
+          if (Array.isArray(actor.childrenIds)) actor.childrenIds.push(adChild.id);
+          adoptedNameText = `「${adName}」`;
+        }
+        addNpcDeed(actor, `感念亂世飄零，破例收養同宗忠烈遺孤${adoptedNameText}撫育成人、續傳家脈`, { tag: "家門", tone: "gold", respondKind: "congratulate" });
+        addLog(isGoodFriendForBanquet(actor) ? "player" : "world", `【收養遺孤 · 義傳家脈】「${actor.name}」於亂世收養同宗忠烈遺孤${adoptedNameText}悉心撫育，鄉里與世家交口稱譽！`, [actor.name]);
         out.deeds.push({ kind, npcIds: [actor.id] });
       }
     }
@@ -12570,7 +13092,7 @@ const GameEngine = (() => {
     });
   }
 
-  // Execute a multi-partner (NP: 2-3 NPCs -> 3P/4P) intimacy session with full role, consort-sharing, 37 formations, lewdness & 3000+ char story support
+  // Execute a multi-partner (NP: 2-3 NPCs -> 3P/4P) intimacy session with full role, consort-sharing, 37 formations, lewdness & 2000-char Haitang story support
   function performNpIntimacy({ npcIds = [], formation = "auto", allowConsortShare = false, sceneKey = "chamber", relicId = "", useAphrodisiac = false, useFertility = false, useContraceptive = false, npPlayThemeId = "np_classic", npPositionId = "auto", deferAutoEvents = false, fromEvent = false }) {
     if (!state || state.gameOver || (!fromEvent && state.pendingEvent) || state.activeDuel) return null;
     const pCapLk = getPlayerCaptiveLockReason();
@@ -13376,7 +13898,7 @@ const GameEngine = (() => {
     });
   }
 
-  // Trigger a full 3000+ char NPC-to-NPC drunken home-banquet intimacy scene with dual virginity & 15% pregnancy tracking
+  // Trigger a full 1500-char Haitang NPC-to-NPC drunken home-banquet intimacy scene with dual virginity & 15% pregnancy tracking
   function triggerNpcToNpcBanquetIntimacy(colleagueNpc, targetObj, targetType, targetLabel) {
     if (!state || !colleagueNpc || !targetObj) return null;
     if (isBiologicalKinPair(colleagueNpc, targetObj)) return null;
@@ -16480,7 +17002,7 @@ const GameEngine = (() => {
     p.stamina = clamp(p.stamina - 4, 0, 100);
     state.adoptDoneYear = state.date.year;
 
-    const childName = popAllowedChildName();
+    const childName = popAllowedChildName(state, { preferredSurname: extractPlayerClanSurname(state) });
     const childBundle = rollCharacterBundle();
     const childAge = randInt(6, 10);
     const childGen = state.generation + 1;
@@ -36834,7 +37356,7 @@ ${annualHtml}
   }
 
   return wrapPostpartumExports({
-    subscribe, getState, getMeta, saveMeta, getAttributeTier, getClanTier, countLivingClanDescendants, getAccessiblePeerClans, isBanditNpc, isNoSurnameClan, getCanonicalClanIdForName, getCrownRelation, getChildPortrait, getNpcChildPortrait, getChildStageLabel, isOfficialPortraitUnlocked, isPortraitValidForOccupation, pickPortraitForOccupation, getVirginitySummary, getLewdnessSummary, getPhysiologyStatus, getPostpartumStatus, getPregnancyRiskProfile, getFragranceAbductRisk, getBackupReminderStatus, dismissBackupReminder, evaluateMarriageChastity, getMarriageRequirements, getWorldTrend, getDynastyEra, getImperialEdict, getClanOfficialsSummary, isRoyalKinStatus, getWorkWageMultiplier, getMonthlyWorkStatus, isEstablishedHead, getRevengeClueStatus, getMansionStage, getMansionEnvironmentScore, getOfficialStage, getExamScheduleStatus, getSocialStatus, canAccessNpcStratum, getNpcPersonalityArchetype, getRomanceStage, triggerRomanceStageEvent, getFriendshipStage, triggerFriendshipStageEvent, checkAutoBondMilestoneEvents, checkAutoFestivalEvent, checkAutoMarriageEvents, checkPendingNpcBanquetEvent, runAutonomousNpcLifeMonth, runAutonomousNpcDeedsMonth, addNpcDeed, addChildDeed, getDeedMeta, canRespondNpcDeed, respondNpcDeed, getRecentWorldDeeds, getNpcRelationships, getNpcCrisisLockReason, isBloodFeudEnemy, isBiologicalKinPair, isPlayerBioKin, getPlayerCaptiveLockReason, markAsCaptivePlaything, rescueAbductedNpc, rescueAbductedChild, eliminateCaptor, attemptPlayerCaptiveEscape, clearFramedNpc, liberateForcedMarriageNpc, triggerForcedViolation, summonDoctorForTarget, applyPlayerLethalDamage, getNpcExternalPartner, isNpcTakenByOther, setNpcBondIntent, getCanalHydrologyStatus, getMonthlyRoomStatus, getMansionCaps, getFengshuiCost, getMaxRetainers, getStableCap, getFortuneStatus, getClanCohesionStatus, getBankLoanCap, getShopSynergies, getMonthlyFinanceProjection, getLocalCommodityPrice, getPrefectureArbitrageSummary, getQuarterlyGovernanceCase, getSpyIntelForecast, getEndingProgress, getTournamentScore, rollCharacterBundle, hasTrait, areTraitsConflicting, getGenerationChar, getAncestralTabletCap, getElderStatesmanBonus, getMerchantGuildStatus, getLibraryBookCap,
+    subscribe, getState, getMeta, saveMeta, getAttributeTier, getClanTier, countLivingClanDescendants, getAccessiblePeerClans, isBanditNpc, isNoSurnameClan, getCanonicalClanIdForName, getOriginSurnameForName, getCrownRelation, getChildPortrait, getNpcChildPortrait, getChildStageLabel, isOfficialPortraitUnlocked, isPortraitValidForOccupation, pickPortraitForOccupation, getVirginitySummary, getLewdnessSummary, getPhysiologyStatus, getPostpartumStatus, getPregnancyRiskProfile, getFragranceAbductRisk, getBackupReminderStatus, dismissBackupReminder, evaluateMarriageChastity, getMarriageRequirements, getWorldTrend, getDynastyEra, getImperialEdict, getClanOfficialsSummary, isRoyalKinStatus, getWorkWageMultiplier, getMonthlyWorkStatus, isEstablishedHead, getRevengeClueStatus, getMansionStage, getMansionEnvironmentScore, getOfficialStage, getExamScheduleStatus, getSocialStatus, canAccessNpcStratum, getNpcPersonalityArchetype, getRomanceStage, triggerRomanceStageEvent, getFriendshipStage, triggerFriendshipStageEvent, checkAutoBondMilestoneEvents, checkAutoFestivalEvent, checkAutoMarriageEvents, checkPendingNpcBanquetEvent, runAutonomousNpcLifeMonth, runAutonomousNpcDeedsMonth, addNpcDeed, addChildDeed, getDeedMeta, canRespondNpcDeed, respondNpcDeed, getRecentWorldDeeds, getNpcRelationships, getNpcCrisisLockReason, isBloodFeudEnemy, isBiologicalKinPair, isPlayerBioKin, getPlayerCaptiveLockReason, markAsCaptivePlaything, rescueAbductedNpc, rescueAbductedChild, eliminateCaptor, attemptPlayerCaptiveEscape, clearFramedNpc, liberateForcedMarriageNpc, triggerForcedViolation, summonDoctorForTarget, applyPlayerLethalDamage, getNpcExternalPartner, isNpcTakenByOther, setNpcBondIntent, getCanalHydrologyStatus, getMonthlyRoomStatus, getMansionCaps, getFengshuiCost, getMaxRetainers, getStableCap, getFortuneStatus, getClanCohesionStatus, getBankLoanCap, getShopSynergies, getMonthlyFinanceProjection, getLocalCommodityPrice, getPrefectureArbitrageSummary, getQuarterlyGovernanceCase, getSpyIntelForecast, getEndingProgress, getTournamentScore, rollCharacterBundle, hasTrait, areTraitsConflicting, getGenerationChar, getAncestralTabletCap, getElderStatesmanBonus, getMerchantGuildStatus, getLibraryBookCap,
     createNewGame, advanceDays, startTimer, pauseTimer, togglePause, setSpeed, updateGameSetting, dismissPrologue, setCustomPortrait,
     setPersonalAction, setMonthlyWorkDirection, doWorkGig, strollMarket, depositTreasury, withdrawTreasury, setClanStipendPolicy, arrangeChildMarriage, arrangeChildSideConsort, runAutonomousChildSideConsortMonth, runChildInLawInterestMonth, runChildPureLoveEventMonth, isHeadPureLoveLocked, findClanInternalAffairPair, triggerInternalClanAffairIntimacy, runClanInternalAffairMonth, hostMatchmakingContest, enterImperialSelection, romanticDate, exchangeLoveToken, marriedLifeAction, assignHouseholdKeeper, sendAffection, redeemRelicWithAffection, clanDiplomacy, recommendForOffice, grantHereditaryOffice, rallyClanDisciples, recallClanOfficial, recommendRetainerAdvisor, seekClanOfficialAid, executeMinistryDecree, royalCourtAction, petitionImperialChildMatch, claimGazetteAction, evaluateGazetteLead, trackGazetteLead, untrackGazetteLead, investigateGazetteLead, setFiefTaxRate, upgradeBuilding, batchUpgradeMansion, buildMansionGarden, hostSeasonalParty, worshipClanTemple, patrolCapturePrisoner, resolvePrisoner, toggleStewardAuto, buyShop, upgradeShop, batchUpgradeShops, buyFarm, expandFarm, batchExpandFarms, setFarmFocus, fertilizeAllFarms, fulfillFarmProcurement, buyHouse, getRecruitableRetainerCandidates, postRetainerRecruitmentBanner, setHouseRentPolicy, visitTeahouseSalon,
     tradeCommodity, remoteBranchTrade, dispatchClanCaravan, dispatchCanalFleet, signTradeContract, cancelTradeContract, appointGuildRepresentative, completeGuildTask, issueGuildPriceOrder, establishClanBranch, appointBranchLord, callBranchAid, dispatchBranchOrder, relievePrefectureDisaster, studyAtAcademy, depositBookToLibrary, setChildLibraryRead, produceClanCraft, brewClanWine, craftApothecaryMedicine, claimClanMine, takeBankLoan, repayBankLoan, getGrainMarketQuote, buyGrainDirect, sellGrainDirect, buyItem, pawnInventoryItem, redeemPawnTicket, bidClanAntique, hostAntiqueAppraisal, useItem, performOccupationAction,

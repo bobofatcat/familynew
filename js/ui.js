@@ -5418,6 +5418,8 @@ const GameUI = (() => {
       list = list.filter(n => n.name.includes(q)
         || (clanByIdDir.get(n.clanId)?.name || "").includes(q)
         || (clanByIdDir.get(n.clanId)?.surname || "").includes(q)
+        || (n.originSurname || "").includes(q)
+        || (n.clanTie && ((n.clanTie.clanName || "").includes(q) || (n.clanTie.label || "").includes(q) || (n.clanTie.targetNpcName || "").includes(q)))
         || (n.temperament || "").includes(q)
         || (n.hairstyle || "").includes(q)
         || (OCCUPATION_CATALOG[n.occId]?.name || "").includes(q)
@@ -5433,6 +5435,7 @@ const GameUI = (() => {
     if (uiState.peopleClan !== "all") list = list.filter(n => n.clanId === uiState.peopleClan);
     if (uiState.peopleScope === "met") list = list.filter(n => n.met);
     else if (uiState.peopleScope === "followed") list = list.filter(n => n.followed);
+    else if (uiState.peopleScope === "clan_tie") list = list.filter(n => !!(n.clanTie && n.clanTie.clanId));
     else if (uiState.peopleScope === "orphan") list = list.filter(n => n.origin && n.origin.tier === "亂世遺孤");
     else if (uiState.peopleScope === "pregnant") list = list.filter(n => !!n.pregnancy);
     else if (uiState.peopleScope === "spouse") list = list.filter(n => n.isSpouse || n.isSideConsort);
@@ -5474,6 +5477,7 @@ const GameUI = (() => {
         <select id="ppl-scope" style="${selStyle}">
           <option value="all" ${uiState.peopleScope === "all" ? "selected" : ""}>全部九州男兒</option>
           <option value="featured" ${uiState.peopleScope === "featured" ? "selected" : ""}>${NPC_PORTRAIT_CATALOG.length} 款立繪核心群英</option>
+          <option value="clan_tie" ${uiState.peopleScope === "clan_tie" ? "selected" : ""}>名門淵源散士（正夫／側室／情夫／私生子）</option>
           <option value="npc_children" ${uiState.peopleScope === "npc_children" ? "selected" : ""}>九州他族幼裔（非異瞳孩童）</option>
           <option value="fragrance" ${uiState.peopleScope === "fragrance" ? "selected" : ""}>異香／招蜂體質</option>
           <option value="virgin" ${uiState.peopleScope === "virgin" ? "selected" : ""}>元陽處子雙全</option>
@@ -5595,6 +5599,7 @@ const GameUI = (() => {
                   <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                     <span class="npc-name-link" onclick="GameUI.openNpcDetail('${n.id}')">${esc(n.name)}</span>
                     <span class="pill pill-gold">${esc(clanByIdDir.get(n.clanId)?.name || "無姓氏人士")}</span>
+                    ${n.clanTie && n.clanTie.clanId ? `<span class="pill pill-plum">${esc(n.clanTie.clanName || "名門")}·${esc(n.clanTie.label || "淵源")}</span>` : ""}
                     <span class="pill pill-plum">${n.role}</span>
                     <span class="pill pill-cyan">${esc(occ.name)}</span>
                     <span class="pill ${rsDir.archetype.pillClass}">${esc(rsDir.archetype.name)}</span>
@@ -5730,6 +5735,8 @@ const GameUI = (() => {
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
             <h3 style="margin:0; color:var(--gold-bright); font-size:24px;">${esc(npc.name)}</h3>
             <span class="pill pill-gold">${esc(clan ? clan.name : "無姓氏人士")}</span>
+            ${GameEngine.isNoSurnameClan(npc.clanId) && npc.originSurname ? `<span class="pill">原姓 · ${esc(npc.originSurname)}</span>` : ""}
+            ${npc.clanTie && npc.clanTie.clanId ? `<span class="pill pill-plum">${esc(npc.clanTie.clanName || "名門")}·${esc(npc.clanTie.label || "淵源")}</span>` : ""}
             <span class="pill pill-plum">${npc.role}</span>
             <span class="pill pill-cyan">${esc(occ.name)}</span>
             <span class="pill ${vNpc.pillClass}">${esc(vNpc.label)}</span>
@@ -5917,6 +5924,25 @@ const GameUI = (() => {
                     : (cl.type === "captive_child"
                       ? `<button class="btn btn-sm btn-crimson" onclick="GameUI.openModal('clan', 2)">${esc(cl.label)} · ${esc(cl.name)}</button>`
                       : `<button class="btn btn-sm btn-crimson" onclick="GameUI.openNpcDetail('${cl.id}')">${esc(cl.label)} · ${esc(cl.name)}</button>`)).join("")}
+                </div>
+              `);
+            }
+            if (relInfo.clanTie) {
+              relRows.push(`
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <span style="color:var(--text-sub); min-width:74px;">世家淵源：</span>
+                  <span class="pill pill-plum">${esc(relInfo.clanTie.clanName)} · ${esc(relInfo.clanTie.label)}</span>
+                  ${relInfo.clanTie.targetNpcId
+                    ? `<button class="btn btn-sm btn-gold" onclick="GameUI.openNpcDetail('${relInfo.clanTie.targetNpcId}')">${esc(relInfo.clanTie.targetNpcName)}</button>`
+                    : (relInfo.clanTie.targetNpcName ? `<span class="pill">${esc(relInfo.clanTie.targetNpcName)}</span>` : "")}
+                </div>
+              `);
+            }
+            if (Array.isArray(relInfo.tiedMembers) && relInfo.tiedMembers.length) {
+              relRows.push(`
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <span style="color:var(--text-sub); min-width:74px;">外室淵源：</span>
+                  ${relInfo.tiedMembers.map(tm => `<button class="btn btn-sm btn-plum" onclick="GameUI.openNpcDetail('${tm.id}')">${esc(tm.label)} · ${esc(tm.name)}</button>`).join("")}
                 </div>
               `);
             }
@@ -6344,7 +6370,7 @@ const GameUI = (() => {
 
       return `
         ${modeSwitchBar}
-        <div class="cg-banner"><img src="${cfg.sceneKey === "spring" ? CG_BANNERS.spring : (cfg.sceneKey === "study_desk" ? CG_BANNERS.study : (cfg.sceneKey === "pavilion_rain" ? CG_BANNERS.secret_pavilion : (cfg.sceneKey === "wedding" && allSp ? CG_BANNERS.wedding_banquet : CG_BANNERS.np_chamber)))}" alt="紅帳多人同衾"><div class="cg-caption"><span>多人同衾（NP）· 已選 ${selPartners.length}/3 位伴侶（共 ${selPartners.length + 1} 人 · 體力需 5）</span><span>3000+ 字完整交融過程 · 含共寵內射與受孕判定</span></div></div>
+        <div class="cg-banner"><img src="${cfg.sceneKey === "spring" ? CG_BANNERS.spring : (cfg.sceneKey === "study_desk" ? CG_BANNERS.study : (cfg.sceneKey === "pavilion_rain" ? CG_BANNERS.secret_pavilion : (cfg.sceneKey === "wedding" && allSp ? CG_BANNERS.wedding_banquet : CG_BANNERS.np_chamber)))}" alt="紅帳多人同衾"><div class="cg-caption"><span>多人同衾（NP）· 已選 ${selPartners.length}/3 位伴侶（共 ${selPartners.length + 1} 人 · 體力需 5）</span><span>約 2000 字海棠浪漫風完整交融過程 · 含共寵內射與受孕判定</span></div></div>
         ${rivalPairWarn ? `<div style="padding:9px 13px; border-radius:8px; background:rgba(210,85,95,0.2); border:1px solid var(--crimson); color:#ffd2d6; margin-bottom:10px; font-size:13.5px;"><strong>同帳衝突：</strong>${esc(rivalPairWarn)}</div>` : ""}
         ${lowRomList.length ? `<div style="padding:9px 13px; border-radius:8px; background:rgba(185,68,118,0.18); border:1px solid var(--plum); color:#ffe0ed; margin-bottom:10px; font-size:13.5px;"><strong>愛戀門檻提醒：</strong>${lowRomList.map(x => `${esc(x.name)}(${x.romance || 0})`).join("、")} 尚未達多人同衾愛戀門檻（正側室≥25、未婚知己≥35），請先增進愛戀或勾選「合歡醉春散」。</div>` : ""}
         <div class="sub-card" style="margin-bottom:12px;">
@@ -7202,8 +7228,12 @@ const GameUI = (() => {
           const surnameClansOnly = st.clans.filter(c => !c.isNoSurname);
           const noSurClanObj = st.clans.find(c => c.isNoSurname);
           const noSurCnt = noSurClanObj ? (memMapRank.get(noSurClanObj.id) || []).length : 0;
+          const baseMultiTotal = RIVAL_CLANS.filter(c => !c.isNoSurname).length;
+          const activeBaseMultiCnt = surnameClansOnly.filter(c => !c.isDynamicFounded).length;
+          const dynClanCnt = surnameClansOnly.filter(c => !!c.isDynamicFounded).length;
+          const dormantMultiCnt = Math.max(0, baseMultiTotal - activeBaseMultiCnt);
+          const reserveCnt = Array.isArray(st.unusedNames) ? st.unusedNames.length : 0;
           const multiClanCnt = surnameClansOnly.filter(c => (memMapRank.get(c.id) || []).length >= 2).length;
-          const singleClanCnt = surnameClansOnly.filter(c => (memMapRank.get(c.id) || []).length === 1).length;
           const qClan = (uiState.clanSearch || "").trim();
           const scopeClan = uiState.clanScope || "all";
           const sortClan = uiState.clanSort || "members";
@@ -7213,7 +7243,7 @@ const GameUI = (() => {
             if (c.isPlayer) return !qClan && scopeClan === "all";
             const mems = memMapRank.get(c.id) || [];
             if (scopeClan === "multi") { if (c.isNoSurname || mems.length < 2) return false; }
-            else if (scopeClan === "single") { if (c.isNoSurname || mems.length !== 1) return false; }
+            else if (scopeClan === "dynamic") { if (c.isNoSurname || !c.isDynamicFounded) return false; }
             else if (scopeClan === "nosurname") { if (!c.isNoSurname) return false; }
             else if (scopeClan === "allied") { if (!c.allied && !c.bloodPact) return false; }
             else if (scopeClan === "active") { if ((c.relation || 0) === 0 && !c.allied && !c.bloodPact) return false; }
@@ -7245,13 +7275,13 @@ const GameUI = (() => {
           const remainingClans = Math.max(0, filtered.length - visibleClans.length);
 
           return `
-            <p style="color:var(--text-sub); margin-top:0;">九州群英按姓氏分為 <strong>${surnameClansOnly.length} 個姓氏家族</strong>（其中多人大族 ${multiClanCnt} 家、單人家族 ${singleClanCnt} 家），無姓氏者歸入「<strong>無姓氏人士</strong>」（共 ${noSurCnt} 人）。門第交涉（當前第 ${dipSocUi.tier} 階「${esc(dipSocUi.title)}」）：修好／打壓須第 1 階、商盟／會盟／聯訪須第 2 階！（${esc(dipSocUi.nextHint)}）</p>
+            <p style="color:var(--text-sub); margin-top:0;">現世九州共有 <strong>${surnameClansOnly.length} 個姓氏家族</strong>（名門世族 ${activeBaseMultiCnt}/${baseMultiTotal} 家已現世、尚有 ${dormantMultiCnt} 家隱世待現${dynClanCnt > 0 ? `；無姓氏散士成婚自立新宗 ${dynClanCnt} 家` : ""}），另有「<strong>無姓氏人士</strong>」（現世 ${noSurCnt} 人，含名門正夫／側室／情夫／私生子與四海散士，無姓氏伴侶婚育後可自立家族；尚餘候補名冊 ${reserveCnt} 人待歷代現身）。門第交涉（當前第 ${dipSocUi.tier} 階「${esc(dipSocUi.title)}」）：修好／打壓須第 1 階、商盟／會盟／聯訪須第 2 階！（${esc(dipSocUi.nextHint)}）</p>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; padding:10px 12px; border-radius:9px; background:rgba(16,18,28,0.82); border:1px solid rgba(229,193,123,0.3);">
-              <input id="clan-search" type="text" placeholder="搜姓氏、家族名或角色名（如：草摩、李氏、宇智波、無姓氏）……" value="${esc(uiState.clanSearch || "")}" style="${selStyleC} flex:1; min-width:220px;">
+              <input id="clan-search" type="text" placeholder="搜姓氏、家族名或角色名（如：草摩、李氏、藤原、無姓氏）……" value="${esc(uiState.clanSearch || "")}" style="${selStyleC} flex:1; min-width:220px;">
               <select id="clan-scope" style="${selStyleC}">
-                <option value="all" ${scopeClan === "all" ? "selected" : ""}>全部家族與無姓氏人士（${st.clans.length}）</option>
+                <option value="all" ${scopeClan === "all" ? "selected" : ""}>全部現世家族與無姓氏人士（${st.clans.length}）</option>
                 <option value="multi" ${scopeClan === "multi" ? "selected" : ""}>多人姓氏大族（≥2人 · ${multiClanCnt}家）</option>
-                <option value="single" ${scopeClan === "single" ? "selected" : ""}>單人姓氏家族（${singleClanCnt}家）</option>
+                <option value="dynamic" ${scopeClan === "dynamic" ? "selected" : ""}>白手自立新宗（${dynClanCnt}家）</option>
                 <option value="nosurname" ${scopeClan === "nosurname" ? "selected" : ""}>僅看無姓氏人士（${noSurCnt}人）</option>
                 <option value="allied" ${scopeClan === "allied" ? "selected" : ""}>商盟／歃血盟族</option>
                 <option value="active" ${scopeClan === "active" ? "selected" : ""}>已有交情／外交往來</option>
@@ -7276,7 +7306,7 @@ const GameUI = (() => {
               return `
                 <div class="sub-card" style="${c.isPlayer ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.08);" : (c.isNoSurname ? "border-color:rgba(124,198,235,0.52); background:rgba(16,24,36,0.72);" : (c.bloodPact ? "border-color:rgba(79,168,130,0.55); background:rgba(46,134,98,0.08);" : ""))}">
                   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <div><strong>${c.isPlayer ? "我族 · " : `#${i + 1} · `}${esc(c.name)}</strong> <span class="pill pill-gold">${esc(c.tier)}</span>${!c.isPlayer ? ` <span class="pill pill-cyan">${c.isNoSurname ? "收錄" : "族人"} ${mems.length} 人</span>` : ""}${lockBasic ? ` <span class="pill pill-crimson">外交需第 ${reqBasic} 階·${esc(reqBasicTitle)}</span>` : ""}${c.isPlayer && st.isRoyalKin ? ' <span class="pill pill-plum">御封皇親</span>' : ""}${c.bloodPact ? ' <span class="pill pill-gold">歃血盟約</span>' : ""}${c.allied ? ' <span class="pill pill-jade">商盟</span>' : ""}${(st.tradeContracts || []).some(ct => ct.clanId === c.id) ? ' <span class="pill pill-cyan">特產長約</span>' : ""}${c.specialty ? ` <span class="pill">${esc(c.specialty)}</span>` : ""}</div>
+                    <div><strong>${c.isPlayer ? "我族 · " : `#${i + 1} · `}${esc(c.name)}</strong> <span class="pill pill-gold">${esc(c.tier)}</span>${c.isDynamicFounded ? ` <span class="pill pill-plum">白手新宗${c.foundedYear ? ` · 第${c.foundedYear}年立` : ""}</span>` : ""}${!c.isPlayer ? ` <span class="pill pill-cyan">${c.isNoSurname ? "收錄" : "族人"} ${mems.length} 人</span>` : ""}${lockBasic ? ` <span class="pill pill-crimson">外交需第 ${reqBasic} 階·${esc(reqBasicTitle)}</span>` : ""}${c.isPlayer && st.isRoyalKin ? ' <span class="pill pill-plum">御封皇親</span>' : ""}${c.bloodPact ? ' <span class="pill pill-gold">歃血盟約</span>' : ""}${c.allied ? ' <span class="pill pill-jade">商盟</span>' : ""}${(st.tradeContracts || []).some(ct => ct.clanId === c.id) ? ' <span class="pill pill-cyan">特產長約</span>' : ""}${c.specialty ? ` <span class="pill">${esc(c.specialty)}</span>` : ""}</div>
                     <div style="font-size:14px; color:var(--text-sub);">威勢 <strong style="color:var(--gold-bright);">${c.power}</strong>${c.isPlayer ? "" : ` · 關係 <strong style="color:${c.relation >= 30 ? "var(--jade)" : (c.relation < 0 ? "var(--crimson)" : "var(--text-main)")};">${c.relation}</strong>`}</div>
                   </div>
                   ${!c.isPlayer && mems.length ? `
