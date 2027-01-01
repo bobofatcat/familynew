@@ -865,6 +865,15 @@ const GameEngine = (() => {
             n.marriedToChildId = null;
             n.isChildSideConsort = false;
           }
+          // Migrate renamed character names seamlessly for existing saves using LEGACY_CHARACTER_RENAMES / portraitKey
+          if (typeof LEGACY_CHARACTER_RENAMES === "object" && LEGACY_CHARACTER_RENAMES) {
+            if (n.name && LEGACY_CHARACTER_RENAMES[n.name]) {
+              n.name = LEGACY_CHARACTER_RENAMES[n.name];
+            }
+            if (n.widowedFromNpcName && LEGACY_CHARACTER_RENAMES[n.widowedFromNpcName]) {
+              n.widowedFromNpcName = LEGACY_CHARACTER_RENAMES[n.widowedFromNpcName];
+            }
+          }
           // Heal curated featured occupation mismatches & sync newly added signature portraits in existing saves
           if (n.featured && n.name === "李澤言" && n.occId === "occ_graincloth" && n.portraitKey === "npc_19") {
             n.occId = "occ_official";
@@ -874,10 +883,10 @@ const GameEngine = (() => {
             n.rank = Math.max(n.rank || 0, 11);
           } else if (n.featured && n.name === "武藏坊辨慶" && n.occId === "occ_peddler" && n.portraitKey === "npc_70") {
             n.occId = "occ_healer";
-          } else if (n.featured && n.name === "卡西烏斯" && n.occId === "occ_broker" && n.portraitKey === "npc_78") {
+          } else if (n.featured && (n.name === "卡西烏斯" || n.name === "卡西烏斯·布萊特") && n.occId === "occ_broker" && n.portraitKey === "npc_78") {
             n.occId = "occ_general";
             n.rank = Math.max(n.rank || 0, 11);
-          } else if (n.featured && n.name === "奧利維爾" && n.occId === "occ_matchmaker" && n.portraitKey === "npc_83") {
+          } else if (n.featured && (n.name === "奧利維爾" || n.name === "奧利維爾·朗海姆") && n.occId === "occ_matchmaker" && n.portraitKey === "npc_83") {
             n.occId = "occ_noble";
             n.rank = Math.max(n.rank || 0, 11);
           } else if (n.featured && n.name === "凌陽" && n.occId === "occ_beggar" && n.portraitKey === "npc_106") {
@@ -1413,6 +1422,17 @@ const GameEngine = (() => {
     }
     // Sync unusedNames pool with the latest ALLOWED_CHARACTER_NAMES whitelist for existing saves
     {
+      // Migrate legacy renamed names on family/external records before syncing unusedNames
+      if (typeof LEGACY_CHARACTER_RENAMES === "object" && LEGACY_CHARACTER_RENAMES) {
+        const remapName = (nm) => (nm && LEGACY_CHARACTER_RENAMES[nm]) ? LEGACY_CHARACTER_RENAMES[nm] : nm;
+        (s.children || []).forEach(c => { if (c && c.name) c.name = remapName(c.name); });
+        (s.npcChildren || []).forEach(nc => { if (nc && nc.name) nc.name = remapName(nc.name); });
+        (s.pastHeads || []).forEach(h => { if (h && h.name) h.name = remapName(h.name); });
+        (s.retiredElders || []).forEach(e => { if (e && e.name) e.name = remapName(e.name); });
+        (s.genealogy || []).forEach(g => { if (g && g.name) g.name = remapName(g.name); });
+        (s.prisoners || []).forEach(pr => { if (pr && pr.name) pr.name = remapName(pr.name); });
+        (s.cadetHouses || []).forEach(h => { if (h && h.currentHeadName) h.currentHeadName = remapName(h.currentHeadName); });
+      }
       const allowedSet = new Set(ALLOWED_CHARACTER_NAMES);
       const livingSet = collectLivingNames(s);
       const usedEver = new Set(livingSet);
@@ -3954,7 +3974,7 @@ const GameEngine = (() => {
       });
     });
 
-    // 2. Add 3 additional world male NPCs covering all 16 occupations & all 1075 portraits (1078 total initial NPCs)
+    // 2. Add any additional world male NPCs beyond curated profiles (1075 total initial NPCs across 1075 portraits)
     const remaining = ALLOWED_CHARACTER_NAMES.filter(n => !used.has(n));
     // Shuffle remaining pool so newly added whitelist names appear naturally across initial world NPCs & children
     for (let k = remaining.length - 1; k > 0; k--) {
@@ -7274,7 +7294,7 @@ const GameEngine = (() => {
     for (const occId of allOccIds) {
       let cnt = st.npcs.filter(n => n.alive && n.occId === occId).length;
       const minOcc = (occId === "occ_bandit" && st.revenge?.resolved) ? 1 : 2;
-      while (cnt < minOcc && livingNow().length < 1098) {
+      while (cnt < minOcc && livingNow().length < 1095) {
         st.npcs.push(createGeneratedWorldNpc(st, { occId, prefId: leastPopPref(), ageMin: 17, ageMax: 29 }));
         cnt++;
         spawned++;
@@ -7285,7 +7305,7 @@ const GameEngine = (() => {
     for (const cl of RIVAL_CLANS) {
       let cnt = st.npcs.filter(n => n.alive && n.clanId === cl.id).length;
       const minClan = (cl.id === "clan_bandit" && st.revenge?.resolved) ? 1 : 2;
-      while (cnt < minClan && livingNow().length < 1098) {
+      while (cnt < minClan && livingNow().length < 1095) {
         const occId = cl.id === "clan_bandit"
           ? "occ_bandit"
           : (cl.id === "clan_blackmarket" ? pick(["occ_thug", "occ_gambler"]) : (cl.id === "clan_market" ? pick(["occ_peddler", "occ_graincloth", "occ_healer", "occ_storyteller", "occ_matchmaker", "occ_broker", "occ_pawnbroker", "occ_diviner", "occ_courtesan", "occ_beggar"]) : pick(["occ_noble", "occ_official", "occ_general"])));
