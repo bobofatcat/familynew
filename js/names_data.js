@@ -119,10 +119,11 @@ const ALLOWED_CHARACTER_NAMES = [
   "草摩由希", "草摩夾", "草摩紫吳", "草摩紅葉", "草摩羽鳥", "草摩潑春", "草摩綾女", "草摩利津", "草摩燈路", "草摩紅野",
   "丹羽大助", "日渡怜",
   "夏目貴志", "田沼要", "名取周一", "的場靜司",
-  "祇王夕月", "路卡", "叢雨九十九", "蓮城焰椎真", "碓冰愁生", "蓬萊黑刀", "降織千紫郎", "神命齋悧", "祇王天白", "祇王橘", "藤原彌涼", "吳羽冬解", "若宮奏多", "路桀", "卡汀察"
+  "祇王夕月", "路卡", "叢雨九十九", "蓮城焰椎真", "碓冰愁生", "蓬萊黑刀", "降織千紫郎", "神命齋悧", "祇王天白", "祇王橘", "藤原彌涼", "吳羽冬解", "若宮奏多", "路桀", "卡汀察",
+  "艾倫", "神田優", "拉比", "查理斯‧漢"
 ];
 
-// 1032 Signature NPC profiles mapped 1-to-1 to npc_01..npc_1032 across all 13 hairstyles,
+// 1036 Signature NPC profiles mapped 1-to-1 to npc_01..npc_1036 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "白髮朱帶高束、披白金獅紋將袍卻不顯山露水的京城重臣，金眸溫煦而深不可測。" },
@@ -1271,5 +1272,10 @@ const FEATURED_NPC_PROFILES = [
   { name: "吳羽冬解", role: "攻", personality: "務實忠誠", occId: "occ_official", clanId: "clan_crown", rank: 11, prefId: "pref_capital", portraitKey: "npc_1029", age: 28, stats: { lit: 96, mar: 94, com: 94, art: 90, sch: 97, cha: 96, luc: 90 }, traits: ["心如止水", "過目不忘"], bio: "烏黑俐落偏分長髮高束銀簪配玄藍絲帶、深沉冷靜墨褐眼眸不苟言笑的本邸大總管兼頂尖陰陽師，著玄藍霜白銀紋交領廣袖執事華袍、手持銀藍簿冊卷軸並佩玄銀印珮，處事滴水不漏、法力高強，對家主懷抱絕對忠誠。" },
   { name: "若宮奏多", role: "攻", personality: "溫潤腹黑", occId: "occ_diviner", clanId: "clan_guangling", rank: 12, prefId: "pref_guangling", portraitKey: "npc_1030", age: 22, stats: { lit: 98, mar: 95, com: 94, art: 95, sch: 99, cha: 99, luc: 84 }, traits: ["神機妙算", "冰肌玉骨"], bio: "夜黑柔順分瀏海配霜銀淺藍絲帶半束長髮、冰藍寒灰眼眸深藏哀愁與冷冽之氣的謎樣故人，著霜白玄黑冰銀雲紋交領廣袖冬袍、腰懸冰晶玉珮並輕執銀黑摺扇，昔日溫雅如兄，覺醒後卻化作執掌寒冬死靈的宿命大敵。" },
   { name: "路桀", role: "攻", personality: "霸道梟雄", occId: "occ_general", clanId: "clan_guangling", rank: 12, prefId: "pref_guangling", portraitKey: "npc_1031", age: 25, stats: { lit: 92, mar: 99, com: 90, art: 90, sch: 96, cha: 99, luc: 88 }, traits: ["武聖轉世", "鴻鵠之志"], bio: "鴉黑長髮高束御紫絲帶長馬尾、銳利紫晶眼眸透著冷傲危險笑意的「劍王」雙生兄長，著玄黑御紫銀雲紋交領廣袖華袍、腰懸紫晶銀結珮並執玄銀摺扇，容姿與雙生手足如出一轍卻氣勢張狂凌厲，以絕世劍藝傲視群雄。" },
-  { name: "卡汀察", role: "攻", personality: "霸道梟雄", occId: "occ_general", clanId: "clan_sanchuan", rank: 12, prefId: "pref_sanchuan", portraitKey: "npc_1032", age: 28, stats: { lit: 93, mar: 99, com: 92, art: 94, sch: 98, cha: 98, luc: 82 }, traits: ["天生神力", "神機妙算"], bio: "血緋長波浪髮配玄黑金帶半束垂落、冷酷血紅雙眸掛著森然玩味笑意的「馭主殺手」暗黑貴爵，著玄黑深緋鎏金雲薔紋交領廣袖華袍、腰懸血玉金珮並執赤金玄扇，舉止優雅華麗卻生性殘忍嗜戰，令人不寒而慄。" }
+  { name: "卡汀察", role: "攻", personality: "霸道梟雄", occId: "occ_general", clanId: "clan_sanchuan", rank: 12, prefId: "pref_sanchuan", portraitKey: "npc_1032", age: 28, stats: { lit: 93, mar: 99, com: 92, art: 94, sch: 98, cha: 98, luc: 82 }, traits: ["天生神力", "神機妙算"], bio: "血緋長波浪髮配玄黑金帶半束垂落、冷酷血紅雙眸掛著森然玩味笑意的「馭主殺手」暗黑貴爵，著玄黑深緋鎏金雲薔紋交領廣袖華袍、腰懸血玉金珮並執赤金玄扇，舉止優雅華麗卻生性殘忍嗜戰，令人不寒而慄。" },
+  // 4 Newly Painted D.Gray-man (Katsura Hoshino) Long-Haired Pure-Human Ancient-Style Profiles (npc_1033..npc_1036)
+  { name: "艾倫", role: "受", personality: "朗潤赤誠", occId: "occ_diviner", clanId: "clan_danyang", rank: 12, prefId: "pref_danyang", portraitKey: "npc_1033", age: 17, stats: { lit: 90, mar: 98, com: 88, art: 90, sch: 94, cha: 99, luc: 95 }, traits: ["靈心慧眼", "吉星高照"], bio: "雪白碎層瀏海配深緋絲帶半束長髮、澄澈銀灰眼眸且左額與左頰刻有標誌性緋紅五芒星咒痕的仁厚驅魔少年，著純雪玄黑緋邊銀薔十字紋交領廣袖華袍、腰佩銀十字扣與白玉紅穗珮並輕執雪銀摺扇，身負宿命仍誓以溫柔同時拯救世人與亡魂。" },
+  { name: "神田優", role: "攻", personality: "清冷克制", occId: "occ_general", clanId: "clan_taiyuan", rank: 12, prefId: "pref_taiyuan", portraitKey: "npc_1034", age: 19, stats: { lit: 88, mar: 99, com: 82, art: 86, sch: 92, cha: 99, luc: 84 }, traits: ["武聖轉世", "心如止水"], bio: "夜藍黑長髮高束深藍銀帶長馬尾並垂落兩縷襯頰黑髮、冷冽深藍眼眸孤傲清絕的冷面美男劍客，著玄黑夜藍銀蓮紋交領廣袖武袍、腰懸白玉蓮珮並執銀蓮玄扇，性情冷淡孤僻、不輕言情，卻以絕世劍藝與執著追尋那道未忘之身影。" },
+  { name: "拉比", role: "攻", personality: "溫潤腹黑", occId: "occ_storyteller", clanId: "clan_kuaiji", rank: 11, prefId: "pref_kuaiji", portraitKey: "npc_1035", age: 19, stats: { lit: 97, mar: 95, com: 92, art: 92, sch: 97, cha: 98, luc: 92 }, traits: ["過目不忘", "巧舌如簧"], bio: "熾橘紅碎瀏海配森綠額帶高束長馬尾、右眼戴玄黑眼罩而左眼翠綠明眸洋溢爽朗笑意的書翁繼承人，著玄黑墨綠橘邊鎏金雲紋交領廣袖華袍、手持綠繩史冊卷軸並佩翠玉金珮，平日開朗健談、博聞強記，實則在旁觀歷史與珍重摯友間暗自掙扎。" },
+  { name: "查理斯‧漢", role: "攻", personality: "務實忠誠", occId: "occ_general", clanId: "clan_sanchuan", rank: 10, prefId: "pref_sanchuan", portraitKey: "npc_1036", age: 20, stats: { lit: 84, mar: 96, com: 86, art: 82, sch: 88, cha: 94, luc: 88 }, traits: ["天生神力", "武聖轉世"], bio: "烏黑俐落全梳後束海青絲帶高馬尾、沉毅深褐眼眸神色剛直的赤誠武者驅魔師，著玄黑海青銀浪紋交領廣袖武袍、右腕戴雕花古銀「洗禮之腕」護環並執烏鐵銀扇、腰佩海藍浪紋銀珮，重恩講義、勇猛果敢，歷經滄海劫難後誓死護佑世人。" }
 ];
